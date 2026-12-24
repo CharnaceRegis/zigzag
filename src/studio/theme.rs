@@ -194,33 +194,33 @@ impl Pal {
     }
 }
 
-/// System UI font: San Francisco on macOS, else Inter or another clean sans.
-fn system_font() -> Option<(String, Vec<u8>, u32)> {
-    system_font_at(usvg::fontdb::Weight::NORMAL)
+/// The interface font's face nearest a weight: on Linux, where there's no
+/// one font every computer has, the Inter that comes with ZigZag, so it looks
+/// the same on them all. (4.1, from rsms.me/inter: one file with a weight
+/// axis, the same at any weight. It's built into the program, and there only.
+/// It isn't a lettering font, so it's kept out of `fonts`, but for its
+/// license, fonts/licenses/inter.txt.)
+#[cfg(not(any(target_vendor = "apple", windows)))]
+fn system_font_at(_: usvg::fontdb::Weight) -> Option<FontData> {
+    Some(FontData::from_static(include_bytes!("InterVariable.ttf")))
 }
 
-/// The system UI font's face nearest a weight. (San Francisco is one file
-/// with a weight axis: the same at any weight, and set on the axis by
-/// whoever asked.)
-fn system_font_at(weight: usvg::fontdb::Weight) -> Option<(String, Vec<u8>, u32)> {
+/// The system UI font's face nearest a weight: San Francisco on the Mac,
+/// else Segoe UI or another clean sans. (San Francisco is one file with a
+/// weight axis: the same at any weight, and set on the axis by whoever
+/// asked.)
+#[cfg(any(target_vendor = "apple", windows))]
+fn system_font_at(weight: usvg::fontdb::Weight) -> Option<FontData> {
     for path in [
         "/System/Library/Fonts/SFNS.ttf",
         "/System/Library/Fonts/SFNSText.ttf",
     ] {
         if let Ok(bytes) = std::fs::read(path) {
-            return Some(("system-ui".into(), bytes, 0));
+            return Some(FontData::from_owned(bytes));
         }
     }
     let db = zigzag::svg::fontdb();
-    for family in [
-        "Inter",
-        "Segoe UI",
-        "Cantarell",
-        "Helvetica Neue",
-        "Helvetica",
-        "Arial",
-        "DejaVu Sans",
-    ] {
+    for family in ["Inter", "Segoe UI", "Helvetica Neue", "Helvetica", "Arial"] {
         let query = usvg::fontdb::Query {
             families: &[usvg::fontdb::Family::Name(family)],
             weight,
@@ -229,7 +229,9 @@ fn system_font_at(weight: usvg::fontdb::Weight) -> Option<(String, Vec<u8>, u32)
         if let Some(id) = db.query(&query)
             && let Some((bytes, index)) = db.with_face_data(id, |d, i| (d.to_vec(), i))
         {
-            return Some(("system-ui".into(), bytes, index));
+            let mut face = FontData::from_owned(bytes);
+            face.index = index;
+            return Some(face);
         }
     }
     None
@@ -354,10 +356,27 @@ fn style_for(p: &Pal, base: &egui::Style) -> egui::Style {
 const SEMIBOLD: &str = "semibold";
 static HAS_SEMIBOLD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+thread_local! {
+    static WEIGHTS_HERE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Give this thread's headings their own weight, or not, before [`install`]
+/// has: for tests that measure text as the app draws it, in a context with
+/// [`install_look`], beside tests on other threads that haven't it.
+#[doc(hidden)]
+pub fn set_thread_weights(on: bool) {
+    WEIGHTS_HERE.set(on);
+}
+
+/// Whether [`semibold`] and [`heavy`] have fonts of their own.
+fn has_weights() -> bool {
+    HAS_SEMIBOLD.load(std::sync::atomic::Ordering::Relaxed) || WEIGHTS_HERE.get()
+}
+
 /// The heading font: the system font a weight up. (The ordinary font until
 /// [`install`] has run, as in tests.)
 pub fn semibold(size: f32) -> FontId {
-    if HAS_SEMIBOLD.load(std::sync::atomic::Ordering::Relaxed) {
+    if has_weights() {
         FontId::new(size, FontFamily::Name(SEMIBOLD.into()))
     } else {
         FontId::proportional(size)
@@ -370,7 +389,7 @@ const HEAVY: &str = "heavy";
 /// weight, as the words over a phone video are. (The ordinary font where
 /// the system's has no weights, and until [`install`] has run.)
 pub fn heavy(size: f32) -> FontId {
-    if HAS_SEMIBOLD.load(std::sync::atomic::Ordering::Relaxed) {
+    if has_weights() {
         FontId::new(size, FontFamily::Name(HEAVY.into()))
     } else {
         FontId::proportional(size)
@@ -649,11 +668,16 @@ pub fn install(ctx: &egui::Context) {
 /// contexts (for tests that measure text as the app draws it, which run
 /// beside tests that don't: their headings stay in the ordinary weight).
 pub fn install_look(ctx: &egui::Context) {
+    install_look_in(ctx, system_font_at);
+}
+
+/// [`install_look`] with the interface in a font of the caller's: its face
+/// nearest a weight.
+pub fn install_look_in(ctx: &egui::Context, face: impl Fn(usvg::fontdb::Weight) -> Option<FontData>) {
     let mut fonts = FontDefinitions::default();
     let mut heavy = false;
-    if let Some((name, bytes, index)) = system_font() {
-        let mut data = FontData::from_owned(bytes);
-        data.index = index;
+    if let Some(data) = face(usvg::fontdb::Weight::NORMAL) {
+        let name = "system-ui".to_owned();
         // The same font a weight up, for headings (where the font has a
         // weight axis, as the system's does; elsewhere it's the same face).
         let mut bold = data.clone();
@@ -661,14 +685,7 @@ pub fn install_look(ctx: &egui::Context) {
         fonts.font_data.insert(SEMIBOLD.into(), Arc::new(bold));
         // And at its heaviest, for the words over a lesson's video: on the
         // weight axis, or the family's bold face where it has no axis.
-        let mut black = match system_font_at(usvg::fontdb::Weight::EXTRA_BOLD) {
-            Some((_, bytes, index)) => {
-                let mut d = FontData::from_owned(bytes);
-                d.index = index;
-                d
-            }
-            None => data.clone(),
-        };
+        let mut black = face(usvg::fontdb::Weight::EXTRA_BOLD).unwrap_or_else(|| data.clone());
         black.tweak.coords = egui::epaint::text::VariationCoords::new([(b"wght", 800.0)]);
         fonts.font_data.insert(HEAVY.into(), Arc::new(black));
         heavy = true;
