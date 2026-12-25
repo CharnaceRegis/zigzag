@@ -4462,7 +4462,7 @@ fn shape_runs(
     if let Some(edited) = shape.stitches.as_ref().filter(|_| kind != Kind::Skip) {
         let mut sr = ShapeRuns::new(
             edited
-                .placed(shape.origin)
+                .placed_to_sew(shape.origin, opt.min_stitch)
                 .into_iter()
                 .map(|run| vec![Piece::fixed(run)])
                 .collect(),

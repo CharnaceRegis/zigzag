@@ -19,6 +19,11 @@
   and pull out handles to curve it. Its two ends stay where the stitching
   stops and starts. It works with the Selection tool too, and in objects
   whose stitches you've edited by hand.
+- A fill with its stitches edited by hand (**Stitch › Edit Stitches**) no
+  longer loses stitches along its edges. Where its rows are closer together
+  than the shortest stitch, moving one needle point used to leave small gaps
+  all along the outline. Designs you already saved sew in full again when
+  you open them.
 
 ## 0.1.28 — 2026-12-24
 
