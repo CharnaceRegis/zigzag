@@ -13849,6 +13849,11 @@ msgstr "Попередня версія ZigZag більше недоступна
 msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again."
 msgstr "Оновлення встановлено, але не вдалося автоматично перезапустити ZigZag ({error}). Закрийте програму та відкрийте її знову."
 
+#, python-brace-format
+#: src/studio/update.rs
+msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; {menu} › Check for Updates still has it."
+msgstr "Відновлено ZigZag {version}. Ваші дані залишилися незмінними. Це оновлення більше не пропонуватиметься автоматично, але його можна встановити через меню «{menu} › Перевірити оновлення»."
+
 #: src/studio/update.rs
 msgid "This copy of ZigZag was built from source, so it doesn't look for updates. Build it again from newer source, or download ZigZag's own release."
 msgstr "Цю копію ZigZag зібрано з вихідного коду, тому вона не перевіряє наявність оновлень. Зберіть її повторно з новішого вихідного коду або завантажте офіційний випуск ZigZag."
@@ -14019,11 +14024,6 @@ msgstr "Перевірка та встановлення. ZigZag перезап�
 #: src/studio/update.rs
 msgid "ZigZag {version} didn't open"
 msgstr "Не вдалося запустити ZigZag {version}"
-
-#, python-brace-format
-#: src/studio/update.rs
-msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; ZigZag › Check for Updates still has it."
-msgstr "Відновлено ZigZag {version}. Ваші дані залишилися незмінними. Це оновлення більше не пропонуватиметься автоматично, але його можна встановити через меню «ZigZag › Перевірити наявність оновлень»."
 
 #, python-brace-format
 #: src/studio/update.rs

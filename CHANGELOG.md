@@ -8,6 +8,9 @@
   or drawn smaller. Headings are now bold everywhere too. Japanese, Chinese,
   Korean, Hindi and Bengali still come from your system's fonts, and your
   lettering fonts are the same as before.
+- When an update doesn't open and your earlier version is put back, the
+  message now names the right menu for finding the update again: **Help** on
+  Windows and Linux, **ZigZag** on a Mac.
 
 ## 0.1.28 — 2026-12-24
 

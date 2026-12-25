@@ -13180,6 +13180,10 @@ msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Qui
 msgstr "আপডেট ইনস্টল হয়েছে, কিন্তু ZigZag নিজেকে আবার খুলতে পারেনি ({error})। বন্ধ করে আবার খুলুন।"
 
 #: src/studio/update.rs
+msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; {menu} › Check for Updates still has it."
+msgstr "তাই ZigZag {version} ফেরানো হয়েছে, আপনার কিছু বদলায়নি। আপডেটটি আর নিজে থেকে দেখানো হবে না; {menu} › আপডেট দেখুন থেকে এখনো পাওয়া যাবে।"
+
+#: src/studio/update.rs
 msgid "This copy of ZigZag was built from source, so it doesn't look for updates. Build it again from newer source, or download ZigZag's own release."
 msgstr "ZigZag-এর এই কপি সোর্স থেকে বিল্ড করা, তাই আপডেট খোঁজে না। নতুন সোর্স থেকে আবার বিল্ড করুন, বা ZigZag-এর নিজস্ব রিলিজ ডাউনলোড করুন।"
 
@@ -13338,10 +13342,6 @@ msgstr "যাচাই করে বসানো হচ্ছে। ZigZag আ�
 #: src/studio/update.rs
 msgid "ZigZag {version} didn't open"
 msgstr "ZigZag {version} খোলেনি"
-
-#: src/studio/update.rs
-msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; ZigZag › Check for Updates still has it."
-msgstr "তাই ZigZag {version} ফেরানো হয়েছে, আপনার কিছু বদলায়নি। আপডেটটি আর নিজে থেকে দেখানো হবে না; ZigZag › আপডেট দেখুন থেকে এখনো পাওয়া যাবে।"
 
 #: src/studio/update.rs
 msgid "ZigZag {version} is available"

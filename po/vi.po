@@ -13028,6 +13028,10 @@ msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Qui
 msgstr "Đã cài bản cập nhật, nhưng ZigZag không tự mở lại được ({error}). Hãy thoát rồi mở lại."
 
 #: src/studio/update.rs
+msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; {menu} › Check for Updates still has it."
+msgstr "Vì vậy ZigZag {version} đã được đưa trở lại, và không có gì của bạn bị thay đổi. Bản cập nhật sẽ không tự hiện ra nữa; vẫn có thể lấy ở {menu} › Kiểm tra cập nhật."
+
+#: src/studio/update.rs
 msgid "This copy of ZigZag was built from source, so it doesn't look for updates. Build it again from newer source, or download ZigZag's own release."
 msgstr "Bản ZigZag này được dựng từ mã nguồn nên không tìm bản cập nhật. Hãy dựng lại từ mã nguồn mới hơn, hoặc tải bản phát hành chính thức của ZigZag."
 
@@ -13186,10 +13190,6 @@ msgstr "Đang kiểm tra và đưa vào chỗ. ZigZag sẽ mở lại."
 #: src/studio/update.rs
 msgid "ZigZag {version} didn't open"
 msgstr "ZigZag {version} không mở được"
-
-#: src/studio/update.rs
-msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; ZigZag › Check for Updates still has it."
-msgstr "Vì vậy ZigZag {version} đã được đưa trở lại, và không có gì của bạn bị thay đổi. Bản cập nhật sẽ không tự hiện ra nữa; vẫn có thể lấy ở ZigZag › Kiểm tra cập nhật."
 
 #: src/studio/update.rs
 msgid "ZigZag {version} is available"

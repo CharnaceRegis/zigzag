@@ -13180,6 +13180,10 @@ msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Qui
 msgstr "Güncelleme yüklendi, ancak ZigZag kendini yeniden açamadı ({error}). Çıkıp yeniden açın."
 
 #: src/studio/update.rs
+msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; {menu} › Check for Updates still has it."
+msgstr "Bu yüzden ZigZag {version} geri kondu ve size ait hiçbir şey değiştirilmedi. Güncelleme kendiliğinden yeniden önerilmeyecek; {menu} › Güncellemeleri Denetle altında hâlâ duruyor."
+
+#: src/studio/update.rs
 msgid "This copy of ZigZag was built from source, so it doesn't look for updates. Build it again from newer source, or download ZigZag's own release."
 msgstr "ZigZag'ın bu kopyası kaynak koddan derlendi, bu yüzden güncelleme aramaz. Daha yeni kaynak koddan yeniden derleyin ya da ZigZag'ın resmi sürümünü indirin."
 
@@ -13338,10 +13342,6 @@ msgstr "Denetleniyor ve yerine konuyor. ZigZag yeniden açılacak."
 #: src/studio/update.rs
 msgid "ZigZag {version} didn't open"
 msgstr "ZigZag {version} açılmadı"
-
-#: src/studio/update.rs
-msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; ZigZag › Check for Updates still has it."
-msgstr "Bu yüzden ZigZag {version} geri kondu ve size ait hiçbir şey değiştirilmedi. Güncelleme kendiliğinden yeniden önerilmeyecek; ZigZag › Güncellemeleri Denetle altında hâlâ duruyor."
 
 #: src/studio/update.rs
 msgid "ZigZag {version} is available"

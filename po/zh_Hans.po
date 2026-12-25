@@ -13028,6 +13028,10 @@ msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Qui
 msgstr "更新已安装，但 ZigZag 无法自行重新打开（{error}）。请退出后再打开。"
 
 #: src/studio/update.rs
+msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; {menu} › Check for Updates still has it."
+msgstr "因此已恢复 ZigZag {version}，你的内容未做任何更改。此更新不会再自动提示；仍可通过“{menu} › 检查更新”获取。"
+
+#: src/studio/update.rs
 msgid "This copy of ZigZag was built from source, so it doesn't look for updates. Build it again from newer source, or download ZigZag's own release."
 msgstr "这份 ZigZag 是从源代码构建的，因此不会检查更新。请用更新的源代码重新构建，或下载 ZigZag 的官方版本。"
 
@@ -13186,10 +13190,6 @@ msgstr "正在检查并放到位。ZigZag 将重新打开。"
 #: src/studio/update.rs
 msgid "ZigZag {version} didn't open"
 msgstr "ZigZag {version} 未能打开"
-
-#: src/studio/update.rs
-msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; ZigZag › Check for Updates still has it."
-msgstr "因此已恢复 ZigZag {version}，你的内容未做任何更改。此更新不会再自动提示；仍可通过“ZigZag › 检查更新”获取。"
 
 #: src/studio/update.rs
 msgid "ZigZag {version} is available"

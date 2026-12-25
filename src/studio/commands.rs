@@ -859,6 +859,11 @@ pub const ABOUT_ITEM: Entry = Item(Action::About, "About ZigZag", None);
 /// Check for Updates…: the app menu's on a Mac, the head of Help elsewhere.
 pub const UPDATES_ITEM: Entry = Item(Action::CheckForUpdates, "Check for Updates…", None);
 
+/// The menu [`UPDATES_ITEM`] is in, as the menu bar has it.
+pub fn updates_menu() -> &'static str {
+    if cfg!(target_os = "macos") { "ZigZag" } else { tr("Help") }
+}
+
 /// Settings…, ⌘, : the app menu's on a Mac, at the foot of Edit elsewhere.
 pub const SETTINGS_ITEM: Entry = Item(Action::Settings, "Settings…", cmd(Key::Comma));
 

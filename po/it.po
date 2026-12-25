@@ -13180,6 +13180,10 @@ msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Qui
 msgstr "L'aggiornamento è installato, ma ZigZag non è riuscito a riaprirsi ({error}). Chiudilo e riaprilo."
 
 #: src/studio/update.rs
+msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; {menu} › Check for Updates still has it."
+msgstr "Quindi è stato ripristinato ZigZag {version}, e niente di tuo è stato cambiato. L'aggiornamento non verrà più proposto da solo; resta in {menu} › Verifica aggiornamenti."
+
+#: src/studio/update.rs
 msgid "This copy of ZigZag was built from source, so it doesn't look for updates. Build it again from newer source, or download ZigZag's own release."
 msgstr "Questa copia di ZigZag è stata compilata dal codice sorgente, quindi non cerca aggiornamenti. Ricompilala da un codice più recente o scarica la versione ufficiale di ZigZag."
 
@@ -13338,10 +13342,6 @@ msgstr "Verifica e installazione. ZigZag si riaprirà."
 #: src/studio/update.rs
 msgid "ZigZag {version} didn't open"
 msgstr "ZigZag {version} non si è aperto"
-
-#: src/studio/update.rs
-msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; ZigZag › Check for Updates still has it."
-msgstr "Quindi è stato ripristinato ZigZag {version}, e niente di tuo è stato cambiato. L'aggiornamento non verrà più proposto da solo; resta in ZigZag › Verifica aggiornamenti."
 
 #: src/studio/update.rs
 msgid "ZigZag {version} is available"
