@@ -14,10 +14,16 @@ put() { # put <new> <where it goes>
 for appearance in AppIcon AppIcon-dark; do
     iconset="$icon_work/$appearance.iconset"
     mkdir -p "$iconset"
+    # A Mac's icon fills 824 of its 1024 pixels: at any other size, macOS 26
+    # shows the small ones on a gray tile or cuts off their edge. The pictures
+    # have less room around them (1024 of 1106), for Windows and Linux.
+    mac="$icon_work/$appearance-mac.png"
+    sips -z 890 890 "$appearance.png" --out "$mac" >/dev/null
+    sips -p 1024 1024 "$mac" >/dev/null
     for size in 16 32 128 256 512; do
-        sips -z "$size" "$size" "$appearance.png" --out "$iconset/icon_${size}x${size}.png" >/dev/null
+        sips -z "$size" "$size" "$mac" --out "$iconset/icon_${size}x${size}.png" >/dev/null
         retina_size=$((size * 2))
-        sips -z "$retina_size" "$retina_size" "$appearance.png" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
+        sips -z "$retina_size" "$retina_size" "$mac" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
     done
     iconutil -c icns "$iconset" -o "$icon_work/$appearance.icns"
     put "$icon_work/$appearance.icns" "$appearance.icns"
