@@ -15,7 +15,7 @@ use eframe::egui::{self, Color32, Key, Pos2, Rect, Sense, Stroke, Vec2};
 use models::{Catalog, ModelInfo};
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
@@ -1458,15 +1458,37 @@ fn install_dirs(os: Os, home: &str, appdata: Option<&str>, local: Option<&str>) 
     dirs
 }
 
+/// Whether ZigZag may start `program` as an agent. Always, except in its own
+/// tests: there only a stand-in the test made, a file in the temporary folder
+/// (and not a link from there to somewhere else). An agent installed on this
+/// computer runs on the developer's own sign-in, and spends their allowance.
+fn may_start(program: &Path) -> bool {
+    if !cfg!(test) {
+        return true;
+    }
+    match (program.canonicalize(), std::env::temp_dir().canonicalize()) {
+        (Ok(program), Ok(temp)) => program.starts_with(temp),
+        _ => false,
+    }
+}
+
+/// `program`, to start an agent with: every command that runs one is made
+/// with this. In a test, one it may not start (see [`may_start`]) is a path
+/// with nothing at it, so starting it fails as a missing program does.
+pub(crate) fn startable(program: &Path) -> &Path {
+    if may_start(program) { program } else { Path::new("/no-real-agent-is-started-in-a-test") }
+}
+
 /// Where `kind`'s program is: $ZIGZAG_<NAME> (for tests, if it's there), the login PATH,
-/// this process's PATH, then the usual install places.
+/// this process's PATH, then the usual install places. (In a test, only a
+/// stand-in is found: see [`may_start`].)
 fn locate(kind: AgentKind, login: Option<&str>) -> Option<PathBuf> {
     let env = format!("ZIGZAG_{}", kind.key().to_uppercase());
     // (Not there yet counts as not installed: a test copy watching for an
     // install to land there.)
     if let Some(p) = std::env::var_os(env) {
         let p = PathBuf::from(p);
-        return p.exists().then_some(p);
+        return (p.exists() && may_start(&p)).then_some(p);
     }
     let home = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
@@ -1498,7 +1520,7 @@ fn locate(kind: AgentKind, login: Option<&str>) -> Option<PathBuf> {
     names
         .iter()
         .flat_map(|n| dirs.iter().map(move |d| d.join(n)))
-        .find(|p| p.is_file())
+        .find(|p| p.is_file() && may_start(p))
 }
 
 impl AgentState {
@@ -1684,7 +1706,7 @@ impl AgentState {
         std::thread::spawn(move || {
             // List servers as runs see them. A plugin's own server named
             // on the command line would look like a broken config entry.
-            let mut cmd = Command::new(program);
+            let mut cmd = Command::new(startable(&program));
             crate::no_console(&mut cmd);
             if let Some(p) = path {
                 cmd.env("PATH", p);
@@ -2153,7 +2175,7 @@ impl AgentState {
     ) -> Command {
         // Both roles inherit the CLI's defaults. Only an explicit choice
         // in Settings or the prompt should override the signed-in account.
-        let mut cmd = Command::new(program);
+        let mut cmd = Command::new(startable(&program));
         crate::no_console(&mut cmd);
         match self.kind {
             AgentKind::Claude => {
@@ -6342,7 +6364,67 @@ mod tests {
         );
         assert!(a.attach.is_empty(), "sent with it");
         assert_eq!(a.log[1], Entry::Images(vec![kept.clone()]));
+        assert!(a.run.is_none(), "the developer's own Codex isn't started");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// An agent installed on this computer is never started by a test: it
+    /// would run on the developer's own sign-in. Not when it's on the PATH,
+    /// and not when a test says itself that it's there.
+    #[cfg(unix)] // (The installed agent here is a shell script.)
+    #[test]
+    fn a_test_never_starts_an_installed_agent() {
+        use crate::agent_setup::Step;
+        let _env = AGENT_ENV.lock().unwrap_or_else(|e| e.into_inner());
+        // Installed: outside the temporary folder, where a stand-in would be.
+        let built = std::env::current_exe().unwrap().parent().unwrap().canonicalize().unwrap();
+        if built.starts_with(std::env::temp_dir().canonicalize().unwrap()) {
+            return; // (ZigZag was built in there: nowhere to put one.)
+        }
+        let bin = built.join(format!("zz-installed-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zz-not-started-{}", std::process::id()));
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::create_dir_all(&dir).unwrap();
+        let ran = dir.join("ran");
+        let ctx = egui::Context::default();
+        for kind in AgentKind::ALL {
+            let program = bin.join(kind.program());
+            std::fs::write(&program, format!("#!/bin/sh\necho \"$0 $*\" >> '{}'\n", ran.display())).unwrap();
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+            // A link to it in the temporary folder is still that one.
+            let link = dir.join(kind.program());
+            std::os::unix::fs::symlink(&program, &link).unwrap();
+            assert!(!may_start(&program) && !may_start(&link) && !may_start(Path::new(kind.program())));
+            let mut a = AgentState {
+                kind,
+                path: Some(Some(bin.display().to_string())),
+                config: Some(dir.join("agent.json")),
+                ..Default::default()
+            };
+            a.found = std::array::from_fn(|_| Some(Some(program.clone())));
+            a.prompt = "make it blue".into();
+            a.send(Some("127.0.0.1:1".parse().unwrap()), &ctx);
+            let t = Instant::now();
+            while a.deferred.is_some() && t.elapsed() < Duration::from_secs(10) {
+                a.poll();
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert!(!a.running(), "{kind:?}");
+            assert_eq!(a.log.last(), Some(&Entry::Error(kind.not_installed_message(Os::CURRENT))));
+            // Nor to sign in, or to say which models it has.
+            a.setup.sign_in(kind, &program, None, &ctx);
+            while matches!(a.setup.step, Step::SigningIn(_)) && t.elapsed() < Duration::from_secs(10) {
+                a.setup.poll(&ctx);
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert!(matches!(a.setup.step, Step::Failed { install: false, .. }), "{kind:?}");
+            assert!(models::lookup(kind, &program, None, &dir).models.is_empty());
+        }
+        let started = std::fs::read_to_string(&ran).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(&bin);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(started, "", "started");
     }
 
     #[test]
