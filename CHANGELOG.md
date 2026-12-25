@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- On Linux, ZigZag's interface now looks the same on every computer. Its
+  font, Inter, comes built in, so there's nothing to install. Before, ZigZag
+  used whichever font it found, and in a wide one long names were cut short
+  or drawn smaller. Headings are now bold everywhere too. Japanese, Chinese,
+  Korean, Hindi and Bengali still come from your system's fonts, and your
+  lettering fonts are the same as before.
+
 ## 0.1.28 — 2026-12-24
 
 Happy holidays, and thank you to everyone who contributed to this release:
