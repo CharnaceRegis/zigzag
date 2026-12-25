@@ -63,6 +63,8 @@ fn first_piece(p: &Params) -> Params {
         trim: None,
         stop: None,
         join: None,
+        // (The ways between its parts were between the whole of it.)
+        ways: None,
         ..p.clone()
     }
 }
@@ -77,6 +79,7 @@ fn second_piece(p: &Params) -> Params {
         // (A way drawn to the object is the way to its first piece: this
         // one is come to from the cut.)
         via: None,
+        ways: None,
         ..p.clone()
     }
 }

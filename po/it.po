@@ -2957,6 +2957,10 @@ msgstr "Rimodella la linea verde, poi Punto › Guida il filo lungo il tracciato
 msgid "Couldn't make its line: {error}"
 msgstr "Impossibile creare la sua linea: {error}"
 
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr "Impossibile modificare: {error}"
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr "Come è tenuto il bordo del pennello, come un pennino da calligrafia: 0° in piano, 90° in verticale. Le linee che attraversano il bordo vengono ricamate larghe, quelle che lo seguono strette"
@@ -3440,8 +3444,16 @@ msgid "Duplicated {object}."
 msgstr "Duplicato {object}."
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr "Le estremità di una connessione restano dove il filo lascia una parte dell’oggetto e inizia la successiva."
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
 msgstr "Le estremità di una connessione restano dove il filo lascia un oggetto e inizia il successivo."
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
+msgstr "Trascina un punto della connessione per spostarlo, o un tratto dritto per estrarne un punto."
 
 #: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
@@ -3678,10 +3690,6 @@ msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr "Trascina un punto della linea per curvarla, o un’estremità per ruotarla."
 
 #: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "Trascina un punto della connessione per spostarlo, o un tratto dritto per estrarne un punto."
-
-#: src/editor/tools/select.rs
 msgid "{angle}° copy"
 msgstr "Copia a {angle}°"
 
@@ -3793,10 +3801,6 @@ msgstr "Un oggetto conserva almeno due punti dell'ago. Per escluderlo, impostalo
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
 msgstr "{what} Questo oggetto ora viene ricamato come modificato: cambiandone la forma o un'impostazione del punto, i punti vengono rigenerati."
-
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
-msgstr "Impossibile modificare: {error}"
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Discarded the stitch edits of {n} object: its stitches are made again."

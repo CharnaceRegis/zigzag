@@ -1301,6 +1301,7 @@ impl Given {
             // own sewn part. On a stroke-only path both are unprefixed.
             keep: own.keep.or(base.keep),
             via: own.via.clone().or_else(|| base.via.clone()),
+            ways: own.ways.clone().or_else(|| base.ways.clone()),
             ..base.merged(&own)
         }
     }

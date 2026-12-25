@@ -961,6 +961,7 @@ pub struct MenuState {
     lettering_count: usize,
     sel_len: usize,
     has_via: bool,
+    has_ways: bool,
     subjects_len: usize,
     any_grouped: bool,
     can_rename: bool,
@@ -997,6 +998,7 @@ impl Studio {
         let mut has_records_text = false;
         let mut lettering_count = 0usize;
         let mut has_via = false;
+        let mut has_ways = false;
         let mut has_sel_fill = false;
         let mut has_sel_stroke = false;
         let mut has_sel_photo = false;
@@ -1013,6 +1015,7 @@ impl Studio {
                 run_selected += 1;
             }
             has_via |= s.params.via.is_some();
+            has_ways |= s.params.ways.is_some();
             match s.geometry {
                 zigzag::svg::Geometry::Fill { .. } => {
                     has_sel_fill = true;
@@ -1038,6 +1041,7 @@ impl Studio {
             lettering_count,
             sel_len: sel.len(),
             has_via,
+            has_ways,
             subjects_len: subjects.len(),
             any_grouped,
             can_rename: self.rename_target().is_some(),
@@ -1088,7 +1092,8 @@ impl Studio {
             Action::TypeOnPath => ms.sel_len == 2 && ms.lettering_count == 1,
             Action::RouteThread => ms.has_route_pair,
             Action::CreatePattern => ms.can_create_pattern,
-            Action::EditRoute | Action::ClearRoute => ms.has_via,
+            Action::EditRoute => ms.has_via,
+            Action::ClearRoute => ms.has_via || ms.has_ways,
             // Plain Paste stays enabled so clipboard images from other apps
             // can always be pasted via Edit › Paste and macOS ⌘V.
             Action::Paste => true,
@@ -1230,10 +1235,14 @@ impl Studio {
             }
             Action::RouteThread => self.route_pair().is_some(),
             Action::CreatePattern => self.pattern_source().is_some(),
-            Action::EditRoute | Action::ClearRoute => self
+            Action::EditRoute => self
                 .sel_indices()
                 .iter()
                 .any(|&i| self.ed.doc.shapes[i].params.via.is_some()),
+            Action::ClearRoute => self.sel_indices().iter().any(|&i| {
+                let p = &self.ed.doc.shapes[i].params;
+                p.via.is_some() || p.ways.is_some()
+            }),
             // Plain Paste stays enabled so clipboard images from other apps
             // can always be pasted via Edit › Paste and macOS ⌘V.
             Action::Paste => true,

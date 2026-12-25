@@ -3414,6 +3414,20 @@ impl Studio {
     fn show_routes(&mut self, ui: &egui::Ui, painter: &egui::Painter, rect: Rect) {
         self.ws.route_active = None;
         self.ws.route_hover = None;
+        self.ws.hover_inside = None;
+        // (A connection inside an object is in hand for as long as that
+        // object alone is selected, and the thread still goes there. Not
+        // with the tools that draw on from the object's outline.)
+        if self.ws.route_inside.is_some() && self.ws.path_edit.drag.is_none() {
+            let held = match self.sel_indices()[..] {
+                [i] if !matches!(self.ws.tool, Tool::Pen | Tool::Curvature) => self.ws.inside_in_hand(&self.ed, i).map(|ends| (self.ed.doc.shapes[i].origin, ends)),
+                _ => None,
+            };
+            self.ws.route_inside = held.map(|(o, (a, b))| (a - o, b - o));
+            if held.is_none() {
+                self.ws.route_taken = None;
+            }
+        }
         // (Nor in the Shapes view: it's the shapes alone, with no way the
         // thread goes among them.)
         if self.review.annotating || self.shows_shapes() {
@@ -3522,9 +3536,10 @@ impl Studio {
             && let Some(at) = ctx.pointer_hover_pos().filter(|p| rect.contains(*p))
             && ctx.layer_id_at(at).is_none_or(|l| l == painter.layer_id())
             && let Some(c) = self.connector_under(rect, at)
-            && !shown.contains(&c.uid)
+            && !(shown.contains(&c.uid) && c.inside == self.shown_inside(&shown))
         {
             self.ws.route_hover = Some(c.uid);
+            self.ws.hover_inside = c.inside;
             let pts: Vec<Pos2> = c.way.iter().map(|&q| self.ws.view.to_screen(rect, q)).collect();
             painter.add(egui::Shape::line(pts.clone(), egui::Stroke::new(4.0, edge)));
             painter.add(egui::Shape::line(pts, egui::Stroke::new(2.0, green)));
@@ -3539,12 +3554,22 @@ impl Studio {
         }
     }
 
+    /// Of the one connection shown, the two places it goes between, where
+    /// it goes from one part of its object to another.
+    fn shown_inside(&self, shown: &[usize]) -> Option<(P, P)> {
+        let [uid] = shown else { return None };
+        let i = self.ed.doc.shapes.iter().position(|s| s.uid == *uid)?;
+        self.ws.inside_in_hand(&self.ed, i)
+    }
+
     /// Let go of the connection shown. (Its objects are known by their
     /// uids, which another document has too.)
     pub(crate) fn let_go_of_route(&mut self) {
         self.ws.route_active = None;
         self.ws.route_hover = None;
         self.ws.route_taken = None;
+        self.ws.route_inside = None;
+        self.ws.hover_inside = None;
         self.ws.route_ends = None;
         self.ws.route_last.set(None);
     }
@@ -3555,8 +3580,10 @@ impl Studio {
         match self.ws.route_active {
             None => self.ws.route_ends = None,
             Some(uid) if self.plan_is_current() => {
+                let inside = self.shown_inside(&[uid]);
                 let ways = self.connections();
-                self.ws.route_ends = ways.iter().find(|c| c.uid == uid).map(|c| (c.from, uid));
+                self.ws.route_ends =
+                    ways.iter().find(|c| c.uid == uid && c.inside == inside).map(|c| (c.from, uid));
             }
             Some(_) => {}
         }
@@ -4866,6 +4893,7 @@ pub(crate) fn reset_settings(shape: &mut Shape) {
         start: own.start,
         end: own.end,
         via: own.via,
+        ways: own.ways,
         trim: own.trim,
         join: own.join,
         agent_set: own.agent_set,
@@ -5634,6 +5662,245 @@ pub(crate) mod tests {
         h.drop_at(at + Vec2::new(10.0, 0.0));
         h.run_steps(3);
         assert_eq!((h.state().ws.tool, h.state().ws.borrowed), (Tool::Direct, None));
+    }
+
+    /// A studio with one object of two parts 6 mm apart, the thread sewn
+    /// from the one to the other in the open; its uid.
+    #[cfg(test)]
+    fn with_parts(tool: Tool) -> (Harness<'static, Studio>, usize) {
+        use serde_json::json;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 900.0))
+            // Real frame times, so two clicks make a double-click.
+            .with_step_dt(1.0 / 60.0)
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="20mm" viewBox="0 0 40 20">
+            <path id="pair" d="M0 0 h10 v10 h-10 z M16 0 h10 v10 h-10 z" fill="#aa0000"/></svg>"##;
+        let s = h.state_mut();
+        assert!(!s.run_tool("add_svg", &json!({ "svg": svg, "replace": true })).is_error);
+        assert!(!s.run_tool("set_document", &json!({ "connect_mm": 30 })).is_error);
+        s.set_tool(tool);
+        s.set_selection(&[]);
+        // (Clicks here land on art the task bar would cover.)
+        s.dock.task_bar = false;
+        planned(&mut h);
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        let uid = h.state().ed.doc.shapes[0].uid;
+        (h, uid)
+    }
+
+    #[cfg(test)]
+    fn on_screen(h: &Harness<'_, Studio>, q: P) -> Pos2 {
+        h.state().ws.view.to_screen(h.state().ws.canvas_rect, q)
+    }
+
+    /// The one connection inside the object: its ends, and the middle of
+    /// the gap it crosses.
+    #[cfg(test)]
+    fn the_inside(h: &Harness<'_, Studio>) -> ((P, P), P) {
+        let ways = h.state().connections();
+        let inside: Vec<_> = ways.iter().filter(|c| c.inside.is_some()).collect();
+        let [c] = inside[..] else { panic!("one connection inside it: {ways:?}") };
+        let (a, b) = c.inside.unwrap();
+        let x = shape_bounds(&h.state().ed.doc.shapes[0]).center().x;
+        ((a, b), a.lerp(b, (x - a.x) / (b.x - a.x)))
+    }
+
+    #[cfg(test)]
+    fn ways(h: &Harness<'_, Studio>) -> Vec<Vec<zigzag::params::LinePoint>> {
+        h.state().ed.doc.shapes[0].params.ways.clone().unwrap_or_default()
+    }
+
+    #[test]
+    fn a_connection_inside_an_object_is_reshaped_with_the_point_tool() {
+        use crate::commands::Action;
+        let (mut h, uid) = with_parts(Tool::Direct);
+        let (ends, gap) = the_inside(&h);
+        let undo = h.state().ed.undo.len();
+        let centre = shape_bounds(&h.state().ed.doc.shapes[0]).center();
+        // Lit under the pointer, a click takes it: its object selected,
+        // its points in the path the tool edits, nothing changed.
+        let mid = on_screen(&h, gap);
+        h.hover_at(mid);
+        h.run_steps(3);
+        assert_eq!((h.state().ws.route_hover, h.state().ws.hover_inside), (Some(uid), Some(ends)));
+        press(&mut h, mid);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+        assert_eq!(h.state().ws.route_active, Some(uid));
+        assert_eq!((ways(&h).len(), h.state().ed.undo.len()), (0, undo));
+        let slot = h.state().ws.path_edit.route.clone().expect("in the path");
+        assert!(slot.inside);
+        assert_eq!((slot.at, h.state_mut().editable_path().unwrap().len()), (0, 1), "nothing else to catch by mistake");
+        assert_eq!(slot.base.anchors.first().map(|a| a.p), Some(ends.0));
+        assert_eq!(slot.base.anchors.last().map(|a| a.p), Some(ends.1));
+        // The middle of it dragged: a turn there, the object's own from here.
+        h.run_steps(30);
+        let way = h.state().route_of(0).unwrap();
+        let from = on_screen(&h, way.anchors[0].p.lerp(way.anchors[1].p, 0.5));
+        pull(&mut h, from, from + Vec2::new(0.0, 40.0));
+        planned(&mut h);
+        assert_eq!(h.state().ed.undo.len(), undo + 1);
+        let kept = ways(&h);
+        assert_eq!((kept.len(), kept[0].len()), (1, 3), "{kept:?}");
+        assert_eq!(h.state().ed.doc.shapes[0].params.via, None, "not the way to the object");
+        assert_eq!(shape_bounds(&h.state().ed.doc.shapes[0]).center(), centre, "the object stays");
+        let turn = h.state().route_of(0).unwrap().anchors[1].p;
+        assert!(on_screen(&h, turn).distance(from + Vec2::new(0.0, 40.0)) < 2.0, "{turn:?}");
+        let routed = |h: &Harness<'_, Studio>| {
+            let d = &h.state().ed.design;
+            let t = d.travels.iter().find(|t| t.how == zigzag::design::TravelHow::Routed).expect("sewn as drawn");
+            d.blocks[t.block].runs[t.run].pts[t.from..=t.to].to_vec()
+        };
+        assert!(routed(&h).iter().any(|q| q.dist(turn) < 1.0), "through its turn");
+        assert_eq!(the_inside(&h).0, ends, "between the same two places");
+        // Another point pulled out of a stretch, and the first one moved.
+        let way = h.state().route_of(0).unwrap();
+        let (_, m) = crate::path_edit::route_middles(&way)[1];
+        let at = on_screen(&h, m);
+        pull(&mut h, at, at + Vec2::new(30.0, 20.0));
+        planned(&mut h);
+        assert_eq!(ways(&h)[0].len(), 4);
+        let at = on_screen(&h, turn);
+        pull(&mut h, at, at + Vec2::new(-20.0, 0.0));
+        planned(&mut h);
+        assert_eq!((ways(&h).len(), ways(&h)[0].len()), (1, 4), "the same way still");
+        assert!(ways(&h)[0][1].x < kept[0][1].x - 0.3);
+        // Handles out of a point make it a curve, and it's sewn round it.
+        let mut path = (*h.state_mut().editable_path().unwrap()).clone();
+        let n = h.state().ws.path_edit.route.as_ref().unwrap().at;
+        let p = path[n].anchors[1].p;
+        (path[n].anchors[1].h_in, path[n].anchors[1].h_out) = (p - P::new(25.0, 0.0), p + P::new(25.0, 0.0));
+        h.state_mut().commit_path(path, "Curved.");
+        planned(&mut h);
+        assert_eq!(ways(&h)[0][1].h_out, (2.5, 0.0));
+        assert_eq!(h.state().route_of(0).unwrap().anchors[1].h_out, p + P::new(25.0, 0.0), "its handles are there");
+        // A point picked is deleted; the ends aren't its to give.
+        let at = on_screen(&h, p);
+        press(&mut h, at);
+        h.key_press(egui::Key::Delete);
+        h.run_steps(2);
+        planned(&mut h);
+        assert_eq!(ways(&h)[0].len(), 3);
+        let undone = h.state().ed.undo.len();
+        for _ in undo..undone {
+            h.state_mut().run_action(Action::Undo);
+            h.run_steps(2);
+        }
+        planned(&mut h);
+        assert_eq!(ways(&h).len(), 0);
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        // Not clicked first, a drag across it is a box to select with.
+        h.state_mut().set_selection(&[]);
+        h.state_mut().set_tool(Tool::Direct);
+        h.run_steps(30);
+        let mid = on_screen(&h, the_inside(&h).1);
+        pull(&mut h, mid, mid + Vec2::new(0.0, 40.0));
+        assert_eq!((ways(&h).len(), h.state().ed.undo.len()), (0, undo));
+        h.state_mut().set_selection(&[]);
+        h.run_steps(30);
+        press(&mut h, mid);
+        h.run_steps(30);
+        pull(&mut h, mid, mid + Vec2::new(0.0, 40.0));
+        planned(&mut h);
+        assert_eq!((ways(&h).len(), ways(&h)[0].len()), (1, 3));
+        assert_eq!(shape_bounds(&h.state().ed.doc.shapes[0]).center(), centre);
+        // A click on the object lets go of it: its outline is back.
+        let on_it = on_screen(&h, P::new(centre.x - 110.0, centre.y + 20.0));
+        h.run_steps(30);
+        press(&mut h, on_it);
+        assert_eq!((h.state().sel_indices(), h.state().ws.route_inside), (vec![0], None));
+        assert!(h.state_mut().editable_path().unwrap().len() >= 2);
+        // Cleared, the planner decides again.
+        assert!(h.state().action_enabled(Action::ClearRoute));
+        h.state_mut().run_action(Action::ClearRoute);
+        planned(&mut h);
+        assert_eq!(ways(&h).len(), 0);
+        assert!(!h.state().action_enabled(Action::ClearRoute));
+    }
+
+    #[test]
+    fn a_connection_inside_an_object_is_reshaped_with_the_selection_tool() {
+        use crate::commands::Action;
+        let (mut h, uid) = with_parts(Tool::Select);
+        let (_, gap) = the_inside(&h);
+        let undo = h.state().ed.undo.len();
+        let mid = on_screen(&h, gap);
+        // With View › Editable Connections off, the pointer goes through it.
+        h.state_mut().run_action(Action::ToggleEditConnections);
+        press(&mut h, mid);
+        assert_eq!((h.state().ws.route_hover, h.state().sel_indices().len()), (None, 0));
+        h.state_mut().run_action(Action::ToggleEditConnections);
+        h.run_steps(30);
+        press(&mut h, mid);
+        assert_eq!((h.state().sel_indices(), h.state().ws.route_active), (vec![0], Some(uid)));
+        h.run_steps(30);
+        pull(&mut h, mid, mid + Vec2::new(0.0, 30.0));
+        planned(&mut h);
+        assert_eq!((h.state().ws.tool, ways(&h).len(), h.state().ed.undo.len()), (Tool::Select, 1, undo + 1));
+        {
+            use egui_kittest::kittest::Queryable;
+            h.get_by_label("Thread route point 1");
+        }
+        // Moved with its object, it's still the one in hand.
+        let c = shape_bounds(&h.state().ed.doc.shapes[0]);
+        let from = on_screen(&h, P::new(c.min.x + 30.0, c.min.y + 80.0));
+        pull(&mut h, from, from + Vec2::new(0.0, 40.0));
+        planned(&mut h);
+        assert_eq!(h.state().ed.undo.len(), undo + 2);
+        assert_eq!(h.state().ws.route_active, Some(uid), "shown still");
+        assert!(h.state().ws.route_inside.is_some());
+        // A double-click on its point takes it out: straight across.
+        let turn = h.state().route_of(0).unwrap().anchors[1].p;
+        let at = on_screen(&h, turn);
+        double_click(&mut h, at);
+        assert_eq!((ways(&h).len(), ways(&h)[0].len()), (1, 2));
+        // Let go of with its object.
+        h.state_mut().set_selection(&[]);
+        h.run_steps(2);
+        assert_eq!((h.state().ws.route_active, h.state().ws.route_inside), (None, None));
+    }
+
+    #[test]
+    fn a_connection_among_edited_stitches_is_reshaped_too() {
+        use zigzag::edited::Stitches;
+        let (mut h, uid) = with_parts(Tool::Direct);
+        let (runs, layers): (Vec<_>, Vec<_>) = h.state().ed.design.shape_stitches_marked(0).into_iter().unzip();
+        let origin = h.state().ed.doc.shapes[0].origin;
+        let own = Stitches::marked_at_origin(&runs, &layers, origin);
+        h.state_mut()
+            .ed
+            .edit(|d| {
+                d.set_stitches(0, own.clone());
+                Ok(())
+            })
+            .unwrap();
+        planned(&mut h);
+        let (ends, gap) = the_inside(&h);
+        let undo = h.state().ed.undo.len();
+        let mid = on_screen(&h, gap);
+        h.hover_at(mid);
+        h.run_steps(3);
+        assert_eq!(h.state().ws.route_hover, Some(uid));
+        press(&mut h, mid);
+        h.run_steps(30);
+        pull(&mut h, mid, mid + Vec2::new(0.0, 40.0));
+        planned(&mut h);
+        assert_eq!(h.state().ed.undo.len(), undo + 1);
+        let now = h.state().ed.doc.shapes[0].stitches.clone().expect("edited by hand still");
+        assert_ne!(Some(&now), own.as_ref());
+        assert_eq!(the_inside(&h).0, ends);
+        let turn = h.state().route_of(0).unwrap().anchors[1].p;
+        assert!(on_screen(&h, turn).distance(mid + Vec2::new(0.0, 40.0)) < 2.0);
+        let sewn = h.state().ed.design.blocks.iter().flat_map(|b| &b.runs).flat_map(|r| &r.pts).any(|q| q.dist(turn) < 1.0);
+        assert!(sewn, "through its turn");
+        // Its points are there to drag again.
+        h.run_steps(30);
+        let at = on_screen(&h, turn);
+        pull(&mut h, at, at + Vec2::new(0.0, 20.0));
+        planned(&mut h);
+        assert_eq!((ways(&h).len(), ways(&h)[0].len()), (1, 3));
+        assert!(h.state().route_of(0).unwrap().anchors[1].p.y > turn.y + 2.0);
+        assert!(h.state().ed.doc.shapes[0].stitches.is_some());
     }
 
     #[test]

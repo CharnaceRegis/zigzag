@@ -90,8 +90,9 @@ pub enum History {
 /// A way the thread goes from one object to the next: the object it
 /// leads to (its uid), the way (from where the thread was to where that
 /// object begins), the one it comes from (its uid), whether it's a route
-/// kept with the object (or one the planner made), and whether it's sewn
-/// in the open.
+/// kept with the object (or one the planner made), whether it's sewn in
+/// the open, and, for one that goes from one part of the object to another
+/// of its own, the two places it goes between.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Connection {
     pub uid: usize,
@@ -99,6 +100,7 @@ pub struct Connection {
     pub way: Vec<P>,
     pub kept: bool,
     pub open: bool,
+    pub inside: Option<(P, P)>,
 }
 
 /// A satin's rails (as found for planning), the rungs drawn between them,

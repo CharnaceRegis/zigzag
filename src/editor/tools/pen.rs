@@ -503,7 +503,7 @@ impl Workspace {
                 PenPress::Convert((s, k)) => {
                     if let Some(path) = self.editable_path(ed) {
                         if self.locked(&path, (s, k)) {
-                            self.status = crate::editor::tools::path_edit::locked_end();
+                            self.status = self.end_stays();
                         } else {
                             let mut path = (*path).clone();
                             if let Some(at) = path.get(s).and_then(|sp| sp.anchors.get(k)).map(|a| a.p) {

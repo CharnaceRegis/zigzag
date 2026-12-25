@@ -339,6 +339,7 @@ fn merged_run_params(doc: &Document, members: &[usize], first: &Params, last: &P
     p.hide = None;
     p.lock = None;
     p.via = first.via.clone();
+    p.ways = None;
     p.trim_before = first.trim_before;
     p.trim = last.trim;
     p.stop = last.stop;

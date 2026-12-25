@@ -3001,6 +3001,11 @@ msgstr "Змініть форму зеленої лінії, потім вибе
 msgid "Couldn't make its line: {error}"
 msgstr "Не вдалося створити лінію: {error}"
 
+#, python-brace-format
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr "Не вдалося відредагувати: {error}"
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr "Як тримається край пензля, наче каліграфічне перо: 0° — плазом, 90° — сторч. Лінії впоперек краю вишиваються широкими, уздовж краю — вузькими"
@@ -3546,8 +3551,16 @@ msgid "Duplicated {object}."
 msgstr "Дубльовано {object}."
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr "Кінці з’єднання закріплені там, де нитка залишає одну частину об’єкта й починає наступну."
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
 msgstr "Кінці з’єднання закріплені в точці завершення вишивання одного об’єкта та точці початку наступного."
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
+msgstr "Перетягніть точку з’єднання, щоб перемістити її, або пряму ділянку, щоб створити на ній точку."
 
 #, python-brace-format
 #: src/editor/tools/path_edit.rs
@@ -3813,10 +3826,6 @@ msgstr "Перетягніть точку жовтої лінії, щоб змі
 msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr "Перетягніть точку лінії, щоб зігнути її, або кінець, щоб повернути її."
 
-#: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "Перетягніть точку з’єднання, щоб перемістити її, або пряму ділянку, щоб створити на ній точку."
-
 #, python-brace-format
 #: src/editor/tools/select.rs
 msgid "{angle}° copy"
@@ -3943,11 +3952,6 @@ msgstr "Об’єкт має містити щонайменше дві точк
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
 msgstr "{what} Тепер об’єкт вишиватиметься з урахуванням ручних правок. Зміна форми або параметрів стібків призведе до їх повторної генерації."
-
-#, python-brace-format
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
-msgstr "Не вдалося відредагувати: {error}"
 
 #, python-brace-format
 #: src/editor/tools/stitch_edit.rs

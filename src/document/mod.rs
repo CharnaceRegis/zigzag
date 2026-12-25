@@ -42,6 +42,7 @@ mod stitches;
 mod traces;
 pub use traces::SavedTrace;
 mod uses;
+pub mod ways;
 pub use stitch_trace::{Apart, CELL as TRACE_CELL, Doubt, Needle, Picture, Reading, SeenText, SewnAs, SewnText, StitchReader, StitchTrace, TextReader, TextReaders, TracedRun, TracedText, differing_cells};
 pub use stitches::NoStitchEdit;
 pub use applique::Sewn;

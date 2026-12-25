@@ -2197,7 +2197,7 @@ fn satin_facts_key(tag: u8, s: &Shape, opt: &PlanOptions) -> u64 {
     s.outline.hash(&mut h);
     s.part.hash(&mut h);
     s.joined.hash(&mut h);
-    s.params.hash_canonical(&mut h);
+    s.params.hash_pieces(&mut h);
     s.satin_guides.hash(&mut h);
     let ns = if narrow_satin == 0.0 { 0.0f64.to_bits() } else { narrow_satin.to_bits() };
     ns.hash(&mut h);

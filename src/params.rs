@@ -687,6 +687,14 @@ pub struct Params {
     /// curves through has its two handles after it, as a direction line's
     /// has (see [`parse_line`]).
     pub via: Option<Vec<LinePoint>>,
+    /// The ways the thread goes from one part of this object to another,
+    /// drawn by hand: each from where it leaves the one to where it begins
+    /// the other, through the points between them (mm, from the object's
+    /// own origin as a direction line's are, so they turn and stretch with
+    /// it). One is sewn wherever the thread goes between two such places
+    /// (see [`crate::design::way_between`]), in place of the planner's own
+    /// way. `ways=X:Y+…+X:Y/…` in an id, a `/` between them.
+    pub ways: Option<Vec<Vec<LinePoint>>>,
     /// Cut the thread after this object, whatever comes next.
     pub trim: Option<bool>,
     /// Don't cut after this object: the thread goes on to the next one in
@@ -963,6 +971,8 @@ pub mod defaults {
 
 /// The most points a thread's way (`via=`) is read with.
 pub const MAX_VIA: usize = 2_000;
+/// The most ways inside one object (`ways=`) that are kept.
+pub const MAX_WAYS: usize = 500;
 
 impl Params {
     /// The settings of one object made from several: a custom setting any of
@@ -1014,6 +1024,34 @@ impl Params {
     /// `format!("{:?}", params)` in cache and fingerprint keys).
     pub fn hash_canonical(&self, h: &mut impl std::hash::Hasher) {
         use std::hash::Hash;
+        self.hash_pieces(h);
+        self.ways.as_ref().map(Vec::len).hash(h);
+        for way in self.ways.iter().flatten() {
+            Self::hash_line(Some(way), h);
+        }
+    }
+
+    fn hash_line(pts: Option<&[LinePoint]>, h: &mut impl std::hash::Hasher) {
+        use std::hash::Hash;
+        pts.is_some().hash(h);
+        if let Some(pts) = pts {
+            pts.len().hash(h);
+            for p in pts {
+                // (Every field named: a new one fails to build here.)
+                let LinePoint { x, y, h_in, h_out } = p;
+                for v in [*x, *y, h_in.0, h_in.1, h_out.0, h_out.1] {
+                    (if v == 0.0 { 0.0 } else if v.is_nan() { f64::NAN } else { v }).to_bits().hash(h);
+                }
+            }
+        }
+    }
+
+    /// The fields an object's own pieces of stitching are made from: all
+    /// but the ways the thread takes between them (`ways`), which change
+    /// none of them. (So that moving one needn't make a big fill's rows
+    /// again.)
+    pub fn hash_pieces(&self, h: &mut impl std::hash::Hasher) {
+        use std::hash::Hash;
         #[inline]
         fn fbits(v: f64) -> u64 {
             if v == 0.0 {
@@ -1027,20 +1065,6 @@ impl Params {
         #[inline]
         fn hopt_f64(v: Option<f64>, h: &mut impl std::hash::Hasher) {
             v.map(fbits).hash(h);
-        }
-        #[inline]
-        fn hline(pts: Option<&[LinePoint]>, h: &mut impl std::hash::Hasher) {
-            pts.is_some().hash(h);
-            if let Some(pts) = pts {
-                pts.len().hash(h);
-                for p in pts {
-                    // (Every field named: a new one fails to build here.)
-                    let LinePoint { x, y, h_in, h_out } = p;
-                    for v in [*x, *y, h_in.0, h_in.1, h_out.0, h_out.1] {
-                        fbits(v).hash(h);
-                    }
-                }
-            }
         }
         let Params {
             kind, resume_fill,
@@ -1109,6 +1133,7 @@ impl Params {
             no_background,
             tolerance,
             via,
+            ways: _, // Between the pieces: see `hash_canonical`.
             trim,
             join,
             step,
@@ -1208,7 +1233,7 @@ impl Params {
                 }
             }
         }
-        hline(guide.as_deref(), h);
+        Self::hash_line(guide.as_deref(), h);
         tile.map(|(w, ht)| (fbits(w), fbits(ht))).hash(h);
         layout.hash(h);
         only_pattern.hash(h);
@@ -1216,7 +1241,7 @@ impl Params {
         dark.hash(h);
         no_background.hash(h);
         hopt_f64(*tolerance, h);
-        hline(via.as_deref(), h);
+        Self::hash_line(via.as_deref(), h);
         trim.hash(h);
         join.hash(h);
         step.hash(h);
@@ -1899,6 +1924,7 @@ impl Params {
             tolerance: child.tolerance.or(self.tolerance),
             // (An object's own: not every object of a group it's set on.)
             via: child.via.clone(),
+            ways: child.ways.clone(),
             agent_set: child.agent_set,
             letters: child.letters.clone(),
             trim: child.trim.or(self.trim),
@@ -2158,6 +2184,15 @@ impl Params {
                     parse_points(v, MAX_VIA).filter(|pts| !pts.is_empty())
                 };
             }
+            "ways" => {
+                // (One that can't be read is left out, not the rest with it.)
+                let ways: Vec<Vec<LinePoint>> = v
+                    .split('/')
+                    .filter_map(|way| parse_points(way, MAX_VIA + 2).filter(|pts| pts.len() >= 2))
+                    .take(MAX_WAYS)
+                    .collect();
+                self.ways = (!ways.is_empty()).then_some(ways);
+            }
             "stop" => self.stop = flag,
             "piecestop" => self.piece_stop = flag == Some(true),
             _ => {}
@@ -2393,6 +2428,10 @@ impl Params {
             } else {
                 format!("via={}", format_line(via))
             });
+        }
+        if let Some(ways) = self.ways.as_ref().filter(|w| !w.is_empty()) {
+            let ways: Vec<String> = ways.iter().map(|way| format_line(way)).collect();
+            t.push(format!("ways={}", ways.join("/")));
         }
         if let Some(u) = self.underlay {
             t.push(format!("u={}", u as u8));
@@ -2686,6 +2725,16 @@ mod tests {
         assert!(is_param_token("via=1:2"));
         // A point the way curves through keeps its handles.
         let mut c = Params::default();
+        // (The ways inside it: each with its two ends, and none it can't
+        // be read with.)
+        let mut w = Params::default();
+        w.apply_token("ways=1:2+3.25:4:-1:0:1:0+5:6/7:8/0:0+9:0/x:y+1:1");
+        assert_eq!(w.ways.as_ref().map(|w| w.iter().map(Vec::len).collect::<Vec<_>>()), Some(vec![3, 2]));
+        assert!(w.tokens().iter().any(|t| t == "ways=1:2+3.25:4:-1:0:1:0+5:6/0:0+9:0"), "{:?}", w.tokens());
+        assert_eq!(Params::parse(&format!("a_{}", w.tokens().join("_"))).ways, w.ways);
+        // (An object's own: not its group's.)
+        assert_eq!(w.merged(&Params::default()).ways, None);
+        assert_eq!(Params::default().merged(&w).ways, w.ways);
         c.apply_token("via=10:20:-3:0:3:0+30:5");
         let curved = LinePoint { x: 10.0, y: 20.0, h_in: (-3.0, 0.0), h_out: (3.0, 0.0) };
         assert_eq!(c.via, Some(vec![curved, LinePoint::corner(30.0, 5.0)]));

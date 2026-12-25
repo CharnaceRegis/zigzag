@@ -2957,6 +2957,10 @@ msgstr "সবুজ লাইনটির আকার বদলান, তা�
 msgid "Couldn't make its line: {error}"
 msgstr "এর লাইন বানানো যায়নি: {error}"
 
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr "এডিট করা যায়নি: {error}"
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr "ব্রাশের কিনারা কীভাবে ধরা হয়, ক্যালিগ্রাফি কলমের মতো: 0° শোয়ানো, 90° খাড়া। কিনারার আড়াআড়ি রেখা চওড়া সেলাই হয়, কিনারা বরাবর রেখা সরু"
@@ -3440,8 +3444,16 @@ msgid "Duplicated {object}."
 msgstr "{object} ডুপ্লিকেট করা হয়েছে।"
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr "সংযোগের দুই প্রান্ত সেখানেই থাকে, যেখানে সুতা অবজেক্টের এক অংশ ছেড়ে পরের অংশ শুরু করে।"
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
 msgstr "সংযোগের দুই প্রান্ত সেখানেই থাকে, যেখানে সুতা এক অবজেক্ট ছেড়ে পরেরটি শুরু করে।"
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
+msgstr "সরাতে সংযোগের পয়েন্ট টানুন, নতুন পয়েন্ট বের করতে সোজা অংশ টানুন।"
 
 #: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
@@ -3678,10 +3690,6 @@ msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr "লাইন বাঁকাতে তার পয়েন্ট টানুন, ঘোরাতে প্রান্ত টানুন।"
 
 #: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "সরাতে সংযোগের পয়েন্ট টানুন, নতুন পয়েন্ট বের করতে সোজা অংশ টানুন।"
-
-#: src/editor/tools/select.rs
 msgid "{angle}° copy"
 msgstr "{angle}° কপি"
 
@@ -3793,10 +3801,6 @@ msgstr "একটি অবজেক্টে অন্তত দুটি স�
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
 msgstr "{what} এই অবজেক্ট এখন এডিট অনুযায়ী সেলাই হবে: আকার বা স্টিচ সেটিং বদলালে স্টিচ নতুন করে তৈরি হবে।"
-
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
-msgstr "এডিট করা যায়নি: {error}"
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Discarded the stitch edits of {n} object: its stitches are made again."

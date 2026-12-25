@@ -1765,13 +1765,39 @@ impl Workspace {
     }
 
     /// Stitch › Clear Thread Route: the planner decides again.
+    /// (The connection inside an object that's in hand, that one alone;
+    /// or else the ways drawn to the objects selected and inside them.)
     pub fn clear_routes(&mut self, ed: &mut Editor) {
-        let idx: Vec<usize> = ed
-            .sel_indices()
+        let sel = ed.sel_indices();
+        if let [i] = sel[..]
+            && let Some((from, to)) = self.inside_in_hand(ed, i)
+        {
+            if crate::design::way_between(&ed.doc.shapes[i], from, to).is_none() {
+                return;
+            }
+            let done = self.edit(ed, |d| {
+                d.clear_way(i, from, to);
+                Ok(())
+            });
+            self.routes_cleared(ed, done);
+            return;
+        }
+        let idx: Vec<usize> = sel
             .into_iter()
-            .filter(|&i| ed.doc.shapes[i].params.via.is_some())
+            .filter(|&i| ed.doc.shapes[i].params.via.is_some() || ed.doc.shapes[i].params.ways.is_some())
             .collect();
         if idx.is_empty() {
+            return;
+        }
+        if idx.iter().any(|&i| ed.doc.shapes[i].params.ways.is_some()) {
+            let done = self.edit(ed, |d| {
+                for &i in &idx {
+                    d.shapes[i].params.via = None;
+                    d.clear_ways(i);
+                }
+                Ok(())
+            });
+            self.routes_cleared(ed, done);
             return;
         }
         let r = run_tool(&mut Core { ws: self, ed }, "set_object", &json!({ "objects": idx, "route_mm": null }));
@@ -1779,6 +1805,16 @@ impl Workspace {
             text_of(&r)
         } else {
             "Thread route cleared.".into()
+        };
+    }
+
+    fn routes_cleared(&mut self, ed: &mut Editor, done: anyhow::Result<()>) {
+        self.status = match done {
+            Ok(()) => {
+                ed.names = ed.doc.object_names();
+                "Thread route cleared.".into()
+            }
+            Err(e) => crate::tr!("Couldn't edit: {error}", error = format!("{e:#}")),
         };
     }
 
@@ -4342,6 +4378,7 @@ impl Workspace {
                 merged.thread = p.thread;
                 merged.order = p.order;
                 merged.via = p.via;
+                merged.ways = p.ways;
                 merged.trim = p.trim;
                 merged.trim_before = p.trim_before;
                 merged.stop = p.stop;

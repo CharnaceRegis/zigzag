@@ -3528,7 +3528,8 @@ impl Studio {
                     return Err(Miss::No("a connection is clicked with the Select tool: {\"tool\": \"Select\"} first".into()));
                 }
                 let ways = self.connections();
-                let Some(c) = ways.iter().find(|c| c.uid == uid && c.open && c.way.len() >= 2) else {
+                let to_it = |c: &&crate::app::Connection| c.uid == uid && c.inside.is_none() && c.open && c.way.len() >= 2;
+                let Some(c) = ways.iter().find(to_it) else {
                     return Err(Miss::No(format!(
                         "there's no connection to {name} to take hold of: the thread is cut before it (a red mark on the canvas), or reaches it under cover, or {name} is the first of its thread. A drag there with Select would move whatever object is under the pointer. To have the thread sewn to {name} instead of cut, by hand: draw the way with the Pen (a line from where the thread leaves to where {name} starts, laid where it won't show: under what's sewn later, along an edge in a like color), select that line and {name} together, then {{\"menu\": \"Stitch › Thread Route › Route Thread Along Path\"}}. get_cuts has where each cut's ends are. A cut between parts of one object (get_cuts: same_object) has no route to give: those are saved by Connect or Blend in Stitch › Simplify Design…, or by Sew over fill in the Document panel, each of which leaves thread that shows"
                     )));

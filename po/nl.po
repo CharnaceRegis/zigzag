@@ -2957,6 +2957,10 @@ msgstr "Vorm de groene lijn om, en dan Steek › Leid draad langs pad."
 msgid "Couldn't make its line: {error}"
 msgstr "Kon de lijn niet maken: {error}"
 
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr "Kan niet bewerken: {error}"
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr "Hoe de rand van het penseel wordt gehouden, zoals een kalligrafiepen: 0° plat, 90° rechtop. Lijnen dwars op de rand worden breed geborduurd, lijnen langs de rand smal"
@@ -3440,8 +3444,16 @@ msgid "Duplicated {object}."
 msgstr "{object} gedupliceerd."
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr "De uiteinden van een verbinding blijven waar de draad het ene deel van het object verlaat en het volgende begint."
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
 msgstr "De uiteinden van een verbinding blijven waar de draad het ene object verlaat en het volgende begint."
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
+msgstr "Sleep een punt van de verbinding om het te verplaatsen, of een recht stuk om er een punt uit te trekken."
 
 #: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
@@ -3678,10 +3690,6 @@ msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr "Sleep een punt van de lijn om hem te buigen, of een uiteinde om hem te draaien."
 
 #: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "Sleep een punt van de verbinding om het te verplaatsen, of een recht stuk om er een punt uit te trekken."
-
-#: src/editor/tools/select.rs
 msgid "{angle}° copy"
 msgstr "Kopie {angle}°"
 
@@ -3793,10 +3801,6 @@ msgstr "Een object houdt minstens twee naaldpunten. Zet het op Niet borduren om 
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
 msgstr "{what} Dit object wordt nu geborduurd zoals bewerkt: wijzig je de vorm of een steekinstelling, dan worden de steken opnieuw gemaakt."
-
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
-msgstr "Kan niet bewerken: {error}"
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Discarded the stitch edits of {n} object: its stitches are made again."

@@ -127,6 +127,9 @@ fn sewing_settings(p: &Params, other: &Params) -> Params {
     let mut p = p.clone();
     (p.thread, p.order, p.via, p.trim, p.join) = (None, None, None, None, None);
     (p.agent_set, p.trim_before, p.hide, p.lock, p.stop, p.keep) = (None, None, None, None, None, None);
+    // Nor do the ways between its parts: one inside a run of edited
+    // stitches is written among them too (see `Document::set_way`).
+    p.ways = None;
     // Remembering which fill to restore never changes any needle points.
     p.resume_fill = None;
     if p.kind == Some(Kind::Skip) || other.kind == Some(Kind::Skip) {

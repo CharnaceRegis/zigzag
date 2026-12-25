@@ -2120,13 +2120,16 @@ impl Document {
             let j = self.settle_new_text(j, params, i);
             let angle = angles.get(&id).copied().unwrap_or(0.0);
             if angle.abs() > 0.05 {
-                // The recorded route is already where it goes: the rotation
-                // that turns the text into place mustn't turn it again.
-                let via = self.shapes[j].params.via.take();
+                // The recorded routes are already where they go: the rotation
+                // that turns the text into place mustn't turn them again.
+                let (via, ways) = {
+                    let p = &mut self.shapes[j].params;
+                    (p.via.take(), p.ways.take())
+                };
                 let uid = self.shapes[j].uid;
                 self.transform(&[j], crate::geom::rotate_about(c, angle))?;
                 if let Some(k) = self.shapes.iter().position(|s| s.uid == uid) {
-                    self.shapes[k].params.via = via;
+                    (self.shapes[k].params.via, self.shapes[k].params.ways) = (via, ways);
                 }
             }
         }

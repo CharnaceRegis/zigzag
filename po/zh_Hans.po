@@ -2939,6 +2939,10 @@ msgstr "调整绿色线条的形状，然后选择 针迹 › 沿路径走线。
 msgid "Couldn't make its line: {error}"
 msgstr "无法创建它的线条：{error}"
 
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr "无法编辑：{error}"
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr "画笔边缘的握持角度，如同书法笔：0° 为平放，90° 为竖立。横过边缘的线条绣得宽，顺着边缘的线条绣得窄"
@@ -3407,8 +3411,16 @@ msgid "Duplicated {object}."
 msgstr "已复制{object}。"
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr "连接的两端保持在线离开对象的一个部分和下一个部分开始的位置。"
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
 msgstr "连接的两端保持在线离开一个对象和下一个对象开始的位置。"
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
+msgstr "拖动连接上的点来移动它，或拖动直线段拉出一个点。"
 
 #: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
@@ -3634,10 +3646,6 @@ msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr "拖动线上的点使其弯曲，或拖动端点使其旋转。"
 
 #: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "拖动连接上的点来移动它，或拖动直线段拉出一个点。"
-
-#: src/editor/tools/select.rs
 msgid "{angle}° copy"
 msgstr "{angle}° 副本"
 
@@ -3747,10 +3755,6 @@ msgstr "对象至少保留两个针点。若要不绣它，请将其设为“不
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
 msgstr "{what} 此对象现在按编辑后的样子绣制：更改其形状或针迹设置会重新生成针迹。"
-
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
-msgstr "无法编辑：{error}"
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Discarded the stitch edits of {n} object: its stitches are made again."

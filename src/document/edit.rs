@@ -362,6 +362,13 @@ impl Document {
             .filter(|s| affected.contains(s.id.as_str()))
             .filter_map(|s| Some((s.uid, s.params.guide.clone()?)))
             .collect();
+        // (And so do the ways drawn between its parts.)
+        let ways: Vec<(usize, Vec<Vec<crate::params::LinePoint>>)> = self
+            .shapes
+            .iter()
+            .filter(|s| affected.contains(s.id.as_str()))
+            .filter_map(|s| Some((s.uid, s.params.ways.clone()?)))
+            .collect();
         // (And what a contour's circles go round.)
         let middles: Vec<(usize, (f64, f64))> = self
             .shapes
@@ -469,27 +476,27 @@ impl Document {
                 s.params.middle = Some(((q.x * 100.0).round() / 100.0, (q.y * 100.0).round() / 100.0));
             }
         }
+        let turned = |line: &[crate::params::LinePoint]| -> Vec<crate::params::LinePoint> {
+            let round = |v: f64| (v * 100.0).round() / 100.0;
+            let turned = |(x, y): (f64, f64)| {
+                let q = affine_apply([m[0], m[1], m[2], m[3], 0.0, 0.0], P::new(x, y));
+                (round(q.x), round(q.y))
+            };
+            line.iter()
+                .map(|q| {
+                    let (x, y) = turned((q.x, q.y));
+                    crate::params::LinePoint { x, y, h_in: turned(q.h_in), h_out: turned(q.h_out) }
+                })
+                .collect()
+        };
         for (uid, line) in lines {
             if let Some(s) = self.shapes.iter_mut().find(|s| s.uid == uid) {
-                let turn = [m[0], m[1], m[2], m[3], 0.0, 0.0];
-                let round = |v: f64| (v * 100.0).round() / 100.0;
-                let turned = |(x, y): (f64, f64)| {
-                    let q = affine_apply(turn, P::new(x, y));
-                    (round(q.x), round(q.y))
-                };
-                s.params.guide = Some(
-                    line.iter()
-                        .map(|q| {
-                            let (x, y) = turned((q.x, q.y));
-                            crate::params::LinePoint {
-                                x,
-                                y,
-                                h_in: turned(q.h_in),
-                                h_out: turned(q.h_out),
-                            }
-                        })
-                        .collect(),
-                );
+                s.params.guide = Some(turned(&line));
+            }
+        }
+        for (uid, ways) in ways {
+            if let Some(s) = self.shapes.iter_mut().find(|s| s.uid == uid) {
+                s.params.ways = Some(ways.iter().map(|way| turned(way)).collect());
             }
         }
         for (uid, across) in gradients {

@@ -1312,6 +1312,8 @@ impl Document {
     /// Give a shape just made the thread and the settings copied for it
     /// (`fill_params`, `made_params`), its direction line where it was.
     pub(super) fn give_look(s: &mut crate::svg::Shape, color: [u8; 3], mut params: crate::params::Params) {
+        // (The ways between the old object's parts are its own.)
+        params.ways = None;
         if let Some(line) = &mut params.guide {
             let r = |v: f64| (v * 100.0).round() / 100.0;
             for q in line {
@@ -2108,6 +2110,8 @@ impl Document {
             if let Some((color, params)) = looks.remove(&(s.id.clone(), s.part)) {
                 s.color = color;
                 s.params = params;
+                // (What went between its parts goes between objects now.)
+                s.params.ways = None;
                 made.push(s.uid);
             }
         }

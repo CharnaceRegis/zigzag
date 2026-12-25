@@ -2975,6 +2975,10 @@ msgstr "Zmień kształt zielonej linii, a potem Ścieg › Prowadź nić wzdłu�
 msgid "Couldn't make its line: {error}"
 msgstr "Nie udało się utworzyć jego linii: {error}"
 
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr "Nie można edytować: {error}"
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr "Jak trzymana jest krawędź pędzla, jak pióro do kaligrafii: 0° płasko, 90° pionowo. Linie w poprzek krawędzi są haftowane szeroko, a wzdłuż niej wąsko"
@@ -3473,8 +3477,16 @@ msgid "Duplicated {object}."
 msgstr "Zduplikowano: {object}."
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr "Końce połączenia zostają tam, gdzie nić opuszcza jedną część obiektu i zaczyna następną."
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
 msgstr "Końce połączenia zostają tam, gdzie nić opuszcza jeden obiekt i zaczyna następny."
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
+msgstr "Przeciągnij punkt połączenia, aby go przesunąć, lub prosty odcinek, aby wyciągnąć z niego punkt."
 
 #: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
@@ -3722,10 +3734,6 @@ msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr "Przeciągnij punkt linii, aby ją wygiąć, lub koniec, aby ją obrócić."
 
 #: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "Przeciągnij punkt połączenia, aby go przesunąć, lub prosty odcinek, aby wyciągnąć z niego punkt."
-
-#: src/editor/tools/select.rs
 msgid "{angle}° copy"
 msgstr "Kopia {angle}°"
 
@@ -3839,10 +3847,6 @@ msgstr "Obiekt zachowuje co najmniej dwa wkłucia igły. Aby go pominąć, ustaw
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
 msgstr "{what} Ten obiekt jest teraz haftowany tak, jak go edytowano: zmiana kształtu lub ustawienia ściegu tworzy jego ściegi od nowa."
-
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
-msgstr "Nie można edytować: {error}"
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Discarded the stitch edits of {n} object: its stitches are made again."

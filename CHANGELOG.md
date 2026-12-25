@@ -11,6 +11,14 @@
 - When an update doesn't open and your earlier version is put back, the
   message now names the right menu for finding the update again: **Help** on
   Windows and Linux, **ZigZag** on a Mac.
+- The thread's connections inside an object can be reshaped, not only the
+  ones between objects. When parts of a design are merged into one object,
+  by **Simplify Design** say, the thread still goes from part to part, and
+  where it shows you can now take hold of it. Click it with the Point tool,
+  then drag its middle to pull a point out. Move the points or delete them,
+  and pull out handles to curve it. Its two ends stay where the stitching
+  stops and starts. It works with the Selection tool too, and in objects
+  whose stitches you've edited by hand.
 
 ## 0.1.28 — 2026-12-24
 

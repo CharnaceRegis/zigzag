@@ -81,8 +81,9 @@ impl Workspace {
     }
 
     /// The connection under screen point `at` that a click there would
-    /// pick: one sewn in the open (a kept route, or the document's Connect
-    /// or Blend), to an object that can be selected. Not with a point of
+    /// pick, the nearest: one sewn in the open (a kept route, or the
+    /// document's Connect or Blend), to an object that can be selected or
+    /// from one part of it to another. Not with a point of
     /// the path being edited there: that's the click's.
     pub fn connector_under(&mut self, ed: &mut Editor, rect: Rect, at: Pos2) -> Option<Connection> {
         if !matches!(self.tool, Tool::Select | Tool::Direct)
@@ -93,24 +94,31 @@ impl Workspace {
         }
         let ways = ed.connections();
         let reach = self.grab_radius(5.0);
+        let far = |c: &Connection| {
+            c.way
+                .windows(2)
+                .map(|w| {
+                    let (a, b) = (self.view.to_screen(rect, w[0]), self.view.to_screen(rect, w[1]));
+                    let ab = b - a;
+                    let t = if ab.length_sq() > 0.0 {
+                        ((at - a).dot(ab) / ab.length_sq()).clamp(0.0, 1.0)
+                    } else {
+                        0.0
+                    };
+                    (a + ab * t).distance(at)
+                })
+                .fold(f32::INFINITY, f32::min)
+        };
         let c = ways
             .iter()
-            .find(|c| {
-                c.open
-                    && c.way.windows(2).any(|w| {
-                        let (a, b) = (self.view.to_screen(rect, w[0]), self.view.to_screen(rect, w[1]));
-                        let ab = b - a;
-                        let t = if ab.length_sq() > 0.0 {
-                            ((at - a).dot(ab) / ab.length_sq()).clamp(0.0, 1.0)
-                        } else {
-                            0.0
-                        };
-                        (a + ab * t).distance(at) <= reach
-                    })
-            })
-            .cloned()?;
+            .filter(|c| c.open)
+            .map(|c| (far(c), c))
+            .filter(|(d, _)| *d <= reach)
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, c)| c.clone())?;
         let i = ed.doc.shapes.iter().position(|s| s.uid == c.uid)?;
-        if !ed.in_scope(i) || !ed.free(i) {
+        // (What's inside a live trace's paths is the trace's.)
+        if !ed.in_scope(i) || !ed.free(i) || (c.inside.is_some() && ed.doc.traced_path(i)) {
             return None;
         }
         if self.tool == Tool::Direct {
@@ -419,12 +427,11 @@ impl Workspace {
                         if let [i] = ed.sel_indices()[..]
                             && let Some(path) = self.route_of(ed, i)
                         {
-                            let mut via = crate::design::route_from(&path);
-                            if k >= 1 && k <= via.len() {
-                                via.remove(k - 1);
+                            let mut path = path;
+                            if k >= 1 && k + 1 < path.anchors.len() {
+                                path.anchors.remove(k);
                             }
-                            let uid = ed.doc.shapes[i].uid;
-                            self.set_route(ed, uid, via);
+                            self.set_route_path(ed, i, &path);
                             self.status = tr("Deleted a point.").into();
                         }
                     }
@@ -435,13 +442,10 @@ impl Workspace {
                     _ => {}
                 }
             } else if let Some(c) = self.connector_under(ed, rect, at)
-                && self.route_hover == Some(c.uid)
-                && let Some(i) = ed.doc.shapes.iter().position(|s| s.uid == c.uid)
+                && (self.route_hover, self.hover_inside) == (Some(c.uid), c.inside)
             {
                 on_line = true;
-                ed.set_selection(&[i]);
-                self.route_taken = Some(c.uid);
-                self.status = tr("Drag a point of the connection to move it, or a straight stretch to pull a point out of it.").into();
+                self.take_connection(ed, &c);
             }
         }
         let in_stitches = self.view_tools.stitch_edit.is_some();

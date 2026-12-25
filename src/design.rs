@@ -449,6 +449,102 @@ pub fn route_path(from: P, via: &[crate::params::LinePoint], to: P) -> crate::be
     crate::bezier::SubPath { anchors, closed: false }
 }
 
+/// How far (units) each end of a way kept inside an object may be from
+/// where the thread leaves one part of it and begins another, for the way
+/// to be the one between them. (Those places shift a little when the
+/// object's settings do; two gaps are seldom this near each other.)
+pub const WAY_NEAR: f64 = 15.0;
+
+/// The way drawn by hand inside `shape` for the thread to go from `from`
+/// to `to`, two places in it (see [`crate::params::Params::ways`]): which
+/// of its ways it is, and the way as a path from the one to the other. The
+/// nearest, where several would do; one drawn from `to` to `from` is gone
+/// along backwards. None where there's none for them.
+pub fn way_between(shape: &Shape, from: P, to: P) -> Option<(usize, crate::bezier::SubPath)> {
+    let ways = shape.params.ways.as_ref()?;
+    let at = |q: &crate::params::LinePoint| shape.origin + P::new(q.x * 10.0, q.y * 10.0);
+    let (_, k, back) = ways
+        .iter()
+        .enumerate()
+        .filter_map(|(k, way)| Some((k, at(way.first()?), at(way.last()?))))
+        .flat_map(|(k, a, b)| [(k, a, b, false), (k, b, a, true)])
+        .filter_map(|(k, a, b, back)| {
+            let (d, e) = (a.dist(from), b.dist(to));
+            (d <= WAY_NEAR && e <= WAY_NEAR).then_some((d + e, k, back))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))?;
+    let way = &ways[k];
+    let between = way.get(1..way.len().saturating_sub(1)).unwrap_or(&[]);
+    let mut path = route_path(P::default(), between, P::default());
+    for a in &mut path.anchors {
+        (a.p, a.h_in, a.h_out) = (a.p + shape.origin, a.h_in + shape.origin, a.h_out + shape.origin);
+    }
+    if back {
+        path.anchors.reverse();
+        for a in &mut path.anchors {
+            std::mem::swap(&mut a.h_in, &mut a.h_out);
+        }
+    }
+    let last = path.anchors.len() - 1;
+    path.anchors[0] = crate::bezier::Anchor::corner(from);
+    path.anchors[last] = crate::bezier::Anchor::corner(to);
+    Some((k, path))
+}
+
+/// What an object whose origin is `origin` keeps of a way inside it edited
+/// as a path (see [`way_between`]): its points, the two ends among them,
+/// to a hundredth of a millimetre.
+pub fn way_from(path: &crate::bezier::SubPath, origin: P) -> Vec<crate::params::LinePoint> {
+    let r = |v: f64| (v * 10.0).round() / 100.0;
+    let mut way: Vec<crate::params::LinePoint> = path
+        .anchors
+        .iter()
+        .map(|a| crate::params::LinePoint {
+            x: r(a.p.x - origin.x),
+            y: r(a.p.y - origin.y),
+            h_in: (r(a.h_in.x - a.p.x), r(a.h_in.y - a.p.y)),
+            h_out: (r(a.h_out.x - a.p.x), r(a.h_out.y - a.p.y)),
+        })
+        .collect();
+    // (More points than a way is read with: the first of them, and its end.)
+    if way.len() > crate::params::MAX_VIA + 2
+        && let Some(end) = way.pop()
+    {
+        way.truncate(crate::params::MAX_VIA + 1);
+        way.push(end);
+    }
+    way
+}
+
+/// The needle points a way drawn by hand is sewn with, between its two
+/// ends (neither of them given). None for one that's no way at all: a
+/// number in it that isn't one, or longer than any thread goes. A point
+/// drawn right on another, or on an end, is no needle point of its own.
+pub fn sewn_way(path: &crate::bezier::SubPath) -> Option<Vec<P>> {
+    const SAME: f64 = 0.5;
+    let mut way = sewn_pieces(&route_pieces(path))?;
+    let mut last = path.anchors.first()?.p;
+    way.retain(|&q| {
+        let apart = q.dist(last) >= SAME;
+        if apart {
+            last = q;
+        }
+        apart
+    });
+    let end = path.anchors.last()?.p;
+    while way.last().is_some_and(|q| q.dist(end) < SAME) {
+        way.pop();
+    }
+    Some(way)
+}
+
+fn sewn_pieces(pieces: &[Polyline]) -> Option<Vec<P>> {
+    const MAX_VIA_UNITS: f64 = 100_000.0;
+    let long: f64 = pieces.iter().flat_map(|l| l.windows(2)).map(|w| w[0].dist(w[1])).sum();
+    (pieces.iter().flatten().all(|p| p.x.is_finite() && p.y.is_finite()) && long.is_finite() && long <= MAX_VIA_UNITS)
+        .then(|| sewn_along(pieces))
+}
+
 /// What an object keeps of a way edited as a path (see [`route_path`]):
 /// the points between its two ends, to a tenth of a millimetre.
 pub fn route_from(path: &crate::bezier::SubPath) -> Vec<crate::params::LinePoint> {
@@ -5038,7 +5134,7 @@ fn satin_key(shape: &Shape) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = hasher();
     geometry_key(&shape.geometry).hash(&mut h);
-    shape.params.hash_canonical(&mut h);
+    shape.params.hash_pieces(&mut h);
     shape.part.hash(&mut h);
     shape.outline.hash(&mut h);
     shape.joined.hash(&mut h);
@@ -5384,7 +5480,7 @@ fn joined_members(shapes: &[Shape], order: &[usize], pos: usize, opt: &PlanOptio
         let mut p = s.params.clone();
         (p.trim, p.stop, p.trim_before, p.join) = (None, None, None, None);
         let mut h = hasher();
-        p.hash_canonical(&mut h);
+        p.hash_pieces(&mut h);
         h.finish()
     };
     let ends = |s: &Shape| {
@@ -6178,7 +6274,7 @@ fn effective_geometry_for(
             kind.hash(&mut h);
             hash_fill_cover(&s.params, &mut h);
             if kind == Kind::Satin {
-                s.params.hash_canonical(&mut h);
+                s.params.hash_pieces(&mut h);
                 (s.outline, s.part, &s.joined, s.is_stitched_area()).hash(&mut h);
                 s.satin_guides.hash(&mut h);
             }
@@ -6472,7 +6568,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 hash_fill_cover(&s.params, &mut h);
             }
             if kind == Kind::Satin {
-                s.params.hash_canonical(&mut h);
+                s.params.hash_pieces(&mut h);
                 (s.outline, s.part, &s.joined, s.is_stitched_area()).hash(&mut h);
                 s.satin_guides.hash(&mut h);
             }
@@ -6579,7 +6675,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
             shape.origin.x.to_bits().hash(&mut h);
             shape.origin.y.to_bits().hash(&mut h);
             geometry_key(shape_geometry).hash(&mut h);
-            shape.params.hash_canonical(&mut h);
+            shape.params.hash_pieces(&mut h);
             shape.part.hash(&mut h);
             shape.stitches.as_ref().map(|s| s.key()).hash(&mut h);
             shape.photo.as_ref().map(|p| p.key()).hash(&mut h);
@@ -8774,7 +8870,6 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                         && !cut_here
                         && let Some(via) = &shape.params.via
                     {
-                        const MAX_VIA_UNITS: f64 = 100_000.0;
                         let path = route_path(prev, via, start);
                         let line: Vec<P> = path.anchors.iter().map(|a| a.p).collect();
                         // (As drawn, or joined to its drawn part nearest
@@ -8837,21 +8932,24 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                         } else {
                             drawn
                         };
-                        let total_len: f64 = pieces
-                            .iter()
-                            .flat_map(|l| l.windows(2))
-                            .map(|w| w[0].dist(w[1]))
-                            .sum();
-                        if pieces.iter().flatten().all(|p| p.x.is_finite() && p.y.is_finite())
-                            && total_len.is_finite()
-                            && total_len <= MAX_VIA_UNITS
-                        {
-                            let way = sewn_along(&pieces);
+                        if let Some(way) = sewn_pieces(&pieces) {
                             design.routes.push((si, line));
                             across = Some(way);
                             bridged = false;
                             how.set(TravelHow::Routed);
                         }
+                    }
+                    // (And one drawn between these two parts of it. Not
+                    // for a hop: that's no way to draw.)
+                    if same_shape
+                        && !cut_here
+                        && prev.dist(start) > opt.max_jump_no_trim
+                        && let Some((_, path)) = way_between(shape, prev, start)
+                        && let Some(way) = sewn_way(&path)
+                    {
+                        across = Some(way);
+                        bridged = false;
+                        how.set(TravelHow::Routed);
                     }
                     if bridged {
                         design.bridges.push((prev, start));

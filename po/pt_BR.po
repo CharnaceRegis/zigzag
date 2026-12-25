@@ -2957,6 +2957,10 @@ msgstr "Remodele o traço verde e depois Ponto › Passar linha pelo demarcador.
 msgid "Couldn't make its line: {error}"
 msgstr "Não foi possível criar o traço: {error}"
 
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr "Não foi possível editar: {error}"
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr "Como a borda do pincel é segurada, como uma pena de caligrafia: 0° deitada, 90° em pé. Linhas que cruzam a borda são bordadas largas; as que a acompanham, estreitas"
@@ -3440,8 +3444,16 @@ msgid "Duplicated {object}."
 msgstr "{object} duplicado."
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr "As pontas de uma conexão ficam onde a linha deixa uma parte do objeto e começa a seguinte."
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
 msgstr "As pontas de uma conexão ficam onde a linha deixa um objeto e começa o seguinte."
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
+msgstr "Arraste um ponto da conexão para movê-lo, ou um trecho reto para puxar um ponto dele."
 
 #: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
@@ -3678,10 +3690,6 @@ msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr "Arraste um ponto da linha para curvá-la, ou uma ponta para girá-la."
 
 #: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "Arraste um ponto da conexão para movê-lo, ou um trecho reto para puxar um ponto dele."
-
-#: src/editor/tools/select.rs
 msgid "{angle}° copy"
 msgstr "Cópia a {angle}°"
 
@@ -3793,10 +3801,6 @@ msgstr "Um objeto mantém pelo menos dois pontos da agulha. Para deixá-lo de fo
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
 msgstr "{what} Este objeto agora é bordado como editado: alterar sua forma ou um ajuste de ponto gera seus pontos de novo."
-
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
-msgstr "Não foi possível editar: {error}"
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Discarded the stitch edits of {n} object: its stitches are made again."

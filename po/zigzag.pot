@@ -2954,6 +2954,10 @@ msgstr ""
 msgid "Couldn't make its line: {error}"
 msgstr ""
 
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr ""
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr ""
@@ -3437,7 +3441,15 @@ msgid "Duplicated {object}."
 msgstr ""
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr ""
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
+msgstr ""
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
 msgstr ""
 
 #: src/editor/tools/path_edit.rs
@@ -3675,10 +3687,6 @@ msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr ""
 
 #: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr ""
-
-#: src/editor/tools/select.rs
 msgid "{angle}° copy"
 msgstr ""
 
@@ -3789,10 +3797,6 @@ msgstr ""
 
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
-msgstr ""
-
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
 msgstr ""
 
 #: src/editor/tools/stitch_edit.rs

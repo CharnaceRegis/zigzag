@@ -13,6 +13,7 @@ use super::overlay::Look;
 use super::tool::Tool;
 use super::view::View;
 use crate::document::Document;
+use crate::geom::P;
 use std::cell::Cell;
 
 /// What the window knows that the tools go by, told before they're
@@ -135,6 +136,15 @@ pub struct Workspace {
     /// selected. (A route kept with an object shows whenever it's
     /// selected.)
     pub route_taken: Option<usize>,
+    /// Which connection inside that object it is, for one that goes from
+    /// one part of it to another: the two places it goes between, from the
+    /// object's own origin (so it's still the one when the object moves).
+    /// None: the connection that leads to the object.
+    pub route_inside: Option<(P, P)>,
+    /// And of the one under the pointer, as [`Connection::inside`].
+    ///
+    /// [`Connection::inside`]: super::Connection::inside
+    pub hover_inside: Option<(P, P)>,
     /// The tool to go back to when the drag in hand ends: the Selection
     /// tool lends an object's connection to Direct Selection for as long
     /// as a point of it is dragged.
@@ -227,6 +237,8 @@ impl Default for Workspace {
             route_active: None,
             route_hover: None,
             route_taken: None,
+            route_inside: None,
+            hover_inside: None,
             borrowed: None,
             route_last: Default::default(),
             route_ends: None,
@@ -300,6 +312,8 @@ impl Workspace {
         self.route_active = None;
         self.route_hover = None;
         self.route_taken = None;
+        self.route_inside = None;
+        self.hover_inside = None;
         self.route_last.set(None);
         self.route_ends = None;
         self.borrowed = None;

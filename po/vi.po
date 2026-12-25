@@ -2939,6 +2939,10 @@ msgstr "Chỉnh lại đường màu xanh lá, rồi chọn Mũi › Đi chỉ t
 msgid "Couldn't make its line: {error}"
 msgstr "Không tạo được đường nét: {error}"
 
+#: src/editor/tools/agent.rs src/editor/tools/stitch_edit.rs
+msgid "Couldn't edit: {error}"
+msgstr "Không sửa được: {error}"
+
 #: src/editor/tools/brush.rs
 msgid "How the brush's edge is held, like a calligraphy pen: 0° lying flat, 90° upright. Lines across the edge sew wide, lines along it narrow"
 msgstr "Cách giữ cạnh cọ, như bút thư pháp: 0° nằm ngang, 90° dựng đứng. Nét cắt ngang cạnh được thêu rộng, nét chạy dọc theo cạnh thì hẹp"
@@ -3407,8 +3411,16 @@ msgid "Duplicated {object}."
 msgstr "Đã nhân bản {object}."
 
 #: src/editor/tools/path_edit.rs
+msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
+msgstr "Hai đầu đường nối nằm cố định ở chỗ chỉ rời phần này của đối tượng và bắt đầu phần kế tiếp."
+
+#: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
 msgstr "Hai đầu đường nối nằm cố định ở chỗ chỉ rời đối tượng này và bắt đầu đối tượng kế tiếp."
+
+#: src/editor/tools/path_edit.rs src/editor/tools/select.rs
+msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
+msgstr "Kéo một điểm của đường nối để dời, hoặc kéo đoạn thẳng để tạo thêm điểm."
 
 #: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
@@ -3634,10 +3646,6 @@ msgid "Drag a point of the line to bend it, or an end to turn it."
 msgstr "Kéo một điểm trên đường để uốn, hoặc kéo một đầu để xoay."
 
 #: src/editor/tools/select.rs
-msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "Kéo một điểm của đường nối để dời, hoặc kéo đoạn thẳng để tạo thêm điểm."
-
-#: src/editor/tools/select.rs
 msgid "{angle}° copy"
 msgstr "Bản sao {angle}°"
 
@@ -3747,10 +3755,6 @@ msgstr "Một đối tượng phải còn ít nhất hai điểm kim. Muốn b�
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
 msgstr "{what} Đối tượng này giờ thêu đúng như đã sửa: nếu đổi hình hoặc cài đặt mũi thì mũi sẽ được tạo lại."
-
-#: src/editor/tools/stitch_edit.rs
-msgid "Couldn't edit: {error}"
-msgstr "Không sửa được: {error}"
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Discarded the stitch edits of {n} object: its stitches are made again."
