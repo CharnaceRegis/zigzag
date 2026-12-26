@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "런 세그먼트 병합"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "레드워크 만들기"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "단순화…"
 
@@ -6986,6 +6990,18 @@ msgstr "각 줄무늬 안의 줄 간격"
 msgid "Passes"
 msgstr "횟수"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "레드워크"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "간격 잇기"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "이만큼 가까운 선은 한 땀으로 이어집니다"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "이 오브젝트는 수놓지 않습니다."
@@ -7978,6 +7994,15 @@ msgstr "런 세그먼트 {n}개를 {m}개로 병합했습니다."
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "런 세그먼트를 병합할 수 없습니다"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "선 {n}개로 레드워크를 만들었습니다."
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "레드워크를 만들 수 없습니다: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

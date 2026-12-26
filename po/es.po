@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "Combinar segmentos de puntada recta"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "Crear redwork"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Simplificar…"
 
@@ -7076,6 +7080,18 @@ msgstr "Espaciado entre filas dentro de cada franja"
 msgid "Passes"
 msgstr "Pasadas"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "Redwork"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "Unir huecos"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "Las líneas así de cercanas se unen con una puntada"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Este objeto no se bordará."
@@ -8073,6 +8089,16 @@ msgstr "Se combinaron {n} segmentos de puntada recta en {m}."
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "No se pudieron combinar los segmentos de puntada recta"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "Redwork creado con {n} línea."
+msgstr[1] "Redwork creado con {n} líneas."
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "No se pudo crear el redwork: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

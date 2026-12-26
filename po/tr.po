@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "Düz Dikiş Segmentlerini Kaynaştır"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "Redwork Yap"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Basitleştir…"
 
@@ -7076,6 +7080,18 @@ msgstr "Her çizgi içindeki sıra aralığı"
 msgid "Passes"
 msgstr "Geçiş"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "Redwork"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "Azami boşluk"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "Birbirine bu kadar yakın çizgiler bir dikişle birleştirilir"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Bu nesne dikilmeyecek."
@@ -8073,6 +8089,16 @@ msgstr "{n} düz dikiş parçası {m} parçaya kaynaştırıldı."
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "Düz dikiş segmentleri kaynaştırılamadı"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "{n} çizgiden redwork yapıldı."
+msgstr[1] "{n} çizgiden redwork yapıldı."
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "Redwork yapılamadı: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

@@ -450,6 +450,7 @@ impl Studio {
                     "pull": match kind { Kind::Satin => p.satin_pull(&fabric), _ => p.fill_pull(&fabric) },
                     "underlay": match kind { Kind::Satin => p.underlay_on(), _ => p.fill_underlay_on() },
                     "repeats": p.run_repeats(),
+                    "redwork": p.is_redwork(),
                     "width": match &s.geometry {
                         _ if kind == Kind::Couching => p.couching_width(),
                         Geometry::Stroke { width, .. } => p.width.unwrap_or(width / MM),
@@ -640,8 +641,8 @@ impl Studio {
     }
 
     /// Change objects' settings. `json` holds any of: `kind`, `color`,
-    /// `angle`, `spacing`, `len`, `pull`, `underlay`, `repeats`, `width`,
-    /// `trim`, `stop`, `hidden`, `locked`; a `null` puts a setting back to
+    /// `angle`, `spacing`, `len`, `pull`, `underlay`, `repeats`, `redwork`,
+    /// `width`, `trim`, `stop`, `hidden`, `locked`; a `null` puts a setting back to
     /// the fabric's own.
     pub fn set_params(&mut self, indices: Vec<u32>, json: &str) -> Result<(), JsError> {
         let v: Value = serde_json::from_str(json).map_err(err)?;
@@ -681,6 +682,7 @@ impl Studio {
                             }
                         }
                         "repeats" => p.repeats = num.map(|n| n.clamp(1.0, 9.0) as u32),
+                        "redwork" => p.redwork = flag,
                         "width" => p.width = num.map(|n| n.clamp(0.3, 20.0)),
                         "trim" => p.trim = flag.filter(|&b| b),
                         "stop" => p.stop = flag.filter(|&b| b),

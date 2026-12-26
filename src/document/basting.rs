@@ -49,7 +49,7 @@ fn sewn(s: &Shape) -> bool {
 
 impl Document {
     /// The basting box there is, if there is one: the first, of more.
-    fn basting_box(&self) -> Option<usize> {
+    pub(super) fn basting_box(&self) -> Option<usize> {
         // (Most documents have none: no need to read the XML to find out.)
         if !self.xml.contains(BASTING) {
             return None;

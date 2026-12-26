@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "Scal segmenty ściegu prostego"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "Utwórz redwork"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Uprość…"
 
@@ -7166,6 +7170,18 @@ msgstr "Odstęp rzędów w każdym pasie"
 msgid "Passes"
 msgstr "Przejścia"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "Redwork"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "Łącz przerwy"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "Linie położone tak blisko siebie są łączone ściegiem"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Ten obiekt nie zostanie wyhaftowany."
@@ -8168,6 +8184,17 @@ msgstr "Scalono {n} segmentów ściegu prostego w {m}."
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "Nie można scalić segmentów ściegu prostego"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "Utworzono redwork z {n} linii."
+msgstr[1] "Utworzono redwork z {n} linii."
+msgstr[2] "Utworzono redwork z {n} linii."
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "Nie można utworzyć redworku: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

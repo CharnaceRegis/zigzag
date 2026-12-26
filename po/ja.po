@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "ランニング区間を合流"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "レッドワークを作成"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "単純化…"
 
@@ -6986,6 +6990,18 @@ msgstr "各ストライプ内の列間隔"
 msgid "Passes"
 msgstr "往復回数"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "レッドワーク"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "隙間をつなぐ"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "この距離までの線をステッチでつなぎます"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "このオブジェクトは縫いません。"
@@ -7978,6 +7994,15 @@ msgstr "ランニング区間 {n} 個を {m} 個に合流しました。"
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "ランニング区間を結合できませんでした"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "{n} 本の線からレッドワークを作成しました。"
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "レッドワークを作成できませんでした：{error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

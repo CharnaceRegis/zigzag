@@ -262,6 +262,7 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "convert_trace"
             | "edit_path"
             | "narrow_to_satin"
+            | "make_redwork"
             | "distort"
             | "edit_stitches"
             | "round_corners"
@@ -420,7 +421,7 @@ pub fn tool_specs() -> Value {
                     "short_stitches": { "type": ["boolean", "null"] },
                     "repeats": { "type": ["integer", "null"], "description": "Running stitch passes over the line, 1 to 9: 1 is a single run, 2 a double run (out and back), 3 a triple run (bolder). An even number ends back where it started." },
                     "color": { "type": ["string", "null"], "description": "Thread color #rrggbb, or null for the SVG's color." },
-                    "start": { "type": ["number", "null"], "description": "Where sewing starts: 0–1 along the object's outline (fills: the outer ring from its first point; lines: from their start). Null: the planner chooses." },
+                    "start": { "type": ["number", "null"], "description": "Where sewing starts: 0–1 along the object's outline (fills: the outer ring from its first point; lines: from their start). Redwork can start on any of its lines: 1–2 is along the second, 2–3 the third, and so on. Null: the planner chooses." },
                     "end": { "type": ["number", "null"], "description": "Where sewing ends, 0–1 along the outline (the thread goes on from there to the next object)." },
                     "trim_before": { "type": ["boolean", "null"], "description": "Cut before this object if a thread is running, overriding route_mm. False allows automatic planning, overriding an inherited request if needed; null clears the explicit setting." },
                     "trim": { "type": ["boolean", "null"], "description": "Cut the thread after this object even if the next one is close. (To do the opposite, never cut after it, see join.)" },
@@ -1065,6 +1066,17 @@ pub fn tool_specs() -> Value {
                 "type": "object",
                 "properties": {
                     "objects": { "description": "The shapes to narrow: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
+                },
+                "required": ["objects"]
+            }
+        }),
+        json!({
+            "name": "make_redwork",
+            "description": "Object › Path › Make Redwork: a line drawing sewn in one piece of thread. The lines given (running stitch, or satin along a line) become one object for each thread, each line still a subpath as it was drawn, and are sewn as redwork: out along them and back over them, so every line is sewn exactly twice, with no trims, finishing where it began. Lines that touch or are within redwork_gap_mm of each other (1 mm unless set) are joined; a part further away than that is sewn as a piece of its own, with a trim between. set_object start_mm says where it begins. Lines with a stop, or something sewn between that they lie on, stay apart. For a drawing that's one object already, set_object redwork true does the same.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "objects": { "description": "The lines: a list of them (index or name), or one.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
                 },
                 "required": ["objects"]
             }
@@ -5851,7 +5863,7 @@ mod tests {
         };
         let read = names(&remote_specs(&all, Scope::Read));
         let edit = names(&remote_specs(&all, Scope::Edit));
-        assert_eq!((read.len(), edit.len()), (16, 58), "{read:?} {edit:?}");
+        assert_eq!((read.len(), edit.len()), (16, 59), "{read:?} {edit:?}");
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
             "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",
@@ -6883,6 +6895,43 @@ mod tests {
         }
         let r = s.run_tool("set_object", &json!({ "object": "leaf", "direction_mm": [[0, 0]] }));
         assert!(r.is_error);
+    }
+
+    #[test]
+    fn agents_make_redwork_of_lines() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="50mm" viewBox="0 0 60 50">
+            <path id="stem" d="M30 45 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="left" d="M30 25 L15 15" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="right" d="M31.5 25 L45 15" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <rect id="pot" x="25" y="45" width="10" height="4" fill="#885533"/></svg>"##;
+        let mut s = Studio::with_file(None, None);
+        ok(s.run_tool("add_svg", &json!({ "svg": svg, "replace": true })));
+        assert!(s.run_tool("make_redwork", &json!({ "objects": "pot" })).is_error, "not a line");
+        let r = ok(s.run_tool("make_redwork", &json!({ "objects": ["stem", "left", "right"] })));
+        assert_eq!((r["lines"].as_u64(), r["objects"].as_array().map(Vec::len)), (Some(3), Some(1)));
+        let set = |s: &mut Studio, args: Value| ok(s.run_tool("set_object", &args));
+        let now = object(&mut s, "stem");
+        assert_eq!(now["settings"]["redwork"], true);
+        assert_eq!(now["settings"]["redwork_gap_mm"], 1.0);
+        let runs = |s: &Studio| s.ed.doc.plan().blocks.iter().find(|b| b.color[0] == 0xcc).unwrap().runs.len();
+        assert_eq!(runs(&s), 2, "one is 1.5 mm away");
+        set(&mut s, json!({ "object": "stem", "redwork_gap_mm": 2.0 }));
+        assert_eq!(runs(&s), 1);
+        // Where it starts, on the last of its lines, and as it's given back.
+        let end = s.ed.doc.shapes.iter().find(|x| x.params.is_redwork()).map(|x| match &x.geometry {
+            zigzag::svg::Geometry::Stroke { lines, .. } => *lines[2].0.last().unwrap(),
+            _ => panic!("lines"),
+        });
+        let end = end.unwrap();
+        set(&mut s, json!({ "object": "stem", "start_mm": [end.x / 10.0, end.y / 10.0] }));
+        let now = object(&mut s, "stem");
+        let start = now["settings"]["start"].as_f64().or(now["start"].as_f64()).expect("said");
+        assert!((2.0..3.0).contains(&start), "{start}");
+        set(&mut s, json!({ "object": "stem", "start": start }));
+        assert_eq!(object(&mut s, "stem")["start_mm"], now["start_mm"]);
+        set(&mut s, json!({ "object": "stem", "redwork": false, "repeats": 2 }));
+        let now = object(&mut s, "stem");
+        assert_eq!((&now["settings"]["redwork"], &now["settings"]["repeats"]), (&json!(false), &json!(2)));
     }
 
     #[test]

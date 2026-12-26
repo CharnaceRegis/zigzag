@@ -152,7 +152,7 @@ pub fn gone_in_batch(why: &str, names_before: &[Vec<String>], steps: &[Value]) -
     let how = match tool {
         "delete_object" => " (deleting a shape takes its outline with it)",
         "trace_image" | "simplify_design" | "clean_up" | "break_into_columns"
-        | "break_apart_applique" | "create_outlines" => " (it replaces objects with new ones)",
+        | "break_apart_applique" | "create_outlines" | "make_redwork" => " (it replaces objects with new ones)",
         _ => "",
     };
     Some(format!(
@@ -470,9 +470,13 @@ pub fn problem_kind(message: &str) -> String {
 }
 
 /// A place 0–1 along an outline. (1 is the far end, not the start again.)
+/// Past 1 it's on another of an object's lines, as get_design gives it (see
+/// [`crate::design::outline_at`]).
 pub fn along(x: f64) -> f64 {
     if x == 1.0 {
         1.0 - 1e-9
+    } else if x > 1.0 {
+        x
     } else {
         x.rem_euclid(1.0)
     }
@@ -847,6 +851,8 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "color_stops": { "type": ["array", "null"], "minItems": 2, "maxItems": 8, "items": { "type": "object", "properties": { "at": { "type": "number", "minimum": 0, "maximum": 100 }, "color": { "type": "string" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 } }, "required": ["at"] }, "description": "Fill: a gradient across the shape, at right angles to its rows, from thread to thread, to bare cloth, or both. Each stop has at (percent of the way across), color (#rrggbb; left out for the object's own color, which one stop must be) and opacity (percent of the rows sewn there: 100 unless given, 0 bare cloth). A sunset on color #702090: [{\"at\": 0}, {\"at\": 40, \"color\": \"#e05020\"}, {\"at\": 100, \"color\": \"#f0d040\"}]. One that also thins out to nothing: add \"opacity\": 0 to the last. Stops nearer together change faster. All opaque, the threads share one fill's rows, so it's as solid as a plain fill (underlay and patterns included) and needs no base under it. With any less than 100, what's under it shows and it has no underlay, as with fade, whose place it takes. Each color is one more thread change. Null: none." },
         "texture": { "type": ["string", "null"], "enum": ["standard", "natural", "fur", "thread_painting", null], "description": "Fill preset. Sets stagger, randomness, feather_mm, feather_side and feather_position before individual overrides. Fur feathers both ends, thread_painting just the end. Both feather inside by default." },
         "stagger": { "type": ["integer", "null"], "minimum": 1, "maximum": 8, "description": "Fill rows before the needle pattern repeats, usually 4. Use 1 to align." },
+        "redwork": { "type": ["boolean", "null"], "description": "Running stitch: the object's lines sewn as redwork, in one piece of thread where they're joined, each exactly twice, finishing where it began; repeats doesn't matter then. For a line drawing of several subpaths. Separate objects are made one with make_redwork." },
+        "redwork_gap_mm": { "type": ["number", "null"], "minimum": 0, "maximum": 5, "description": "Redwork: lines no further apart than this are joined by a stitch, sewn twice like the rest. Null: 1, or 0.5 between a text's letters." },
         "satin_edge_a_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 40, "description": "Vary the first edge by this percentage of the satin width, capped at 2 mm. Repeatable, independent of auto-split." },
         "satin_edge_b_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 40, "description": "Variation on the second satin edge, in percent." },
         "contour_follow": { "type": ["string", "null"], "enum": ["shape", "circle", null], "description": "Contour: what its rows go round. Shape: the outline, inward. Circle: round the middle (or the start point) in circles, cut off at the outline. Each as rings or, with spiral, wound as a spiral. Null: circle for a spiral, shape for rings." },
@@ -1278,7 +1284,11 @@ impl Workspace {
             }
             Kind::Run => {
                 settings.insert("length_mm".into(), json!(p.run_len(&f)));
-                settings.insert("repeats".into(), json!(p.run_repeats()));
+                match p.passes() {
+                    Some(n) => settings.insert("repeats".into(), json!(n)),
+                    None => settings.insert("redwork_gap_mm".into(), json!(p.redwork_gap_mm(s.is_single_line()))),
+                };
+                settings.insert("redwork".into(), json!(p.is_redwork()));
             }
             Kind::Contour => {
                 settings.insert("spacing_mm".into(), json!(p.contour_spacing()));
@@ -3100,6 +3110,21 @@ impl Workspace {
         Ok(ToolResult::json(&json!({ "narrowed": n, "objects": self.objects_json(ed, &uids) })))
     }
 
+    /// `make_redwork`: lines in one thread as one object, sewn in one
+    /// piece, each line twice.
+    pub fn tool_make_redwork(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
+        let idx = self.resolve_many(ed, args.get("objects"))?;
+        let (mut made, mut lines) = (Vec::new(), 0);
+        self.structural(ed, |d| {
+            (made, lines) = d.make_redwork(&idx)?;
+            Ok(())
+        })
+        .map_err(|e| format!("{e:#}"))?;
+        let uids: Vec<usize> = made.iter().map(|&i| ed.doc.shapes[i].uid).collect();
+        self.replan_soon(ed);
+        Ok(ToolResult::json(&json!({ "lines": lines, "objects": self.objects_json(ed, &uids) })))
+    }
+
     /// The objects with these uids, as they are now.
     pub fn objects_json(&self, ed: &Editor, uids: &[usize]) -> Vec<Value> {
         (0..ed.doc.shapes.len())
@@ -3992,6 +4017,13 @@ impl Workspace {
         if let Some(v) = num("repeats")? {
             p.repeats = v.map(|x| x.clamp(1.0, 9.0) as u32);
         }
+        if let Some(v) = flag("redwork")? {
+            p.redwork = v;
+        }
+        if let Some(v) = num("redwork_gap_mm")? {
+            let mm = crate::params::defaults::REDWORK_GAP_MM;
+            p.redwork_gap = v.map(|x| x.clamp(*mm.start(), *mm.end()));
+        }
         if let Some(v) = num("start")? {
             p.start = v.map(along);
         }
@@ -4000,6 +4032,7 @@ impl Workspace {
         }
         // A point in mm, kept as where along the outline is nearest it (not
         // an agent_set mark: it's a place, not a cut or a join).
+        let now = p.clone();
         for (k, slot) in [("start_mm", &mut p.start), ("end_mm", &mut p.end), ("contour_join_mm", &mut p.join_at)] {
             match args.get(k) {
                 None => {}
@@ -4013,9 +4046,14 @@ impl Workspace {
                             Some(P::new(n(&q[0])? * 10.0, n(&q[1])? * 10.0))
                         })
                         .ok_or(format!("{k} must be a point [x, y] in mm, or null"))?;
+                    let g = &ed.doc.shapes[i].geometry;
+                    let on = if k == "contour_join_mm" {
+                        crate::design::outline_param(g, q)
+                    } else {
+                        crate::design::mark_param(g, &now, q)
+                    };
                     *slot = Some(
-                        crate::design::outline_param(&ed.doc.shapes[i].geometry, q)
-                            .ok_or(format!("{} has no outline to put {k} on", ed.names[i]))?,
+                        on.ok_or(format!("{} has no outline to put {k} on", ed.names[i]))?,
                     );
                 }
             }
@@ -6948,6 +6986,7 @@ impl Workspace {
             "get_path" => self.tool_get_path(ed, args),
             "edit_path" => self.tool_edit_path(ed, args),
             "narrow_to_satin" => self.tool_narrow_to_satin(ed, args),
+            "make_redwork" => self.tool_make_redwork(ed, args),
             "distort" => self.tool_distort(ed, args),
             "get_stitches" => self.tool_get_stitches(ed, args),
             "edit_stitches" => self.tool_edit_stitches(ed, args),

@@ -810,6 +810,23 @@ impl Studio {
         }
     }
 
+    /// Object › Path › Make Redwork: the selected lines in one thread as one
+    /// object, sewn in one piece, each line twice.
+    pub fn make_redwork_selected(&mut self) {
+        let idx = self.subjects();
+        let (mut made, mut lines) = (Vec::new(), 0);
+        match self.structural(|d| {
+            (made, lines) = d.make_redwork(&idx)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                self.set_selection(&made);
+                self.ws.status = trn!("Made redwork of {n} line.", "Made redwork of {n} lines.", n = lines);
+            }
+            Err(e) => self.ws.status = tr!("Couldn't make redwork: {error}", error = format!("{e:#}")),
+        }
+    }
+
     /// The Merge Run Segments error window, with only OK / Enter / Escape
     /// to close it.
     pub fn merge_error_window(&mut self, ctx: &egui::Context) {

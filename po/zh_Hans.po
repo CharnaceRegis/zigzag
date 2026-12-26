@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "合并平针线段"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "制作红线绣"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "简化…"
 
@@ -6986,6 +6990,18 @@ msgstr "每条条纹内的行距"
 msgid "Passes"
 msgstr "遍数"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "红线绣"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "连接间隙"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "相距这么近的线条会用一针相连"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "此对象不会被绣出。"
@@ -7978,6 +7994,15 @@ msgstr "已将 {n} 个平针线段合并为 {m} 个。"
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "无法合并平针线段"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "已用 {n} 条线制作红线绣。"
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "无法制作红线绣：{error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

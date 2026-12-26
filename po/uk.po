@@ -310,6 +310,10 @@ msgid "Merge Run Segments"
 msgstr "Злити відрізки строчки"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "Створити редворк"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Спростити…"
 
@@ -7411,6 +7415,18 @@ msgstr "Крок між рядами в кожній смузі"
 msgid "Passes"
 msgstr "Проходи"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "Редворк"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "Макс. зазор"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "Настільки близькі лінії з’єднуються стібком"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Цей об’єкт не буде вишито."
@@ -8450,6 +8466,17 @@ msgstr "{n} відрізків строчки злито в {m}."
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "Не вдалося злити відрізки строчки"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "Створено редворк із {n} лінії."
+msgstr[1] "Створено редворк із {n} ліній."
+msgstr[2] "Створено редворк із {n} ліній."
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "Не вдалося створити редворк: {error}"
 
 #, python-brace-format
 #: src/studio/layout.rs

@@ -12,6 +12,15 @@
   sides, or delete it. Agents can add one with `add_basting_box`.
 - **Length** for running stitches goes up to 8 mm, for basting. It stopped
   at 5 mm.
+- **Redwork**: a line drawing sewn in one piece of thread. Select its lines
+  and choose **Object › Path › Make Redwork**. The thread goes out along the
+  lines and back over them, so every line is sewn exactly twice, with no
+  trims, and it finishes where it began. Lines that nearly touch are joined,
+  up to 1 mm apart; **Join gaps** in the Stitch panel's advanced settings
+  changes that. Your lines stay as you drew them: move one or add a branch
+  and the thread finds its way again, and a Start point can go on any of
+  them. For a drawing that's already one object, choose **Redwork** beside
+  Single, Double and Triple under **Passes**. Agents can do the same.
 - New thread chart: **New brothread Polyester**, 166 solid colors read from
   New brothread's own color cards and spool photos: the 40, 63 and 80 sets,
   and 25 more from the 5000 m spools. Threads keep the numbers on your

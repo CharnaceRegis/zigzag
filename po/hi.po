@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "रनिंग खंड मर्ज करें"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "रेडवर्क बनाएँ"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "सरल करें…"
 
@@ -7076,6 +7080,18 @@ msgstr "हर धारी में लाइनों की स्पेस�
 msgid "Passes"
 msgstr "पास"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "रेडवर्क"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "गैप जोड़ें"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "इतनी पास की रेखाएँ एक टाँके से जोड़ी जाती हैं"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "यह ऑब्जेक्ट नहीं सिलेगा।"
@@ -8073,6 +8089,16 @@ msgstr "{n} रनिंग खंडों को {m} में मर्ज �
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "रनिंग खंड मिलाए नहीं जा सके"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "{n} रेखा से रेडवर्क बनाया गया।"
+msgstr[1] "{n} रेखाओं से रेडवर्क बनाया गया।"
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "रेडवर्क नहीं बन सका: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

@@ -45,7 +45,12 @@ fn put_marker(s: &mut crate::svg::Shape, m: Marker, at: P) -> bool {
         s.params.middle = Some(crate::design::contour_middle_from(s, at));
         return true;
     }
-    let Some(t) = crate::design::outline_param(&s.geometry, at) else {
+    let on = if m == Marker::Join {
+        crate::design::outline_param(&s.geometry, at)
+    } else {
+        crate::design::mark_param(&s.geometry, &s.params, at)
+    };
+    let Some(t) = on else {
         return false;
     };
     match m {
@@ -305,7 +310,7 @@ impl Workspace {
             && rect.contains(pos)
         {
             let g = &ed.doc.shapes[i].geometry;
-            if let Some(t) = crate::design::outline_param(g, self.view.to_design(rect, pos))
+            if let Some(t) = crate::design::mark_param(g, &ed.doc.shapes[i].params, self.view.to_design(rect, pos))
                 && let Some(q) = crate::design::outline_at(g, t)
             {
                 dot(m, self.view.to_screen(rect, q), true);

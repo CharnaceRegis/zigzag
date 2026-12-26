@@ -30,6 +30,7 @@ pub mod lettering;
 mod merge;
 mod pathfinder;
 mod paths;
+mod redwork;
 pub mod patterns;
 mod guides;
 pub use guides::Guide;

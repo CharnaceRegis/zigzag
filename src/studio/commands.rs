@@ -170,6 +170,9 @@ pub enum Action {
     /// Object › Path › Merge Run Segments: touching running-stitch pieces
     /// in one thread become one object.
     MergeRuns,
+    /// Object › Path › Make Redwork: lines in one thread become one object,
+    /// sewn in one piece, each line twice.
+    MakeRedwork,
     /// Stitch › Test Swatches….
     TestSwatches,
     /// Type › Create Outlines: lettering into plain paths.
@@ -474,6 +477,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                         Item(Action::NarrowToSatin, "Narrow to Satin Width", None),
                         Item(Action::ReleaseCompound, "Release Compound Path", None),
                         Item(Action::MergeRuns, "Merge Run Segments", cmd_shift(Key::J)),
+                        Item(Action::MakeRedwork, "Make Redwork", None),
                         Item(Action::SimplifyPath, "Simplify…", None),
                         Item(Action::RoundCorners, "Round Corners…", None),
                         Item(Action::ReversePath, "Reverse Direction", None),
@@ -970,6 +974,7 @@ pub struct MenuState {
     has_removable_outline: bool,
     can_detach: bool,
     can_ripple: bool,
+    can_redwork: bool,
     has_route_pair: bool,
     can_create_pattern: bool,
     has_sel_fill: bool,
@@ -1050,6 +1055,7 @@ impl Studio {
             has_removable_outline,
             can_detach: has_removable_outline || sel.iter().any(|&i| self.ed.doc.shapes[i].outline),
             can_ripple: self.ed.doc.can_make_ripple(&subjects),
+            can_redwork: self.ed.doc.can_make_redwork(&subjects),
             has_route_pair,
             can_create_pattern,
             has_sel_fill,
@@ -1156,6 +1162,7 @@ impl Studio {
             Action::Rename => ms.can_rename,
             Action::DetachOutline => ms.can_detach,
             Action::MakeRipple => ms.can_ripple,
+            Action::MakeRedwork => ms.can_redwork,
             Action::RemoveOutline => ms.has_removable_outline,
             Action::NextTab | Action::PreviousTab => self.tab_count() > 1,
             Action::Kind(Kind::Photo) => ms.has_sel_photo,
@@ -1307,6 +1314,7 @@ impl Studio {
             Action::DetachOutline => self.sel_indices().iter().any(|&i|
                 self.ed.doc.shapes[i].outline || self.outline_index(i).is_some()),
             Action::MakeRipple => self.ed.doc.can_make_ripple(&self.subjects()),
+            Action::MakeRedwork => self.ed.doc.can_make_redwork(&self.subjects()),
             Action::RemoveOutline => {
                 let subjects = self.subjects();
                 if subjects.is_empty() {
@@ -1683,6 +1691,7 @@ impl Studio {
             Action::SelectSameKind => self.select_same_kind(),
             Action::ReversePath => self.reverse_paths(),
             Action::MergeRuns => self.merge_runs_selected(),
+            Action::MakeRedwork => self.make_redwork_selected(),
             Action::TestSwatches => self.open_swatch_dialog(),
             Action::CreateOutlines => self.create_outlines(),
             Action::ConvertToText => self.convert_to_text(),
@@ -2264,6 +2273,44 @@ mod tests {
         assert_eq!(s.sel_indices(), vec![0]);
         assert!(s.ws.status.contains("Merged"), "{}", s.ws.status);
         assert_eq!(s.ed.undo.len(), 1, "one undo step");
+    }
+
+    #[test]
+    fn make_redwork_is_one_undo_step_and_offered_for_lines() {
+        let mut s = crate::app::Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 60 40">
+            <path id="stem" d="M30 35 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="left" d="M30 25 L20 15" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="right" d="M30.6 25 L40 15" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <rect id="pot" x="25" y="35" width="10" height="4" fill="#885533"/>
+        </svg>"##;
+        s.set_document(zigzag::document::Document::from_svg(svg, "stem", None).unwrap());
+        let offered = |s: &crate::app::Studio| {
+            let on = s.action_enabled(Action::MakeRedwork);
+            assert_eq!(on, s.action_enabled_with(Action::MakeRedwork, &s.menu_state()));
+            on
+        };
+        assert!(!offered(&s), "nothing selected");
+        s.set_selection(&[3]);
+        assert!(!offered(&s), "a fill");
+        s.set_selection(&[1]);
+        assert!(offered(&s), "one line will do");
+        s.set_selection(&[0, 1, 2, 3]);
+        assert!(offered(&s));
+        s.run_action(Action::MakeRedwork);
+        assert_eq!(s.ed.doc.shapes.len(), 2);
+        assert_eq!(s.sel_indices(), vec![0], "it's what's selected");
+        assert!(s.ed.doc.shapes[0].params.is_redwork());
+        assert_eq!(s.ed.doc.plan().blocks[0].runs.len(), 1, "one piece of thread");
+        assert!(s.ws.status.contains("3 lines"), "{}", s.ws.status);
+        assert!(!offered(&s), "it's one already");
+        assert_eq!(s.ed.undo.len(), 1, "one undo step");
+        s.run_tool("undo", &serde_json::json!({}));
+        assert_eq!(s.ed.doc.shapes.len(), 4);
+        assert!(s.ed.doc.shapes.iter().all(|x| !x.params.is_redwork()));
+        s.run_tool("redo", &serde_json::json!({}));
+        assert_eq!(s.ed.doc.shapes.len(), 2);
+        assert!(s.ed.doc.shapes[0].params.is_redwork());
     }
 
     #[test]

@@ -6590,6 +6590,7 @@ impl Studio {
             _ => n_fills,
         };
         let filled = matches!(self.ed.doc.shapes[i].geometry, Geometry::Fill { .. });
+        let single_line = self.ed.doc.shapes[i].is_single_line();
         let on_its_line = crate::app::satin_on_its_line(&self.ed.doc.shapes[i]);
         let mut kind_clicked = None;
         let how = self.advanced_rows("stitch");
@@ -7893,11 +7894,26 @@ impl Studio {
                         "",
                     );
                     fm.row(tr("Passes"), |ui, _| {
-                        let mut r = pr.run_repeats();
-                        if mixed_choice(&mixed, Setting::Repeats, |many| theme::segmented_of(ui, "passes", &mut r, &[(1, tr("Single")), (2, tr("Double")), (3, tr("Triple"))], many)) {
-                            pr.repeats = Some(r);
+                        let mut r = pr.passes();
+                        let of = [(Some(1), tr("Single")), (Some(2), tr("Double")), (Some(3), tr("Triple")), (None, tr("Redwork"))];
+                        if mixed_choice(&mixed, Setting::Repeats, |many| theme::segmented_of(ui, "passes", &mut r, &of, many)) {
+                            pr.set_passes(r);
                         }
                     });
+                }
+                if pr.is_redwork() && fm.advanced(pr.redwork_gap.is_some() || mixed.has(Setting::RedworkGap)) {
+                    set_row(
+                        fm,
+                        &mixed,
+                        Setting::RedworkGap,
+                        tr("Join gaps"),
+                        &mut pr.redwork_gap,
+                        Params::default().redwork_gap_mm(single_line),
+                        0.0..=3.0,
+                        " mm",
+                        0.1,
+                        tr("Lines this near each other are joined by a stitch"),
+                    );
                 }
             }
             Kind::Skip => {

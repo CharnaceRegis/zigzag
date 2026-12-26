@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "Segmenten rechte steek samenvoegen"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "Redwork maken"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Vereenvoudig…"
 
@@ -7076,6 +7080,18 @@ msgstr "Rijafstand binnen elke streep"
 msgid "Passes"
 msgstr "Doorgangen"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "Redwork"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "Max. gat"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "Lijnen die zo dicht bij elkaar liggen, worden met een steek verbonden"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Dit object wordt niet geborduurd."
@@ -8073,6 +8089,16 @@ msgstr "{n} rechte-steeksegmenten samengevoegd tot {m}."
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "De segmenten rechte steek konden niet worden samengevoegd"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "Redwork gemaakt van {n} lijn."
+msgstr[1] "Redwork gemaakt van {n} lijnen."
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "Kan geen redwork maken: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

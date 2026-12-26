@@ -2028,7 +2028,7 @@ mod tests {
     fn a_setting_of_a_groups_can_be_turned_off_on_one_object_in_it() {
         let settings = [
             "trim", "trimbefore", "stop", "spiral", "border", "hide=1", "lock=1", "a=30", "s=0.8", "l=3", "pc=0.4", "ui=0.6", "us=2",
-            "ulen=2.5", "ua=40", "pos=20", "w=3", "r=3", "split=5", "splitrandom=20", "edgea=10", "edgeb=10", "ripplerows=4",
+            "ulen=2.5", "ua=40", "pos=20", "w=3", "r=3", "redwork=1", "redgap=0.5", "split=5", "splitrandom=20", "edgea=10", "edgeb=10", "ripplerows=4",
             "ripplereverse=1", "lean=20", "st=25", "en=75", "cell=2", "fade=60", "stops=own:0+e05020:100", "stagger=3", "random=10",
             "feather=2", "featherside=start", "featherposition=outside", "even=1", "overlap", "cut", "mitred", "seq=zigzag", "from=tl",
             "ends=start", "nib=flat", "nibturn=30", "corner=cap", "style=zigzag", "colors=ff0000+00ff00",

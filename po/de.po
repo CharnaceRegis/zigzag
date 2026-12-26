@@ -302,6 +302,10 @@ msgid "Merge Run Segments"
 msgstr "Geradstichsegmente verschmelzen"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "Redwork erstellen"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Vereinfachen…"
 
@@ -7074,6 +7078,18 @@ msgstr "Reihenabstand innerhalb jedes Streifens"
 msgid "Passes"
 msgstr "Durchgänge"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "Redwork"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "Max. Lücke"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "Linien, die so nah beieinander liegen, werden mit einem Stich verbunden"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Dieses Objekt wird nicht gestickt."
@@ -8071,6 +8087,16 @@ msgstr "{n} Geradstichsegmente zu {m} verschmolzen."
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "Die Geradstichsegmente konnten nicht verschmolzen werden"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "Redwork aus {n} Linie erstellt."
+msgstr[1] "Redwork aus {n} Linien erstellt."
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "Redwork konnte nicht erstellt werden: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

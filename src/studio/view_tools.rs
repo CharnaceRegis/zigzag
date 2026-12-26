@@ -542,6 +542,55 @@ mod tests {
     }
 
     #[test]
+    fn redwork_is_chosen_under_passes_and_starts_on_any_of_its_lines() {
+        use egui_kittest::kittest::Queryable;
+        let mut h = studio(None);
+        h.set_size(Vec2::new(1400.0, 1000.0));
+        h.state_mut().prefs.advanced = true;
+        // A drawing that's one object already: a stem and two branches, one
+        // of them 0.6 mm short of it.
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="50mm" viewBox="0 0 60 50">
+            <path id="stem" d="M30 45 L30 10 M30 25 L15 15 M30.6 25 L45 15" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        h.state_mut().set_document(zigzag::document::Document::from_svg(svg, "stem", None).unwrap());
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(3);
+        let runs = |h: &Harness<'_, Studio>| h.state().ed.doc.plan().blocks[0].runs.len();
+        assert!(h.query_by_label("Join gaps").is_none(), "only redwork's");
+        assert!(runs(&h) > 1);
+        h.get_by_label("Redwork").click();
+        h.run_steps(3);
+        assert!(h.state().ed.doc.shapes[0].params.is_redwork());
+        assert_eq!(runs(&h), 1);
+        assert!(h.query_by_label("Join gaps").is_some());
+        // Its start, on the third of its lines; then dragged to the second.
+        crate::dock::choose_in_sewing_menu(&mut h, "Start", "Set Start Point");
+        let rect = h.state().ws.canvas_rect;
+        let line = |h: &Harness<'_, Studio>, k: usize| {
+            let zigzag::svg::Geometry::Stroke { lines, .. } = &h.state().ed.doc.shapes[0].geometry else { panic!("lines") };
+            *lines[k].0.last().unwrap()
+        };
+        let on = |h: &Harness<'_, Studio>, p: P| h.state().ws.view.to_screen(rect, p);
+        let (third, second) = (line(&h, 2), line(&h, 1));
+        let at = on(&h, third);
+        click_at(&mut h, at);
+        h.run_steps(2);
+        let start = |h: &Harness<'_, Studio>| h.state().ed.doc.shapes[0].params.start.expect("placed");
+        assert!((2.0..3.0).contains(&start(&h)), "{}", start(&h));
+        let (from, to) = (on(&h, third), on(&h, second));
+        drag(&mut h, from, to);
+        assert!((1.0..2.0).contains(&start(&h)), "{}", start(&h));
+        let first = h.state().ed.doc.plan().blocks[0].runs[0].pts[0];
+        assert!(first.dist(second) < 12.0, "{first:?}, not {second:?}");
+        // And back to a single run, its gap kept out of the way.
+        h.get_by_label("Single").click();
+        h.run_steps(3);
+        let p = &h.state().ed.doc.shapes[0].params;
+        assert!(!p.is_redwork() && p.run_repeats() == 1);
+        assert!(h.query_by_label("Join gaps").is_none());
+    }
+
+    #[test]
     fn trim_stop_and_connect_are_in_the_panels() {
         let mut h = studio(Some("badge.svg"));
         // (Tall enough for the panel's last rows, which these are.)

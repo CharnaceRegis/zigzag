@@ -863,6 +863,8 @@ impl Editor {
                 p.underlay_len = from.underlay_len;
                 p.underlay_angle = from.underlay_angle;
                 p.repeats = from.repeats;
+                p.redwork = from.redwork;
+                p.redwork_gap = from.redwork_gap;
                 p.width = from.width;
                 p.short_stitches = from.short_stitches;
                 p.split = from.split;

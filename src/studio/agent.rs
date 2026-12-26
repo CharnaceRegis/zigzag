@@ -3348,7 +3348,7 @@ pub fn activity(tool: &str) -> &'static str {
         "break_into_columns" | "create_outlines" => tr("Breaking into parts"),
         "convert_trace" => tr("Convert to Stitches"),
         "get_path" | "get_stitches" => tr("Reading"),
-        "edit_path" | "narrow_to_satin" | "distort" => tr("Reshaping"),
+        "edit_path" | "narrow_to_satin" | "distort" | "make_redwork" => tr("Reshaping"),
         "edit_stitches" => tr("Edit Stitches"),
         "add_outline" => tr("Outlining"),
         "simplify_design" => tr("Simplifying"),

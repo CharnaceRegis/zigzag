@@ -4337,6 +4337,7 @@ pub(crate) enum Setting {
     Len,
     Pull,
     Repeats,
+    RedworkGap,
     ShortStitches,
     Split,
     SplitRandom,
@@ -4392,12 +4393,13 @@ pub(crate) enum Setting {
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 57] = [
+    pub(crate) const ALL: [Setting; 58] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
         Setting::Pull,
         Setting::Repeats,
+        Setting::RedworkGap,
         Setting::ShortStitches,
         Setting::Split,
         Setting::SplitRandom,
@@ -4504,7 +4506,12 @@ impl Setting {
             Setting::Len if kind == Kind::Fill => p.fill_len(f) != q.fill_len(f),
             Setting::Len => p.len.unwrap_or(len) != q.len.unwrap_or(len),
             Setting::Pull => p.pull.unwrap_or(pull) != q.pull.unwrap_or(pull),
-            Setting::Repeats => p.run_repeats() != q.run_repeats(),
+            Setting::Repeats => p.passes() != q.passes(),
+            // (Only redwork's: it says nothing about the others.)
+            Setting::RedworkGap => {
+                p.is_redwork() && q.is_redwork()
+                    && p.redwork_gap_mm(a.is_single_line()) != q.redwork_gap_mm(b.is_single_line())
+            }
             Setting::ShortStitches => p.short_stitches_on() != q.short_stitches_on(),
             Setting::Split => p.satin_split() != q.satin_split(),
             Setting::EdgeA => p.satin_edges()[0] != q.satin_edges()[0],
@@ -4797,6 +4804,8 @@ pub(crate) fn share_changes_with(
         angle: Angle, len: Len, pull: Pull, underlay_inset: UnderlayInset,
         underlay_spacing: UnderlaySpacing, underlay_len: UnderlayLen, underlay_angle: UnderlayAngle,
         repeats: Repeats,
+        redwork: Repeats,
+        redwork_gap: RedworkGap,
         short_stitches: ShortStitches, split: Split, split_random: SplitRandom, lean: Lean, even: Even, rows: Rows, rings: Rings,
         edge_a: EdgeA, edge_b: EdgeB, ripple_lines: RippleRows, ripple_reverse: RippleReverse,
         sequence: Sequence, back: Back,
@@ -7612,6 +7621,7 @@ pub(crate) mod tests {
         let shape = |p: &Params| Shape { params: p.clone(), ..doc.shapes[0].clone() };
         let of = |kind: Kind| Params { kind: Some(kind), ..Params::default() };
         let line = Some(vec![vec![(0.0, 0.0), (2.0, 2.0)]]);
+        let redwork = Params { redwork: Some(true), ..of(Kind::Run) };
         let motif = Params { motif: line.clone(), ..of(Kind::Fill) };
         let (fill, satin) = (of(Kind::Fill), of(Kind::Satin));
         let border = Params { border: Some(true), ..satin.clone() };
@@ -7670,6 +7680,8 @@ pub(crate) mod tests {
             (S::Rows, &of(Kind::Contour), Params { rows: Some(Rows::Flexible), ..of(Kind::Contour) }),
             (S::Rings, &of(Kind::Contour), Params { rings: Some(RingJoin::Cut), ..of(Kind::Contour) }),
             (S::Repeats, &of(Kind::Run), Params { repeats: Some(3), ..of(Kind::Run) }),
+            (S::Repeats, &of(Kind::Run), redwork.clone()),
+            (S::RedworkGap, &redwork, Params { redwork_gap: Some(2.0), ..redwork.clone() }),
             (S::Cell, &of(Kind::Cross), Params { cell: Some(4.5), ..of(Kind::Cross) }),
             (
                 S::Sett,

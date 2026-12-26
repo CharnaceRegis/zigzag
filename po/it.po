@@ -304,6 +304,10 @@ msgid "Merge Run Segments"
 msgstr "Fondi segmenti di filza"
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr "Crea redwork"
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Semplifica…"
 
@@ -7076,6 +7080,18 @@ msgstr "Spaziatura delle file in ogni striscia"
 msgid "Passes"
 msgstr "Passate"
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr "Redwork"
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr "Unisci spazi"
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr "Le linee così vicine vengono unite da un punto"
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Questo oggetto non verrà ricamato."
@@ -8073,6 +8089,16 @@ msgstr "Uniti {n} segmenti di filza in {m}."
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
 msgstr "Impossibile fondere i segmenti di filza"
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] "Redwork creato con {n} linea."
+msgstr[1] "Redwork creato con {n} linee."
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
+msgstr "Impossibile creare il redwork: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

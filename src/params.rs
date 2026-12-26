@@ -20,6 +20,10 @@
 //!   ulen=MM    stitch length of underlay passes (1 to 7; default 3 fill rows, 2 edge walk, 2.5 satin)
 //!   ua=DEG     fill underlay row angle relative to the top fill (-90 to 90; default 90)
 //!   r=N        running-stitch passes (3 = bean)
+//!   redwork=1  running stitch sews a drawing's lines in one piece of thread, each
+//!              exactly twice, back to where it began (redwork=0: as `r` says)
+//!   redgap=MM  redwork: lines no further apart than this are joined by a stitch
+//!              (0 to 5; the stock 1, for letters 0.5, if not said)
 //!   w=MM       satin width (overrides stroke width)
 //!   nib=NAME   satin brush profile (round, flat, oval or tapered)
 //!   nibturn=A  how far a flat or an oval brush is turned from the way it's held
@@ -545,6 +549,13 @@ pub struct Params {
     /// `corner=mitre` in an id.
     pub satin_corner: Option<crate::stitch::satin::SatinCorner>,
     pub repeats: Option<u32>,
+    /// Running stitch: the lines in one piece of thread, each exactly twice
+    /// (see [`crate::stitch::redwork`]), whatever `repeats` says.
+    /// `redwork=1` in an id.
+    pub redwork: Option<bool>,
+    /// How far apart redwork's lines can be and still be joined, mm (see
+    /// [`Params::redwork_gap_mm`]). `redgap=0.5` in an id.
+    pub redwork_gap: Option<f64>,
     pub width: Option<f64>,
     pub border: Option<bool>,
     pub short_stitches: Option<bool>,
@@ -917,6 +928,11 @@ pub mod defaults {
     /// Width of a satin border that follows a filled shape's outline.
     pub const OUTLINE_SATIN_WIDTH: f64 = 2.0;
     pub const RUN_REPEATS: u32 = 1;
+    /// How far apart lines are that redwork joins, mm: in a drawing, about
+    /// what's missed by eye; between letters, only what a font leaves.
+    pub const REDWORK_GAP: f64 = 1.0;
+    pub const REDWORK_GAP_LETTERS: f64 = 0.5;
+    pub const REDWORK_GAP_MM: std::ops::RangeInclusive<f64> = 0.0..=5.0;
     pub const UNDERLAY: bool = true;
     pub const SHORT_STITCHES: bool = true;
     /// A satin's zigzag shares each step between its two stitches.
@@ -1000,10 +1016,11 @@ impl Params {
         }
         min!(angle, spacing, len, pull, underlay_inset, underlay_spacing);
         min!(underlay_len, underlay_angle, satin_position, satin_brush_turn);
-        min!(repeats, width, split, split_random, edge_a, edge_b, ripple_lines);
+        min!(repeats, redwork_gap, width, split, split_random, edge_a, edge_b);
+        min!(ripple_lines);
         min!(lean, cell, fade, stagger, randomness, feather, contrast);
         min!(tolerance, join_at, satin_underlay, fill_underlay);
-        keep!(kind, resume_fill, underlay, satin_brush, satin_corner, border);
+        keep!(kind, resume_fill, underlay, satin_brush, satin_corner, border, redwork);
         keep!(short_stitches, thread, order, ripple_reverse, even, cut, mitred);
         keep!(overlap, rails, centerlines, start, end, spiral, follow, rows);
         keep!(open, rings, bends, middle, sequence, from, back, style, colors, sett);
@@ -1083,7 +1100,7 @@ impl Params {
             satin_brush,
             satin_brush_turn,
             satin_corner,
-            repeats,
+            repeats, redwork, redwork_gap,
             width,
             border,
             short_stitches,
@@ -1168,6 +1185,8 @@ impl Params {
         hopt_f64(*satin_brush_turn, h);
         satin_corner.hash(h);
         repeats.hash(h);
+        redwork.hash(h);
+        hopt_f64(*redwork_gap, h);
         hopt_f64(*width, h);
         border.hash(h);
         short_stitches.hash(h);
@@ -1434,6 +1453,24 @@ impl Params {
     }
     pub fn run_repeats(&self) -> u32 {
         self.repeats.unwrap_or(defaults::RUN_REPEATS)
+    }
+    /// How many times running stitch goes over a line; none said when it's
+    /// redwork, which sees to that itself.
+    pub fn passes(&self) -> Option<u32> {
+        (!self.is_redwork()).then(|| self.run_repeats())
+    }
+    /// Set what [`Params::passes`] says.
+    pub fn set_passes(&mut self, passes: Option<u32>) {
+        self.repeats = passes;
+        self.redwork = passes.is_none().then_some(true);
+    }
+    /// Its running stitch is redwork: every line twice, in one piece.
+    pub fn is_redwork(&self) -> bool {
+        self.redwork == Some(true)
+    }
+    /// How far apart lines are that redwork joins, mm; `letters`: of text.
+    pub fn redwork_gap_mm(&self, letters: bool) -> f64 {
+        self.redwork_gap.unwrap_or(if letters { defaults::REDWORK_GAP_LETTERS } else { defaults::REDWORK_GAP })
     }
     /// The underlay's inset in mm: what's said, or the stock 0.4.
     pub fn underlay_inset_mm(&self) -> f64 {
@@ -1867,6 +1904,8 @@ impl Params {
             satin_brush_turn: child.satin_brush_turn.or(self.satin_brush_turn),
             satin_corner: child.satin_corner.or(self.satin_corner),
             repeats: child.repeats.or(self.repeats),
+            redwork: child.redwork.or(self.redwork),
+            redwork_gap: child.redwork_gap.or(self.redwork_gap),
             width: child.width.or(self.width),
             border: child.border.or(self.border),
             short_stitches: child.short_stitches.or(self.short_stitches),
@@ -2046,6 +2085,9 @@ impl Params {
                 .map(|v| v.clamp(MIN_UNDERLAY_ANGLE_DEG, MAX_UNDERLAY_ANGLE_DEG)),
             "pos" => self.satin_position = num.map(|v| v.clamp(0.0, 100.0)),
             "r" | "repeats" => self.repeats = num.map(|v| v.clamp(1.0, 9.0) as u32),
+            "redwork" => self.redwork = flag,
+            "redgap" => self.redwork_gap = num
+                .map(|v| v.clamp(*defaults::REDWORK_GAP_MM.start(), *defaults::REDWORK_GAP_MM.end())),
             "w" | "width" => self.width = num.filter(|v| *v > 0.0),
             "border" => self.border = flag,
             "ss" => self.short_stitches = flag,
@@ -2308,6 +2350,8 @@ impl Params {
         num("pos", self.satin_position);
         num("w", self.width);
         num("r", self.repeats.map(|r| r as f64));
+        num("redwork", self.redwork.map(|on| u8::from(on) as f64));
+        num("redgap", self.redwork_gap);
         num("split", self.split);
         num("splitrandom", self.split_random);
         num("edgea", self.edge_a);
@@ -2602,9 +2646,10 @@ pub fn format_motif(lines: &[Vec<(f64, f64)>]) -> String {
 
 /// Where along an outline a saved start or end point is. 1 is the far end
 /// (what [`fmt_num`] makes of the 0.9999 a point there is kept as), not
-/// round to where the line begins.
+/// round to where the line begins. Past 1 it's on another of an object's
+/// lines (see [`crate::design::outline_at`]).
 fn along_outline(v: f64) -> f64 {
-    if v == 1.0 { 0.9999 } else { v.rem_euclid(1.0) }
+    if v == 1.0 { 0.9999 } else if v > 1.0 { v } else { v.rem_euclid(1.0) }
 }
 
 pub fn fmt_num(v: f64) -> String {
@@ -2798,6 +2843,7 @@ mod tests {
             thread: Some([0xe8, 0xa3, 0x3c]),
             order: Some(4),
             repeats: Some(3),
+            redwork: Some(true), redwork_gap: Some(0.75),
             split: Some(0.0),
             split_random: Some(25.0),
             edge_a: Some(16.), edge_b: Some(28.),

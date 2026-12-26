@@ -1539,9 +1539,10 @@ fn end_point(shape: &Shape) -> Option<P> {
 }
 
 /// The point `t` (0–1) of the way along a shape's outline (where its start
-/// or end point is; see `Params::start`).
+/// or end point is; see `Params::start`). Of several lines, 0–1 is the
+/// first, 1–2 the second, and so on.
 pub fn outline_at(g: &Geometry, t: f64) -> Option<P> {
-    let pts = outline_of(g)?;
+    let pts = later_line(g, t).map(std::borrow::Cow::Owned).or_else(|| outline_of(g))?;
     let total = crate::geom::polyline_length(&pts);
     if total <= 0.0 {
         return pts.first().copied();
@@ -1559,6 +1560,31 @@ pub fn outline_at(g: &Geometry, t: f64) -> Option<P> {
         want -= d;
     }
     pts.last().copied()
+}
+
+/// The line that `t` of 1 or more is on, where there is one.
+fn later_line(g: &Geometry, t: f64) -> Option<Polyline> {
+    let Geometry::Stroke { lines, .. } = g else { return None };
+    let (l, closed) = (t >= 1.0).then(|| lines.get(t as usize)).flatten()?;
+    (l.len() >= 2).then(|| closed_up(l, *closed))
+}
+
+/// Where a start or end point put at `p` is on an object with `params`:
+/// [`outline_param`], and for redwork on whichever of its lines is nearest,
+/// as it can begin on any of them.
+pub fn mark_param(g: &Geometry, params: &Params, p: P) -> Option<f64> {
+    if let Geometry::Stroke { lines, .. } = g
+        && params.kind == Some(Kind::Run)
+        && params.is_redwork()
+        && let Some(k) = nearest_line(lines, p).filter(|&k| k > 0)
+        && lines.iter().take(k).any(|(l, _)| l.len() >= 2)
+    {
+        let line = closed_up(&lines[k].0, lines[k].1);
+        let t = nearest_along(&line, p).1 / crate::geom::polyline_length(&line).max(1e-9);
+        // (Kept to three places: at an end, it's still on this line.)
+        return Some(k as f64 + t.clamp(0.001, 0.999));
+    }
+    outline_param(g, p)
 }
 
 /// Where along a shape's outline (0–1) the point nearest `p` is: the
@@ -4622,6 +4648,10 @@ fn shape_runs(
             // Lettering in a single-line font (the only lines that are a
             // fill's: see `svg::retraced`): each letter's strokes in one
             // piece of thread, going back along a stroke where they branch.
+            // (Redwork finds its own way over them.)
+            if p.is_redwork() {
+                return ShapeRuns::new(vec![run_pieces(lines, shape, opt)], None);
+            }
             let plain: Vec<Polyline> = lines.iter().map(|(l, _)| l.clone()).collect();
             let lines: Vec<(Polyline, bool)> =
                 crate::stitch::stroke::joined(&plain, SINGLE_LINE_MEET).into_iter().map(|l| (l, false)).collect();
@@ -4633,9 +4663,17 @@ fn shape_runs(
 
 /// Running stitch along `lines` (closed ones round to where they began),
 /// the one the shape's end point is on finishing there (see [`run_to`]).
+/// Or as redwork: every line twice, in one piece where they're joined.
 fn run_pieces(lines: &[(Polyline, bool)], shape: &Shape, opt: &PlanOptions) -> Vec<Piece> {
     let p = &shape.params;
     let (len, passes) = (mm(p.run_len(&opt.fabric)), p.run_repeats());
+    if p.is_redwork() {
+        let start = p.start.and_then(|t| outline_at(&shape.geometry, t));
+        return crate::stitch::redwork::routes(lines, mm(p.redwork_gap_mm(shape.is_single_line())), len, start, end_point(shape))
+            .into_iter()
+            .map(|r| if r.round { Piece::ring(r.pts) } else { Piece::fixed(r.pts) })
+            .collect();
+    }
     let ender = end_point(shape).and_then(|e| Some((nearest_line(lines, e)?, e)));
     // (Of several lines, the start point is where the first begins, and the
     // end point's is sewn last.)

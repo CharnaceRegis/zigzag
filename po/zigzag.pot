@@ -301,6 +301,10 @@ msgid "Merge Run Segments"
 msgstr ""
 
 #: src/studio/commands.rs
+msgid "Make Redwork"
+msgstr ""
+
+#: src/studio/commands.rs
 msgid "Simplify…"
 msgstr ""
 
@@ -7073,6 +7077,18 @@ msgstr ""
 msgid "Passes"
 msgstr ""
 
+#: src/studio/dock.rs src/studio/taskbar.rs
+msgid "Redwork"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Join gaps"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Lines this near each other are joined by a stitch"
+msgstr ""
+
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr ""
@@ -8069,6 +8085,16 @@ msgstr ""
 
 #: src/studio/layout.rs
 msgid "Couldn't merge the run segments"
+msgstr ""
+
+#: src/studio/layout.rs
+msgid "Made redwork of {n} line."
+msgid_plural "Made redwork of {n} lines."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/studio/layout.rs
+msgid "Couldn't make redwork: {error}"
 msgstr ""
 
 #: src/studio/layout.rs
