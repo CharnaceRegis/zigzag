@@ -11,7 +11,7 @@ Checked against [Ink/Stitch](https://inkstitch.org/)'s features and tool docs:
 | Params per object with fabric-aware defaults; start/end commands; trim and stop commands | ✓ (Stitch panel's Sewing row) |
 | Auto-route (travel inside fills, underpath along the outline, under what's sewn on top), Jump to Stroke | ✓ (document's Connect bar) |
 | Simulator, stitch plan preview, density map, stacking-order labels | ✓ |
-| Lettering (system fonts, arcs, text on a path, multi-line, case, scale), thread palettes, Match All, thread kits | ✓ (24 thread charts) |
+| Lettering (system fonts, arcs, text on a path, multi-line, case, scale), thread palettes, Match All, thread kits | ✓ (25 thread charts) |
 | Duplicate params, select by type, flip satin direction, test swatches, cleanup, troubleshoot (Issues) | ✓ |
 | Import stitch files and edit at stitch level; PES/DST/EXP/JEF/VP3/PEC/ZHS | ✓ |
 | Gradient fill, guided fill; redwork, cutwork; bundled pre-digitized fonts; PDF print | not yet |

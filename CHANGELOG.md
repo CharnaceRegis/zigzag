@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New thread chart: **New brothread Polyester**, 166 solid colors read from
+  New brothread's own color cards and spool photos: the 40, 63 and 80 sets,
+  and 25 more from the 5000 m spools. Threads keep the numbers on your
+  spools, so the 80 set's start with N. The colors are close, not exact,
+  as they come from pictures of the thread.
 - The cloth can be part of a traced design. In Trace Image, tick **Remove
   fabric color** and every area in that color is left unsewn, so the black
   parts of a logo aren't stitched on a black hat. That goes for areas inside
