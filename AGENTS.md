@@ -55,9 +55,17 @@ a change, see [Contributing](CONTRIBUTING.md).
   units must leave the design unchanged.
 - Keep things still. Panels shouldn't change height, jump or flicker as the
   selection changes, and nothing should move without a reason.
-- Reuse the colors, controls and spacing in `src/studio/theme.rs` and the icons
-  in `src/editor/icon.rs`. A new icon needs the same stroke and visual size as
-  its neighbors.
+- Reuse the colors and controls in `src/studio/theme.rs`. Extend a shared
+  control before building another version for one panel.
+- Give the same action the same name, icon and behavior wherever it appears.
+- Use the established spacing, padding, margins and control heights. Match
+  the gaps between rows and between groups across panels.
+- Line up labels, fields, sliders, toggles and buttons in consistent columns.
+  Check the vertical alignment of text, icons and controls within each row.
+- Reuse icons from `src/editor/icon.rs`. Match the apparent height, width,
+  stroke weight and visual density of neighboring icons. Compare them side
+  by side at their actual size. Different shapes may need slightly different
+  dimensions to look the same size.
 - In the menus, Object is for the shape and where it sits, and Stitch is for how
   it's sewn. Menu items have no icons.
 - Try the change in the running app in light and dark, in the compact layout
@@ -132,6 +140,8 @@ Each of these comes from a bug we've had, or one caught in review.
 
 ## Code and tests
 
+- Before writing new code, look for logic you can reuse or extend. Keep
+  shared behavior in one place so fixes apply everywhere.
 - **Don't run `cargo fmt` on the repository.** It isn't kept in rustfmt's
   layout, so that rewrites files you didn't touch. Match the code around yours.
 - Plain `cargo test` skips the editor. For code changes, use
