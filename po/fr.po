@@ -6597,7 +6597,7 @@ msgstr "Contraste"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "Plus doux ou plus marqué que les clairs et les sombres de l’image elle-même"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "Tissu"
 
@@ -6617,7 +6617,7 @@ msgstr "Supprimer le fond"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "Laisse nu le pourtour uni de l’image, ou ce qui y est transparent : seul le sujet est brodé"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "Tolérance"
 
@@ -12756,6 +12756,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "Un seul fil en rangs à travers la photo : large là où elle est sombre, une simple ligne là où elle est claire. Redimensionnez-la ou modifiez ces réglages dans le panneau Point, et elle est rebrodée."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "Supprimer la couleur du tissu"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "Prélever dans l’image"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "Cliquez sur la couleur du tissu dans l’image."
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "Masque"
 
@@ -12934,6 +12946,10 @@ msgstr "Vectorisation de {file}…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "impossible de dessiner l’aperçu"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "Tout dans l’image est de la couleur du tissu. Réduisez la tolérance."
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

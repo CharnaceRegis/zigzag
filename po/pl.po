@@ -6686,7 +6686,7 @@ msgstr "Kontrast"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "Bardziej płasko lub bardziej wyraziście niż światła i cienie samego obrazu"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "Tkanina"
 
@@ -6706,7 +6706,7 @@ msgstr "Usuń tło"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "Zostawia bez haftu jednolite otoczenie obrazu lub to, co jest w nim przezroczyste: haftowany jest tylko temat zdjęcia"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "Tolerancja"
 
@@ -12906,6 +12906,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "Jedna nić w rzędach przez całe zdjęcie: szeroko tam, gdzie jest ciemne, pojedyncza linia tam, gdzie jest jasne. Zmień jego rozmiar lub te ustawienia w panelu Ścieg, a zostanie wyhaftowane na nowo."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "Usuń kolor tkaniny"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "Pobierz z obrazu"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "Kliknij kolor tkaniny na obrazie."
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "Maska"
 
@@ -13084,6 +13096,10 @@ msgstr "Obrysowywanie {file}…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "nie można narysować podglądu"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "Cały obraz ma kolor tkaniny. Zmniejsz tolerancję."
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

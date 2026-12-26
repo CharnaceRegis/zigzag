@@ -6597,7 +6597,7 @@ msgstr "Contrast"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "Vlakker of sterker dan het licht en donker van de afbeelding zelf"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "Stof"
 
@@ -6617,7 +6617,7 @@ msgstr "Verwijder achtergrond"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "Laat de effen omgeving van de afbeelding, of wat erin doorzichtig is, onbedekt: alleen het onderwerp wordt geborduurd"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "Tolerantie"
 
@@ -12756,6 +12756,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "Eén garen in rijen over de foto: breed waar die donker is, een enkele lijn waar die licht is. Wijzig de grootte of deze instellingen in het paneel Steek, en hij wordt opnieuw geborduurd."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "Verwijder stofkleur"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "Kies uit afbeelding"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "Klik op de stofkleur in de afbeelding."
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "Masker"
 
@@ -12934,6 +12946,10 @@ msgstr "{file} wordt overgetrokken…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "kan de voorvertoning niet tekenen"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "Alles in de afbeelding heeft de stofkleur. Verlaag de tolerantie."
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

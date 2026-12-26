@@ -6597,7 +6597,7 @@ msgstr "Kontrast"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "Resmin kendi açık ve koyusundan daha düz ya da daha keskin"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "Kumaş"
 
@@ -6617,7 +6617,7 @@ msgstr "Arka planı kaldır"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "Resmin düz çevresini veya saydam kısımlarını boş bırakır: yalnızca konusu işlenir"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "Tolerans"
 
@@ -12756,6 +12756,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "Fotoğraf boyunca sıralar halinde tek iplik: koyu yerlerde geniş, açık yerlerde tek çizgi. Boyutunu veya bu ayarları Dikiş panelinde değiştirin, yeniden işlenir."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "Kumaş rengini kaldır"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "Resimden seç"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "Resimde kumaş rengine tıklayın."
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "Maske"
 
@@ -12934,6 +12946,10 @@ msgstr "İzi çıkarılıyor: {file}…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "önizleme çizilemedi"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "Resimdeki her şey kumaş renginde. Toleransı düşürün."
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

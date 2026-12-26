@@ -68,6 +68,7 @@ impl TraceUi {
         });
         if selector.inner {
             (self.mode, self.drawing) = kind;
+            self.picking = None;
             if !self.cropping() {
                 self.view = View::Result;
             }
@@ -123,6 +124,9 @@ impl TraceUi {
                 tr("No separate background found. The whole picture is kept."),
             );
         }
+        if self.mode == Mode::Shapes && !self.drawing {
+            self.fabric_options(ui, left);
+        }
         if self.mode == Mode::Photo {
             ui.add_space(space::S);
             theme::caption(
@@ -156,6 +160,101 @@ impl TraceUi {
             self.background_open = Some(open);
         }
         open
+    }
+
+    /// Leave the fabric's own color unsewn. Folded away under it: which it
+    /// is, by its swatch or picked out of the picture, and how near it counts.
+    fn fabric_options(&mut self, ui: &mut egui::Ui, left: i8) {
+        let mut on = self.opts.fabric.is_some();
+        let label = tr("Remove fabric color");
+        let row = |ui: &mut egui::Ui| {
+            ui.spacing_mut().item_spacing.x = space::XS;
+            if ui.checkbox(&mut on, label).changed() {
+                self.cancel_pick();
+                self.opts.fabric = on.then_some(self.fabric_color);
+                if !self.cropping() {
+                    self.view = View::Result;
+                }
+            }
+            let mut open = self.fabric_open.unwrap_or(on);
+            if disclosure(ui, label, &mut open, false) {
+                self.fabric_open = Some(open);
+            }
+            open
+        };
+        let open = egui::Frame::new()
+            .inner_margin(egui::Margin { left, ..Default::default() })
+            .show(ui, |ui| ui.horizontal(row).inner)
+            .inner;
+        if !open {
+            // (Its button's out of sight.)
+            self.cancel_pick();
+            return;
+        }
+        // (Unticked, they can be set beforehand: nothing's traced again.)
+        let color = self.opts.fabric.as_mut().unwrap_or(&mut self.fabric_color);
+        let mut pick = false;
+        theme::form_for(ui, "trace-fabric", true, |f| {
+            f.row(tr("Fabric"), |ui, l| {
+                ui.color_edit_button_srgb(color).labelled_by(l);
+                pick = theme::icon_button(ui, Icon::Eyedropper, tr("Pick from picture"), self.picking.is_some(), 22.).clicked();
+            });
+            let o = &mut self.opts.fabric_tolerance;
+            slider(f, tr("Tolerance"), o, TraceOptions::default().fabric_tolerance, FABRIC_TOLERANCE, "%");
+        });
+        self.fabric_color = *color;
+        if pick && !self.cancel_pick() {
+            self.cancel_crop();
+            // (The picture as it's traced: cropped, its colors adjusted.)
+            self.picking = Some(std::mem::replace(&mut self.view, View::Edited));
+        }
+    }
+
+    /// Put the eyedropper away, back to the view it was taken out in.
+    fn cancel_pick(&mut self) -> bool {
+        let Some(view) = self.picking.take() else { return false };
+        self.view = view;
+        true
+    }
+
+    /// The color at `at` (parts of the picture's width and height) as it's
+    /// traced: the mean of the nine pixels there, so one odd pixel doesn't
+    /// decide it. None where the picture's see-through or not ready.
+    fn color_at(&self, at: Vec2) -> Option<[u8; 3]> {
+        let image = &self.source()?.image;
+        let (w, h) = image.size();
+        let pixel = |x: i64, y: i64| {
+            let inside = (0..i64::from(w)).contains(&x) && (0..i64::from(h)).contains(&y);
+            let i = inside.then_some((y * i64::from(w) + x) as usize * 4)?;
+            image.rgba().get(i..i + 4).filter(|p| p[3] >= 128)
+        };
+        let (x, y) = ((at.x * w as f32).floor() as i64, (at.y * h as f32).floor() as i64);
+        pixel(x, y)?;
+        let near: Vec<&[u8]> = (y - 1..=y + 1).flat_map(|y| (x - 1..=x + 1).filter_map(move |x| pixel(x, y))).collect();
+        let n = near.len() as u32;
+        Some(std::array::from_fn(|c| ((near.iter().map(|p| u32::from(p[c])).sum::<u32>() + n / 2) / n) as u8))
+    }
+
+    /// The eyedropper over the picture, drawn at `img` (`visible` of it in
+    /// sight): the color under the pointer beside it, and a click takes it
+    /// and leaves it out, ticked before or not.
+    pub(super) fn pick_fabric(&mut self, ui: &mut egui::Ui, img: egui::Rect, visible: egui::Rect) {
+        let r = ui
+            .interact(visible, ui.scope_id().with("trace-pick"), egui::Sense::click())
+            .on_hover_cursor(egui::CursorIcon::Crosshair);
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Click the fabric color in the picture.")));
+        let Some(p) = r.interact_pointer_pos().or(r.hover_pos()) else { return };
+        let Some(color) = self.color_at((p - img.min) / img.size()) else { return };
+        if r.clicked() {
+            self.opts.fabric = Some(color);
+            self.fabric_color = color;
+            self.picking = None;
+            self.view = View::Result;
+            return;
+        }
+        let at = p + egui::vec2(20., -20.);
+        ui.painter().circle(at, 13., Color32::from_rgb(color[0], color[1], color[2]), egui::Stroke::new(2., Color32::WHITE));
+        ui.painter().circle_stroke(at, 14.5, egui::Stroke::new(1., Color32::from_gray(34)));
     }
 
     pub(super) fn mask_controls(&mut self, ui: &mut egui::Ui) {
@@ -288,7 +387,10 @@ impl TraceUi {
     pub(super) fn reset(&mut self) {
         // (A placed trace's width is its crop's: `set_crop` sees to it.)
         let width = if self.editing.is_some() { self.opts.width_mm } else { self.initial_width };
-        (self.opts, self.flash) = initial_options(&self.image, width, self.initial_dark);
+        (self.opts, self.flash) = initial_options(&self.image, width, is_dark(self.initial_cloth));
+        self.fabric_color = self.initial_cloth;
+        self.fabric_open = None;
+        self.picking = None;
         self.threads = self.initial_threads;
         self.edits = ImageEdits { crop: self.edits.crop, ..Default::default() };
         self.drawing = false;
@@ -399,14 +501,21 @@ impl TraceUi {
     /// Fit the whole picture for a fresh box. Keep the applied crop until
     /// the new box is confirmed.
     fn start_crop(&mut self) {
+        self.cancel_pick();
         self.crop_box = WHOLE;
         self.crop_drag = None;
         self.before_crop = Some((self.view, std::mem::take(&mut self.zoom)));
         self.view = View::Original;
     }
 
+    /// Escape: put the eyedropper away, or cancel the pending crop, leaving
+    /// the trace window open. False when there's neither.
+    pub(crate) fn step_back(&mut self) -> bool {
+        self.cancel_pick() || self.cancel_crop()
+    }
+
     /// Cancel only the pending crop, leaving the trace window open.
-    pub(crate) fn cancel_crop(&mut self) -> bool {
+    pub(super) fn cancel_crop(&mut self) -> bool {
         let Some((view, zoom)) = self.before_crop.take() else { return false };
         self.view = view;
         self.zoom = zoom;

@@ -6508,7 +6508,7 @@ msgstr "コントラスト"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "画像本来の明暗より平坦に、またはくっきりと"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "生地"
 
@@ -6528,7 +6528,7 @@ msgstr "背景を削除"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "画像の無地の周囲や透明な部分は縫わずに残し、被写体だけを縫います"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "許容範囲"
 
@@ -12606,6 +12606,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "1本の糸で写真を横切る列を縫います。暗いところは幅広く、明るいところは1本の線になります。サイズを変えるか、「ステッチ」パネルでこれらの設定を変えると、縫い直されます。"
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "生地の色を削除"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "画像から選ぶ"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "画像の中の生地の色をクリックします。"
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "マスク"
 
@@ -12784,6 +12796,10 @@ msgstr "{file} をトレース中…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "プレビューを描画できませんでした"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "画像全体が生地の色です。許容範囲を下げてください。"
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

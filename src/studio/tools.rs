@@ -909,6 +909,8 @@ pub fn tool_specs() -> Value {
                     "x_mm": { "type": "number", "description": "Center x (mm from hoop center). Default 0." },
                     "y_mm": { "type": "number", "description": "Center y. Default 0." },
                     "remove_background": { "type": "boolean", "description": "Leave out white areas. Default true." },
+                    "fabric_color": { "type": "string", "description": "The color of the cloth it's sewn on: #rrggbb, or \"design\" for the color this design is previewed on. Every area of the picture in that color is left unsewn, inside the artwork too, so the cloth shows there (black parts of a logo on a black hat). Default none: every color is sewn." },
+                    "fabric_tolerance": { "type": "number", "description": "With fabric_color: how different a color may look from it and still be left out, 0–40 (CIEDE2000: 2 barely visible, 10 a shade off, 20 clearly different). Default 10." },
                     "threads": { "type": "string", "enum": thread_chart_ids(true), "description": "Snap colors to this thread chart (madeira: Madeira Polyneon 40; the others by maker and line). Default none." },
                     "palette": { "description": "Threads to keep to: \"design\" (the threads the design already uses) or a list of #rrggbb. A traced color near one (within palette_reach) becomes it, so the trace adds no thread change for it; the rest are new colors (snapped to `threads` if given).", "oneOf": [{ "type": "string", "enum": ["design"] }, { "type": "array", "items": { "type": "string" } }] },
                     "palette_reach": { "type": "number", "description": "How different a color may look from a palette thread and still become it (CIEDE2000: 2 barely visible, 10 a shade off, 20 clearly different). Default 10." },
@@ -6205,6 +6207,44 @@ mod tests {
             )
             .is_error
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn trace_image_leaves_the_fabrics_color_unsewn() {
+        let dir = std::env::temp_dir().join(format!("tl-tools-fabric-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let png = dir.join("hat.png");
+        // A red square with a hole in it, on black.
+        let img = vectorcraft_trace::Raster::from_fn(80, 80, |x, y| {
+            let within = |a, b| (a..b).contains(&x) && (a..b).contains(&y);
+            if within(10, 70) && !within(30, 50) { [200, 20, 30, 255] } else { [8, 8, 10, 255] }
+        });
+        std::fs::write(&png, img.encode_png()).unwrap();
+        let mut s = Studio::with_file(None, None);
+        let trace = |s: &mut Studio, more: Value| {
+            let mut args = json!({ "path": png.to_str().unwrap(), "width_mm": 60.0, "replace": true });
+            args.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            s.run_tool("trace_image", &args)
+        };
+        let colors = |r: ToolResult| ok(r)["colors"].as_array().unwrap().len();
+        // (Every color is sewn unless it's asked.)
+        assert_eq!(colors(trace(&mut s, json!({}))), 2);
+        assert_eq!(colors(trace(&mut s, json!({ "fabric_color": "#000000" }))), 1);
+        assert_eq!(colors(trace(&mut s, json!({ "fabric_color": "#000000", "fabric_tolerance": 0 }))), 2);
+        // The design's own: the color it's previewed on, which stays its own.
+        assert_eq!(colors(trace(&mut s, json!({ "fabric_color": "design" }))), 2);
+        s.ed.doc.settings.cloth = [0, 0, 0];
+        assert_eq!(colors(trace(&mut s, json!({ "fabric_color": "design" }))), 1);
+        assert_eq!(s.ed.doc.settings.cloth, [0, 0, 0]);
+        let r = trace(&mut s, json!({ "fabric_color": "black" }));
+        assert!(r.is_error && text(&r).contains("#rrggbb"), "{}", text(&r));
+        // Nothing left to sew: it says so, and the design's as it was.
+        let before = s.ed.doc.to_svg().unwrap();
+        std::fs::write(&png, vectorcraft_trace::Raster::from_fn(40, 40, |_, _| [0, 0, 0, 255]).encode_png()).unwrap();
+        let r = trace(&mut s, json!({ "fabric_color": "#000000" }));
+        assert!(r.is_error && text(&r).contains("nothing to sew"), "{}", text(&r));
+        assert_eq!(s.ed.doc.to_svg().unwrap(), before);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

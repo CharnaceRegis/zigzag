@@ -6930,7 +6930,7 @@ msgstr "Контраст"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "Зменшення або збільшення контрасту між світлими й темними ділянками зображення"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "Тканина"
 
@@ -6950,7 +6950,7 @@ msgstr "Видалити фон"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "Однотонний фон і прозорі ділянки зображення залишаються без стібків: вишивається лише основний об’єкт"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "Допуск"
 
@@ -13393,6 +13393,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "Одна нитка утворює ряди стібків по всій фотографії: широкі на темних ділянках та у вигляді одинарної лінії на світлих. Змініть розмір або параметри на панелі «Стібки», щоб перегенерувати вишивку."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "Видалити колір тканини"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "Узяти із зображення"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "Клацніть колір тканини на зображенні."
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "Маска"
 
@@ -13573,6 +13585,10 @@ msgstr "Трасування {file}…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "не вдалося створити попередній перегляд"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "Усе на зображенні має колір тканини. Зменште допуск."
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

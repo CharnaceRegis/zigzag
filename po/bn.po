@@ -6597,7 +6597,7 @@ msgstr "কনট্রাস্ট"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "ছবির নিজের আলো-ছায়ার চেয়ে হালকা বা গাঢ় পার্থক্য"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "কাপড়"
 
@@ -6617,7 +6617,7 @@ msgstr "ব্যাকগ্রাউন্ড বাদ দিন"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "ছবির একরঙা চারপাশ বা স্বচ্ছ অংশ খালি রাখে: শুধু মূল বিষয় সেলাই হয়"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "টলারেন্স"
 
@@ -12756,6 +12756,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "ফটো জুড়ে সারিতে একটিই সুতা: গাঢ় জায়গায় চওড়া, হালকা জায়গায় এক লাইন। মাপ বা স্টিচ প্যানেলের এই সেটিংস বদলালে নতুন করে সেলাই হয়।"
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "কাপড়ের রং বাদ দিন"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "ছবি থেকে নিন"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "ছবিতে কাপড়ের রঙে ক্লিক করুন।"
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "মাস্ক"
 
@@ -12934,6 +12946,10 @@ msgstr "{file} ট্রেস হচ্ছে…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "প্রিভিউ আঁকা যায়নি"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "ছবির সবকিছুই কাপড়ের রঙের। টলারেন্স কমান।"
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The cloth can be part of a traced design. In Trace Image, tick **Remove
+  fabric color** and every area in that color is left unsewn, so the black
+  parts of a logo aren't stitched on a black hat. That goes for areas inside
+  the artwork too, with no fill or underlay beneath them. The swatch starts
+  as the color your design is previewed on: click it to choose another, or
+  use the eyedropper to pick it from the picture. **Tolerance** says how near
+  a color has to be, and the preview shows the design on that fabric. Agents
+  can do the same.
 - On Linux, ZigZag's interface now looks the same on every computer. Its
   font, Inter, comes built in, so there's nothing to install. Before, ZigZag
   used whichever font it found, and in a wide one long names were cut short

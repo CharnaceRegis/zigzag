@@ -3188,7 +3188,7 @@ impl Studio {
             || (self.dock_ui.flyout.is_some() && self.renaming.is_none()))
             && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape))
         {
-            if self.trace.as_mut().is_some_and(crate::trace_ui::TraceUi::cancel_crop) {
+            if self.trace.as_mut().is_some_and(crate::trace_ui::TraceUi::step_back) {
                 return;
             }
             self.close_picker();

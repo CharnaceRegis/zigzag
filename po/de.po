@@ -6595,7 +6595,7 @@ msgstr "Kontrast"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "Flacher oder härter als Hell und Dunkel des Bildes selbst"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "Stoff"
 
@@ -6615,7 +6615,7 @@ msgstr "Hintergrund entfernen"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "Lässt die einfarbige Umgebung des Bildes, oder was darin durchsichtig ist, frei: Nur das Hauptmotiv wird gestickt"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "Toleranz"
 
@@ -12754,6 +12754,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "Ein Garn in Reihen über das Foto: breit, wo es dunkel ist, eine einzelne Linie, wo es hell ist. Ändere die Größe oder diese Einstellungen im Bereich „Stich“, und es wird neu gestickt."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "Stofffarbe entfernen"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "Aus Bild aufnehmen"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "Klicke im Bild auf die Stofffarbe."
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "Maske"
 
@@ -12932,6 +12944,10 @@ msgstr "Zeichnet {file} nach…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "Vorschau konnte nicht gezeichnet werden"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "Alles im Bild hat die Stofffarbe. Verringere die Toleranz."
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

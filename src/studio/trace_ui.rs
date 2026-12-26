@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use std::sync::mpsc::{Receiver, channel};
 use zigzag::photo::{FlashOptions, LIGHT_THREAD, Photo};
-use zigzag::trace::{Image, ImageEdits, LineDrawing, LineFinder, MaskOptions, SketchCache, TraceOptions, Traced};
+use zigzag::trace::{FABRIC_TOLERANCE, Image, ImageEdits, LineDrawing, LineFinder, MaskOptions, SketchCache, TraceOptions, Traced};
 use zigzag::{i18n::tr, tr, trn};
 
 /// Open the trace as a new design, or place it in this one.
@@ -227,11 +227,19 @@ pub struct TraceUi {
     crop_drag: Option<controls::CropDrag>,
     /// Where the picture being cropped is drawn.
     crop_img: egui::Rect,
+    /// The swatch's color, kept while the fabric's isn't being left out
+    /// (`opts.fabric` is it when it is).
+    fabric_color: [u8; 3],
+    /// As `background_open`, for the fabric's color.
+    fabric_open: Option<bool>,
+    /// While the eyedropper's out, the view to go back to on cancel.
+    picking: Option<View>,
     view: View,
     zoom: controls::PreviewZoom,
     initial_width: f64,
     initial_threads: Option<crate::palettes::Source>,
-    initial_dark: bool,
+    /// The design's cloth when the picture was opened.
+    initial_cloth: [u8; 3],
     pub mode: Mode,
     /// For shapes; its width is the photo's too.
     pub opts: TraceOptions,
@@ -309,6 +317,11 @@ impl TraceUi {
         self.remove_background() && self.needs_mask()
     }
 
+    /// The cloth's color, where it's left out of the shapes.
+    fn fabric(&self) -> Option<[u8; 3]> {
+        self.opts.fabric.filter(|_| self.mode == Mode::Shapes && !self.drawing)
+    }
+
     fn want(&self) -> Want {
         let mut flash = self.flash.clone();
         flash.width_mm = self.opts.width_mm;
@@ -316,6 +329,11 @@ impl TraceUi {
             flash.thread = LIGHT_THREAD;
         }
         let mut opts = self.opts.clone();
+        opts.fabric = self.fabric();
+        if opts.fabric.is_none() {
+            // (Set beforehand, it changes nothing yet.)
+            opts.fabric_tolerance = TraceOptions::default().fabric_tolerance;
+        }
         let isolate = self.finds_subject();
         if isolate {
             opts.remove_background = false;
@@ -632,6 +650,7 @@ impl Studio {
             image.width_for(self.hoop_dims()),
             is_dark(self.ed.doc.settings.cloth),
         );
+        let cloth = self.ed.doc.settings.cloth;
         // A plain logo opens with color removal, even if the previous
         // picture needed a model. Never start inference on file open.
         let saved = self.prefs.matte_model.as_deref().filter(|_| !opts.remove_background && !flash.remove_background);
@@ -664,11 +683,14 @@ impl Studio {
             crop_box: controls::WHOLE,
             crop_drag: None,
             crop_img: egui::Rect::NOTHING,
+            fabric_color: cloth,
+            fabric_open: None,
+            picking: None,
             view: View::Result,
             zoom: Default::default(),
             initial_width: opts.width_mm,
             initial_threads: threads,
-            initial_dark: flash.dark_fabric,
+            initial_cloth: cloth,
             mode: Mode::Shapes,
             opts,
             flash,
@@ -884,7 +906,9 @@ impl Studio {
             };
             // A retry without the mask has different pixels.
             let uncut_blurs = SketchCache::default();
-            if removing && !usable(&r) && !blurs.cancelled()
+            // (Not when it's all the fabric's color: that's what was asked.)
+            let all_fabric = |r: &Preview| matches!(r, Ok((Made::Shapes(t), _)) if t.shapes + t.lines == 0 && t.left_out > 0);
+            if removing && !usable(&r) && !all_fabric(&r) && !blurs.cancelled()
                 && let Ok(mut uncut) = Prepared::new(image, want.edits, None, None,
                     want.finder.map(|f| (f, &uncut_blurs)), &repaint)
             {
@@ -895,6 +919,9 @@ impl Studio {
                     whole = Some(uncut);
                     r = retry;
                 }
+            }
+            if all_fabric(&r) {
+                r = Err(tr("Everything in the picture is the fabric's color. Lower the tolerance.").into());
             }
             // The shapes' plan, for what sewing them comes to, after the
             // picture's shown (sent on: a later request may be waiting).
@@ -1010,13 +1037,16 @@ impl Studio {
                                 t.zoom = zoom;
                             }
                             t.crop_drag = None;
+                            t.picking = None;
                         }
                         ui.add_space(space::S);
                         let (r, _) = ui.allocate_exact_size(preview, egui::Sense::hover());
                         let p = theme::pal_ui(ui);
                         // On the hat's color (Document › Preview on), as it will sew:
-                        // but a photo for dark cloth on dark, for light on light.
+                        // but a photo for dark cloth on dark, for light on light, and
+                        // shapes on the fabric whose color they leave out.
                         let cloth = match (t.mode, t.flash.dark_fabric) {
+                            (Mode::Shapes, _) if t.view == View::Result => t.fabric().unwrap_or(cloth),
                             (Mode::Photo, dark) if dark != is_dark(cloth) && t.view == View::Result => {
                                 if dark { DARK_CLOTH } else { LIGHT_CLOTH }
                             }
@@ -1043,6 +1073,8 @@ impl Studio {
                             ui.painter_at(r).add(egui::epaint::RectShape::filled(visible, radius, tint).with_texture(id, part));
                             if t.cropping() {
                                 t.drag_crop(ui, img);
+                            } else if t.picking.is_some() {
+                                t.pick_fabric(ui, img, visible);
                             }
                         }
                         let time = ui.input(|i| i.time);
@@ -1059,6 +1091,7 @@ impl Studio {
                         ui.add_space(space::S);
                         let line = match &t.result {
                             _ if t.cropping() => tr("Drag the box or its handles.").to_string(),
+                            _ if t.picking.is_some() => tr("Click the fabric color in the picture.").to_string(),
                             Some(Ok(Made::Photo(p))) => {
                                 let mut parts = vec![
                                     trn!("{n} color", "{n} colors", n = 1),
@@ -1167,6 +1200,7 @@ impl Studio {
                             .clicked()
                             || (ready
                                 && !typing
+                                && t.picking.is_none()
                                 && ui.input(|i| i.key_pressed(Key::Enter)));
                         cancel = ui.button(tr("Cancel")).clicked();
                         if ui.button(tr("Reset to Defaults")).clicked() {
@@ -1420,6 +1454,7 @@ mod tests {
             let t = h.state_mut().trace.as_mut().unwrap();
             t.mode = mode;
             t.opts.lines = true;
+            t.opts.fabric = Some([0; 3]);
             t.flash.remove_background = true;
             h.run_steps(4);
             let last = h.get_by_label(tr("Remove background")).rect();
@@ -1435,6 +1470,11 @@ mod tests {
                 "{code:?} {mode:?}: {tabs:?}, panel ends at {right}");
             let at = last.left() - right;
             if mode == Mode::Shapes {
+                let fabric = h.get_by_label(tr("Remove fabric color")).rect();
+                let bar = h.get_by_role_and_label(egui::accesskit::Role::Slider, tr("Tolerance")).rect();
+                assert!((fabric.left() - last.left()).abs() < 1., "{code:?}: {fabric:?}, the others at {last:?}");
+                assert!(fabric.right() <= right && bar.top() > fabric.bottom() && bar.left() > last.left() && bar.right() + 64. <= right,
+                    "{code:?}: {fabric:?}, {bar:?}, panel ends at {right}");
                 h.get_by_label(tr("Adjust image")).click();
                 h.run_steps(3);
                 let header = h.get_by_label(tr("Adjust image")).rect();
@@ -2318,6 +2358,186 @@ mod tests {
 
     /// A flat logo that fills the picture has no subject to find. Nothing
     /// is taken away, and the window says so (it showed bare cloth).
+    /// The window on a gold ring with a dark middle on the same dark, wanted
+    /// for a dark hat. Its colors are all kept until asked.
+    fn dark_ring(target: Target) -> Harness<'static, Studio> {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400., 1000.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        let pixels = (0..8000)
+            .map(|i| {
+                let d = ((i % 100) as f64 - 49.5).hypot((i / 100) as f64 - 39.5);
+                if (15.0..32.0).contains(&d) { Color32::from_rgb(240, 190, 30) } else { Color32::from_rgb(12, 12, 14) }
+            })
+            .collect();
+        h.state_mut().open_pasted_image(&egui::ColorImage::new([100, 80], pixels));
+        h.state_mut().trace.as_mut().unwrap().target = target;
+        wait_for_trace(&mut h);
+        assert_eq!(traced(&h).colors.len(), 2);
+        h
+    }
+
+    #[test]
+    fn the_fabrics_color_is_picked_from_the_picture_and_left_unsewn() {
+        let mut h = dark_ring(Target::Open);
+        let cloth = h.state().ed.doc.settings.cloth;
+        assert!(h.query_by_label("Pick from picture").is_none());
+        h.get_by_label("Remove fabric color").click();
+        h.run_steps(3);
+        // The swatch starts as the design's: nothing here is in it.
+        assert_eq!(h.state().trace.as_ref().unwrap().opts.fabric, Some(cloth));
+        wait_for_trace(&mut h);
+        assert_eq!(traced(&h).colors.len(), 2);
+        // Escape puts the eyedropper away, and the window stays.
+        let hint = "Click the fabric color in the picture.";
+        h.get_by_label("Pick from picture").click();
+        h.run_steps(3);
+        assert!(h.state().trace.as_ref().unwrap().view == View::Edited);
+        assert!(h.query_all_by_label(hint).next().is_some());
+        h.key_press(Key::Escape);
+        h.run_steps(3);
+        let t = h.state().trace.as_ref().expect("the window's still open");
+        assert!(t.picking.is_none() && t.view == View::Result && t.opts.fabric == Some(cloth));
+        assert!(h.query_all_by_label(hint).next().is_none());
+        // Picked, from the middle of the ring.
+        h.get_by_label("Pick from picture").click();
+        h.run_steps(3);
+        let picture = h.get_by_role_and_label(egui::accesskit::Role::Button, hint).rect();
+        h.hover_at(picture.center());
+        h.run_steps(2);
+        h.drag_at(picture.center());
+        h.drop_at(picture.center());
+        h.run_steps(3);
+        let t = h.state().trace.as_ref().unwrap();
+        assert_eq!(t.opts.fabric, Some([12, 12, 14]));
+        assert!(t.picking.is_none() && t.view == View::Result);
+        wait_for_trace(&mut h);
+        let t = traced(&h);
+        assert_eq!(t.colors.len(), 1, "{:?}", t.colors);
+        assert!(t.colors[0][0] > 200, "the gold: {:?}", t.colors);
+        // It's shown on that fabric.
+        h.run_steps(2);
+        let on = Color32::from_rgb(12, 12, 14);
+        assert!(h.output().shapes.iter().any(|s| matches!(&s.shape,
+            egui::Shape::Rect(r) if r.fill == on && r.rect.width() > 300.)));
+        // Unticked, it's all sewn again; ticked, the swatch is as it was.
+        for (n, fabric) in [(2, None), (1, Some([12, 12, 14]))] {
+            h.get_by_label("Remove fabric color").click();
+            h.run_steps(3);
+            wait_for_trace(&mut h);
+            assert_eq!((traced(&h).colors.len(), h.state().trace.as_ref().unwrap().opts.fabric), (n, fabric));
+        }
+        h.get_by_label("Open").click();
+        h.run_steps(3);
+        assert_eq!(h.state().ed.doc.settings.cloth, [12, 12, 14]);
+    }
+
+    #[test]
+    fn the_fabrics_settings_fold_away_under_its_checkbox() {
+        let mut h = dark_ring(Target::Open);
+        let asked = |h: &Harness<'_, Studio>| h.state().trace.as_ref().unwrap().asked;
+        let shown = |h: &Harness<'_, Studio>| {
+            // (The Document panel has a Fabric of its own.)
+            let tolerance = h.query_by_role_and_label(egui::accesskit::Role::Slider, "Tolerance");
+            h.query_by_label("Pick from picture").is_some() && tolerance.is_some()
+        };
+        let first = asked(&h);
+        // Beside the checkbox, as the background's is.
+        let row = h.get_by_label("Remove fabric color").rect();
+        let more = h.get_by_label("Expand · Remove fabric color").rect();
+        assert!((0.0..=space::S).contains(&(more.left() - row.right())) && (more.center().y - row.center().y).abs() < 2.);
+        assert!(!shown(&h));
+        // Opened by itself, it neither ticks the box nor traces again, nor
+        // does a color chosen there.
+        h.get_by_label("Expand · Remove fabric color").click();
+        h.run_steps(3);
+        assert!(shown(&h));
+        assert_eq!(h.get_by_label("Remove fabric color").rect(), row);
+        let t = h.state_mut().trace.as_mut().unwrap();
+        (t.fabric_color, t.opts.fabric_tolerance) = ([200, 0, 0], 5.);
+        h.run_steps(3);
+        assert_eq!((h.state().trace.as_ref().unwrap().opts.fabric, asked(&h)), (None, first));
+        // Folded away while it's on, it's still left out, and the
+        // eyedropper goes with its button.
+        h.get_by_label("Pick from picture").click();
+        h.run_steps(3);
+        assert!(h.state().trace.as_ref().unwrap().picking.is_some());
+        h.get_by_label("Remove fabric color").click();
+        h.run_steps(3);
+        wait_for_trace(&mut h);
+        let on = asked(&h);
+        h.get_by_label("Pick from picture").click();
+        h.run_steps(3);
+        h.get_by_label("Collapse · Remove fabric color").click();
+        h.run_steps(3);
+        let t = h.state().trace.as_ref().unwrap();
+        assert!(t.picking.is_none() && t.view == View::Result);
+        assert_eq!((t.opts.fabric, t.opts.fabric_tolerance, t.asked), (Some([200, 0, 0]), 5., on));
+        assert!(!shown(&h));
+        // Reset, it follows the checkbox again: ticked, it opens.
+        h.get_by_label("Reset to Defaults").click();
+        h.run_steps(3);
+        assert!(!shown(&h));
+        h.get_by_label("Remove fabric color").click();
+        h.run_steps(3);
+        assert!(shown(&h));
+    }
+
+    #[test]
+    fn a_placed_trace_keeps_its_fabric_and_the_design_its_own() {
+        let mut h = dark_ring(Target::Place);
+        let cloth = h.state().ed.doc.settings.cloth;
+        let t = h.state_mut().trace.as_mut().unwrap();
+        (t.opts.fabric, t.opts.fabric_tolerance) = (Some([0; 3]), 12.);
+        wait_for_trace(&mut h);
+        let made = traced(&h);
+        assert_eq!(made.colors.len(), 1);
+        h.get_by_label("Place").click();
+        h.run_steps(3);
+        assert_eq!(h.state().ed.doc.settings.cloth, cloth);
+        relink(&mut h);
+        let svg = h.state().ed.doc.to_svg().unwrap();
+        let reopen = |h: &mut Harness<'_, Studio>, svg: &str| {
+            let doc = zigzag::document::Document::from_svg(svg, "test", None).unwrap();
+            h.state_mut().set_document(doc);
+            h.state_mut().edit_trace(0);
+            assert!(h.state().trace.is_some(), "{}", h.state().ws.status);
+            wait_for_trace(h);
+        };
+        reopen(&mut h, &svg);
+        let t = h.state().trace.as_ref().unwrap();
+        assert_eq!((t.opts.fabric, t.opts.fabric_tolerance, t.fabric_color), (Some([0; 3]), 12., [0; 3]));
+        assert_eq!(traced(&h).svg, made.svg);
+        // One saved before there was a fabric color to leave out.
+        h.state_mut().trace = None;
+        let mut old = svg.clone();
+        for q in ["\"", "&quot;", "&#34;"] {
+            old = old.replace(&format!("{q}fabric{q}:[0,0,0],{q}fabric_tolerance{q}:12.0,"), "");
+        }
+        assert!(old.len() < svg.len() && !old.contains("fabric_tolerance"));
+        reopen(&mut h, &old);
+        let t = h.state().trace.as_ref().unwrap();
+        assert_eq!((t.opts.fabric, t.opts.fabric_tolerance), (None, TraceOptions::default().fabric_tolerance));
+        assert_eq!(traced(&h).colors.len(), 2);
+    }
+
+    #[test]
+    fn a_picture_all_in_the_fabrics_color_isnt_sewn_and_says_why() {
+        let mut h = dark_ring(Target::Place);
+        let t = h.state_mut().trace.as_mut().unwrap();
+        // (Nor is it tried again without its background gone, which would
+        // sew what was to be left out.)
+        t.opts.remove_background = true;
+        t.mask.raw.set(Ok(Some((0..8000).map(|i| if i % 100 < 10 { 255 } else { 0 }).collect()))).unwrap();
+        t.opts.fabric = Some([12, 12, 14]);
+        wait_for_trace(&mut h);
+        let t = h.state().trace.as_ref().unwrap();
+        assert!(matches!(&t.result, Some(Err(e)) if e.starts_with("Everything in the picture is the fabric's color.")), "{:?}", t.result);
+        assert!(t.whole.is_none());
+        h.run_steps(2);
+        assert!(h.get_by_label("Place").accesskit_node().is_disabled());
+    }
+
     #[test]
     fn a_picture_without_a_subject_stays_whole() {
         const KEPT: &str = "No separate background found. The whole picture is kept.";

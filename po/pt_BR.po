@@ -6597,7 +6597,7 @@ msgstr "Contraste"
 msgid "Flatter or starker than the picture's own light and dark"
 msgstr "Mais suave ou mais marcado que o claro e o escuro da própria imagem"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Fabric"
 msgstr "Tecido"
 
@@ -6617,7 +6617,7 @@ msgstr "Remover fundo"
 msgid "Leaves the picture's plain surround, or what's see-through in it, bare: only its subject is sewn"
 msgstr "Deixa sem bordar o entorno liso da imagem, ou o que nela é transparente: só o assunto é bordado"
 
-#: src/studio/dock.rs src/studio/trace_ui.rs
+#: src/studio/dock.rs src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
 msgid "Tolerance"
 msgstr "Tolerância"
 
@@ -12756,6 +12756,18 @@ msgid "One thread in rows across the photo: wide where it's dark, a single line 
 msgstr "Uma só linha em fileiras ao longo da foto: larga onde a foto é escura, um traço único onde é clara. Redimensione-a ou altere estes ajustes no painel Ponto, e ela é bordada de novo."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Remove fabric color"
+msgstr "Remover cor do tecido"
+
+#: src/studio/trace_ui/controls.rs
+msgid "Pick from picture"
+msgstr "Pegar da imagem"
+
+#: src/studio/trace_ui.rs src/studio/trace_ui/controls.rs
+msgid "Click the fabric color in the picture."
+msgstr "Clique na cor do tecido na imagem."
+
+#: src/studio/trace_ui/controls.rs
 msgid "Mask"
 msgstr "Máscara"
 
@@ -12934,6 +12946,10 @@ msgstr "Traçando {file}…"
 #: src/studio/trace_ui.rs
 msgid "couldn't draw the preview"
 msgstr "não foi possível desenhar a visualização"
+
+#: src/studio/trace_ui.rs
+msgid "Everything in the picture is the fabric's color. Lower the tolerance."
+msgstr "Tudo na imagem é da cor do tecido. Diminua a tolerância."
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"

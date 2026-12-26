@@ -2235,6 +2235,19 @@ impl Workspace {
         if let Some(b) = args.get("remove_background").and_then(Value::as_bool) {
             o.remove_background = b;
         }
+        o.fabric = match args.get("fabric_color") {
+            None | Some(Value::Null) => None,
+            // (The color the design is previewed on: its cloth.)
+            Some(Value::String(s)) if s == "design" => Some(ed.doc.settings.cloth),
+            Some(v) => Some(
+                v.as_str()
+                    .and_then(parse_hex)
+                    .ok_or("fabric_color must be \"design\" or look like #rrggbb")?,
+            ),
+        };
+        if let Some(v) = num("fabric_tolerance") {
+            o.fabric_tolerance = v.clamp(*crate::trace::FABRIC_TOLERANCE.start(), *crate::trace::FABRIC_TOLERANCE.end());
+        }
         if let Some(b) = args.get("lines").and_then(Value::as_bool) {
             o.lines = b;
         }
@@ -2283,6 +2296,9 @@ impl Workspace {
         // (The plan is up to date when a call begins.)
         let trims_before = ed.design.trim_count();
         let t = crate::trace::trace(&image, &o).map_err(|e| format!("{e:#}"))?;
+        if t.shapes + t.lines == 0 && t.left_out > 0 {
+            return Err("everything in the picture is within fabric_tolerance of fabric_color, so there is nothing to sew: lower fabric_tolerance or give another fabric_color".into());
+        }
         let replace = args
             .get("replace")
             .and_then(Value::as_bool)
