@@ -10,9 +10,12 @@ a change, see [Contributing](CONTRIBUTING.md).
 
 ## How we decide
 
-- **Easy to start, no ceiling.** Good defaults should give a beginner a design
-  that sews well without touching a setting. A professional should be able to
-  control everything behind those defaults. Don't trade one for the other.
+- **Simple by default, powerful in depth.** Every feature should be easy to
+  use with sensible defaults that produce excellent results. People who want
+  more control should be able to dig deeper and adjust the details. Reveal
+  complexity progressively, keeping everyday tasks simple while making
+  advanced functionality discoverable. Simplify the interface without
+  sacrificing capability.
 - **Speed is a feature.** Consider performance from the start of every
   feature. Drawing, editing, moving around the canvas and changing settings
   should feel immediate, even on large designs. Keep the editor responsive
@@ -40,8 +43,9 @@ a change, see [Contributing](CONTRIBUTING.md).
   the design and show the proposed fixes together. The person chooses
   which to apply and can undo them.
 - **Keep both ways open.** People should be able to design without an agent.
-  When you add an editing capability, let the work agent use it within its
-  permissions and the teacher show how to do it by hand.
+  Every action a person can take in the interface should also be available
+  to an agent with the right permissions. Keep required confirmations and
+  let the teacher show how to perform each action by hand.
 
 ## The interface
 
