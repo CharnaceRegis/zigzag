@@ -13,6 +13,11 @@ a change, see [Contributing](CONTRIBUTING.md).
 - **Easy to start, no ceiling.** Good defaults should give a beginner a design
   that sews well without touching a setting. A professional should be able to
   control everything behind those defaults. Don't trade one for the other.
+- **Speed is a feature.** Consider performance from the start of every
+  feature. Drawing, editing, moving around the canvas and changing settings
+  should feel immediate, even on large designs. Keep the editor responsive
+  while expensive work runs in the background. Treat slowdowns as
+  regressions.
 - **Question the workflow.** Start with what the person wants to make.
   Ask what each step does for them. If the only reason for a step is
   “that's how it's always been done,” try leaving it out.
@@ -68,10 +73,13 @@ a change, see [Contributing](CONTRIBUTING.md).
   dimensions to look the same size.
 - In the menus, Object is for the shape and where it sits, and Stitch is for how
   it's sewn. Menu items have no icons.
+- Keep icon rows, control labels, tabs and button text on one line. Let
+  buttons grow to fit where there's room. If text would wrap, overlap or
+  push other controls out of place, truncate it with an ellipsis (…).
+  Show the full text on hover. Notes and longer explanations can wrap.
 - Try the change in the running app in light and dark, in the compact layout
-  and in a narrow panel. Check larger text and longer translations. Icon rows
-  stay on one line, and long names end in an ellipsis. Show a focused
-  screenshot when proposing a new interaction.
+  and in a narrow panel. Check that larger text and longer translations
+  preserve the layout. Show a focused screenshot for a new interaction.
 - Keep capabilities consistent across desktop, web, iOS and Android. Follow
   each platform's conventions. When shared behavior changes, flag any gaps
   in the other apps.
@@ -107,14 +115,17 @@ What matters is how it sews, not only how it looks on screen.
 ## Speed
 
 - Keep planning, decoding, files and the network off the UI thread.
-- Work out lists when their contents change, not every frame. In long lists,
-  draw only what's on screen.
+- Avoid unnecessary allocations, recalculations and redraws, especially
+  on every frame or pointer movement. Rebuild lists only when their contents
+  change. In long lists, draw only what's on screen.
 - Designs can have thousands of objects and tens of thousands of stitches.
   Avoid comparing every pair when only nearby objects matter.
-- Time the same operation before and after in a `--release` build on a large
-  design such as `examples/bench-grid.svg`. Report both times. For a speedup,
-  compare the results on identical inputs too. Traced paths, geometry,
-  stitches and exported files should stay the same.
+- Measure the time from the person's action to the visible result. Try the
+  same operation before and after in a `--release` build on a large design
+  such as `examples/bench-grid.svg`. Report both times.
+- Preserve accuracy, stitch quality and reliability when optimizing.
+  Compare results on identical inputs. Traced paths, geometry, stitches
+  and exported files should stay the same.
 - A dependency adds to everyone's download. Say why it's worth it.
 
 ## Rust
