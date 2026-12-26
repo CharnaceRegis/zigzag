@@ -23,11 +23,11 @@ a change, see [Contributing](CONTRIBUTING.md).
 - **Make it general.** Look for the rule behind a problem with one machine,
   font or design. Apply it automatically when there's a good answer. Give
   people a choice when the right answer depends on what they're making.
-- **Learn from familiar tools.** Look to Illustrator for drawing and editing,
-  and Wilcom and Hatch for sewing. Keep names people know, like Type and
-  Pathfinder. Use the word an embroiderer would look for, such as Import.
-  For Illustrator-style features, see how
-  [VectorCraft](https://github.com/storytold/vectorcraft) handles them.
+- **Learn from familiar tools.** Look to Illustrator and
+  [VectorCraft](https://github.com/storytold/vectorcraft) for drawing and
+  editing, and Wilcom and Hatch for sewing. Understand why they work the way
+  they do. Preserve familiar names and conventions where they help people,
+  and look for opportunities to simplify or rethink the experience.
   Record ports in [vendor/UPSTREAM.md](vendor/UPSTREAM.md) in the same change.
 - **AI can change the workflow.** The same goal may call for entirely
   different steps. Someone working by hand might reroute one visible
@@ -39,8 +39,6 @@ a change, see [Contributing](CONTRIBUTING.md).
   permissions and the teacher show how to do it by hand.
 
 ## The interface
-
-The design is what people came to look at. Keep everything around it quiet.
 
 - Don't put explanatory sentences under controls. Use a clear label, and a
   hover tip if it needs one. A control has one tip at most, and it doesn't
