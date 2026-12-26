@@ -13,22 +13,30 @@ a change, see [Contributing](CONTRIBUTING.md).
 - **Easy to start, no ceiling.** Good defaults should give a beginner a design
   that sews well without touching a setting. A professional should be able to
   control everything behind those defaults. Don't trade one for the other.
-- **Add power without adding clutter.** We want a few tools that combine well,
-  not a special tool for every job. Before adding a tool, panel or setting, look
-  for an existing one you could extend. Simple means easy to find and
-  understand, not missing what a professional needs.
-- **Make it general.** If one machine, font or design needs something, build
-  the setting that any of them could use.
-- **Work the way people expect.** Drawing and editing follow Illustrator.
-  Sewing follows established embroidery software such as Wilcom and Hatch.
-  Illustrator's tools keep their names (Type, Pathfinder), but an embroidery
-  word can win when it's what an embroiderer would look for: Import, not Place.
-- **Look at how it's done first.** For an Illustrator-style feature, read
-  [VectorCraft](https://github.com/storytold/vectorcraft)'s version before
-  designing your own. When you port something, add it to
-  [vendor/UPSTREAM.md](vendor/UPSTREAM.md) in the same change.
-- **AI assists, the person decides.** Everything works without an agent. When
-  you add something people can do to a design, let agents do it too.
+- **Question the workflow.** Start with what the person wants to make.
+  Ask what each step does for them. If the only reason for a step is
+  “that's how it's always been done,” try leaving it out.
+- **Add power without adding clutter.** Try the task with today's tools.
+  If it's already easy, we can pass on the request. If it's awkward, try a
+  better default, a clearer label or a simpler gesture before adding a tool,
+  panel or setting.
+- **Make it general.** Look for the rule behind a problem with one machine,
+  font or design. Apply it automatically when there's a good answer. Give
+  people a choice when the right answer depends on what they're making.
+- **Learn from familiar tools.** Look to Illustrator for drawing and editing,
+  and Wilcom and Hatch for sewing. Keep names people know, like Type and
+  Pathfinder. Use the word an embroiderer would look for, such as Import.
+  For Illustrator-style features, see how
+  [VectorCraft](https://github.com/storytold/vectorcraft) handles them.
+  Record ports in [vendor/UPSTREAM.md](vendor/UPSTREAM.md) in the same change.
+- **AI can change the workflow.** The same goal may call for entirely
+  different steps. Someone working by hand might reroute one visible
+  connector at a time. An agent could find all the visible connectors in
+  the design and show the proposed fixes together. The person chooses
+  which to apply and can undo them.
+- **Keep both ways open.** People should be able to design without an agent.
+  When you add an editing capability, let the work agent use it within its
+  permissions and the teacher show how to do it by hand.
 
 ## The interface
 
@@ -44,7 +52,9 @@ The design is what people came to look at. Keep everything around it quiet.
   For a slider with a default, use `theme::slider_home` instead of adding a
   reset button.
 - Say each thing once. In a list, put what the rows share in one header.
-- Keep a value next to the control that changes it.
+- Keep a value next to the control that changes it. Show and accept lengths
+  in the person's chosen units using `src/studio/units.rs`. Changing display
+  units must leave the design unchanged.
 - Keep things still. Panels shouldn't change height, jump or flicker as the
   selection changes, and nothing should move without a reason.
 - Reuse the colors, controls and spacing in `src/studio/theme.rs` and the icons
@@ -52,8 +62,13 @@ The design is what people came to look at. Keep everything around it quiet.
   its neighbors.
 - In the menus, Object is for the shape and where it sits, and Stitch is for how
   it's sewn. Menu items have no icons.
-- Look at your change in light and dark, in the compact layout, and in a narrow
-  panel. Icon rows stay on one line, and long names end in an ellipsis.
+- Try the change in the running app in light and dark, in the compact layout
+  and in a narrow panel. Check larger text and longer translations. Icon rows
+  stay on one line, and long names end in an ellipsis. Show a focused
+  screenshot when proposing a new interaction.
+- Keep capabilities consistent across desktop, web, iOS and Android. Follow
+  each platform's conventions. When shared behavior changes, flag any gaps
+  in the other apps.
 
 ## Stitches
 
@@ -77,8 +92,10 @@ What matters is how it sews, not only how it looks on screen.
   keeps their names, outlines, stops, sewing order and settings, or refuses and
   says why. If a setting can't be read or used, sew the object the ordinary way
   and report it in Issues.
-- **Check that it lasts:** after undo, after saving and reopening, inside a group
-  with its own settings, and pasted into another design.
+- **Try the next edit.** After using a new command, try moving a point,
+  changing the stitch type or splitting the result with the usual tools.
+  Check undo and redo, saving and reopening, a group with its own settings,
+  and pasting into another design.
 - Say what you only previewed and what you sewed on a real machine.
 
 ## Speed
@@ -86,10 +103,12 @@ What matters is how it sews, not only how it looks on screen.
 - Keep planning, decoding, files and the network off the UI thread.
 - Work out lists when their contents change, not every frame. In long lists,
   draw only what's on screen.
-- Designs can have thousands of objects and tens of thousands of stitches. Don't
-  compare each one with all the others. Look up what's nearby in a grid.
-- Time it in a `--release` build on a large design, such as
-  `examples/bench-grid.svg`, and give the before and after.
+- Designs can have thousands of objects and tens of thousands of stitches.
+  Avoid comparing every pair when only nearby objects matter.
+- Time the same operation before and after in a `--release` build on a large
+  design such as `examples/bench-grid.svg`. Report both times. For a speedup,
+  compare the results on identical inputs too. Traced paths, geometry,
+  stitches and exported files should stay the same.
 - A dependency adds to everyone's download. Say why it's worth it.
 
 ## Rust
@@ -117,8 +136,10 @@ Each of these comes from a bug we've had, or one caught in review.
 
 - **Don't run `cargo fmt` on the repository.** It isn't kept in rustfmt's
   layout, so that rewrites files you didn't touch. Match the code around yours.
-- Plain `cargo test` skips the editor. Use `cargo test --features gui <name>`
-  while you work, and the whole `cargo test --features gui` before you finish.
+- Plain `cargo test` skips the editor. For code changes, use
+  `cargo test --features gui <name>` while you work. Before you finish, run
+  `cargo test --features gui` or match [CI](.github/workflows/tests.yml) with
+  `cargo test --locked --features gui,connect-direct --no-fail-fast`.
 - Build with `--profile trial` to try something in the app.
 - A bug fix comes with a test that fails without it. Test the default settings
   too, not only the values that show off the change.
@@ -127,7 +148,8 @@ Each of these comes from a bug we've had, or one caught in review.
 - In a big file, put tests in their own `tests.rs`, as
   `src/studio/convert_review/` does. Give a new panel section its own function
   instead of growing a long one.
-- Move code in its own pull request, with nothing else changed.
+- Put large code moves and unrelated refactoring in separate pull requests.
+  Small extractions that make the change easier to follow can stay with it.
 
 Some things have to change together:
 
@@ -136,10 +158,12 @@ Some things have to change together:
 | Anything people will notice | A line in [CHANGELOG.md](CHANGELOG.md), and [docs/studio.md](docs/studio.md) or the README if they describe it |
 | Text in the window | Wrap it in `tr()`, run `ZIGZAG_UPDATE_PO=1 cargo test --features gui --bin zigzag-studio language::`, then translate the new strings in every `po/*.po`. Keep labels short. See [po/README.md](po/README.md). |
 | A tool or stitch type | `src/studio/glossary.rs`, then `UPDATE_GLOSSARY=1 cargo test --features gui glossary` |
-| An agent tool or an object setting | `src/studio/guide.rs` and [docs/agents.md](docs/agents.md) |
+| An agent tool or an object setting | Check the schema and permissions in `src/studio/tools.rs`. Update `src/studio/guide.rs` and [docs/agents.md](docs/agents.md). |
+| A control used in a lesson | Give it a clear accessibility label. Check the teacher can find and use it in the affected [workflows](src/studio/guide/workflows.rs). |
+| The stitch plan format or a machine file writer | Compare [native and WebAssembly output](packaging/web/package.sh) and flag the [cloud exporter checks](RELEASE.md) for release. |
 | A setting saved in the SVG | The list at the top of `src/params.rs` |
 | A machine | `src/machine/profiles.json`, with hoops as width × height, the source of the numbers, and `tested` only if you sewed on it |
-| A dependency | `packaging/licenses/generate.sh` |
+| A dependency or the root `Cargo.lock` | Regenerate `THIRD-PARTY-NOTICES.md` with `packaging/licenses/generate.sh`. |
 
 ## Privacy and sample files
 
@@ -147,12 +171,14 @@ Some things have to change together:
   and designs you don't have permission to share.
 - A design doesn't leave someone's computer unless they ask for it. If you add a
   new kind of content, check what happens to it in shares and cloud uploads.
-- Use `examples/mosaic.svg` for screenshots, demos and docs.
-  `examples/badge.svg` is only for tests. Don't bring back older sample artwork
-  from the history.
+- Use `examples/mosaic.svg` for screenshots, demos, docs and release smoke
+  tests. Reserve `examples/badge.svg` for automated editing tests. Never
+  restore the old crescent, sun or red arc artwork from history.
 
 ## If you're an agent
 
+- Before editing, check the requested branch and worktree. Preserve any
+  changes already there.
 - Only push, open a pull request or post a comment when the person you're
   working for asks for that specific thing.
 - Leave out changes the task didn't need, including fixes you noticed on the
