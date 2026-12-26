@@ -744,7 +744,14 @@ impl Workspace {
         // Knife, Smooth) goes with the step: let go afterwards, it would
         // edit the document stepped to, and clear the steps to redo.
         self.brush.call_off();
-        self.brush_return = None;
+        // The shape a Brush or Pencil hold made is gone with the step: back
+        // to the tool that drew it.
+        if let Some((back, uid)) = self.brush_return
+            && !ed.doc.shapes.iter().any(|s| s.uid == uid)
+        {
+            self.brush_return = None;
+            self.request_tool(back);
+        }
         self.shapes.call_off();
         self.gesture = Default::default();
         self.view_tools.build.cancel();

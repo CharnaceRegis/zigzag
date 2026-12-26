@@ -499,6 +499,81 @@ mod tests {
         assert_eq!(h.state().ws.brush_return, None);
     }
 
+    /// A square drawn round `at` with the Brush, held and let go.
+    fn hold_a_square(h: &mut Harness<'_, Studio>, at: Pos2) {
+        h.key_press(Key::B);
+        h.run_steps(2);
+        paint_square(h, at, 90.0);
+        h.run_steps(4);
+        h.drop_at(at + Vec2::new(-90.0, -90.0));
+        h.run_steps(2);
+        assert_eq!(h.state().ws.tool, Tool::Direct, "the hold made a shape");
+    }
+
+    fn click(h: &mut Harness<'_, Studio>, at: Pos2) {
+        h.hover_at(at);
+        h.run_steps(1);
+        h.drag_at(at);
+        h.run_steps(1);
+        h.drop_at(at);
+        h.run_steps(3);
+    }
+
+    /// Another object selected since: a click on empty canvas only lets go
+    /// of that one, and Direct Selection stays in hand.
+    #[test]
+    fn the_brush_comes_back_only_from_the_shape_it_held() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        let c = h.state().ws.canvas_rect.center();
+        let (first, second) = (c + Vec2::new(-180.0, 0.0), c + Vec2::new(150.0, 0.0));
+        hold_a_square(&mut h, first);
+        hold_a_square(&mut h, second);
+        assert_eq!(h.state().sel_indices(), vec![1]);
+        click(&mut h, first + Vec2::new(-90.0, 0.0));
+        assert_eq!(h.state().sel_indices(), vec![0], "the other one is picked");
+        let outside = h.state().ws.canvas_rect.left_top() + Vec2::new(50.0, 50.0);
+        click(&mut h, outside);
+        assert!(h.state().ed.sel_index().is_none());
+        assert_eq!(h.state().ws.tool, Tool::Direct);
+    }
+
+    /// Undoing the resize keeps the shape in hand, box and all; undoing the
+    /// shape itself gives the Brush back.
+    #[test]
+    fn undoing_a_held_shape_gives_the_brush_back() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        let c = h.state().ws.canvas_rect.center();
+        hold_a_square(&mut h, c);
+        let corner = {
+            let s = h.state();
+            s.ws.selection_screen_rect(&s.ed, s.ws.canvas_rect).unwrap().right_bottom()
+        };
+        h.hover_at(corner);
+        h.run_steps(1);
+        h.drag_at(corner);
+        h.run_steps(1);
+        h.hover_at(corner + Vec2::new(70.0, 70.0));
+        h.run_steps(1);
+        h.drop_at(corner + Vec2::new(70.0, 70.0));
+        h.run_steps(2);
+        assert_eq!(h.state().ed.undo.len(), 2, "drawn, then resized");
+        h.state_mut().run_action(crate::commands::Action::Undo);
+        h.run_steps(3);
+        assert_eq!(h.state().ws.tool, Tool::Direct);
+        assert!(h.state().ws.direct_shape_box(&h.state().ed), "its box is still there");
+        h.state_mut().run_action(crate::commands::Action::Undo);
+        h.run_steps(3);
+        assert!(h.state().ed.doc.shapes.is_empty());
+        assert_eq!(h.state().ws.tool, Tool::Brush);
+        assert_eq!(h.state().ws.brush_return, None);
+    }
+
     #[test]
     fn direct_selection_shows_the_resize_box_only_for_a_held_shape() {
         let mut h = Harness::builder()

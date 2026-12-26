@@ -2267,10 +2267,14 @@ impl Workspace {
                     // (Editing an object's stitches: its points are let
                     // go of, not the object.)
                     if self.stitch_edit_index(ed).is_none() {
-                        ed.set_selection(&[]);
                         // (A shape the Brush or Pencil hold just made: a
-                        // click off it hands the Brush or Pencil back.)
-                        if let Some((back, _)) = self.brush_return.take() {
+                        // click off it hands the Brush or Pencil back. Not
+                        // off another object selected since.)
+                        let held = self.direct_shape_box(ed);
+                        ed.set_selection(&[]);
+                        if let Some((back, _)) = self.brush_return.take()
+                            && held
+                        {
                             self.request_tool(back);
                         }
                     }
