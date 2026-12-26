@@ -124,6 +124,10 @@ Each of these comes from a bug we've had, or one caught in review.
   too, not only the values that show off the change.
 - Canvas tools live in `src/editor/tools/`, without a window. Read the top of
   `src/editor/mod.rs` before changing one.
+- In a big file, put tests in their own `tests.rs`, as
+  `src/studio/convert_review/` does. Give a new panel section its own function
+  instead of growing a long one.
+- Move code in its own pull request, with nothing else changed.
 
 Some things have to change together:
 
