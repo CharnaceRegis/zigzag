@@ -65,8 +65,10 @@ cargo run --profile trial --features gui --bin zigzag-studio
 To try Bluetooth upload to a Brother Skitch, use `--features gui,ble` in
 the last command.
 
-GitHub runs the second one on Linux, Windows and macOS for every pull
-request. (A first contribution's run waits for one of us to start it.)
+For every pull request, GitHub runs
+`cargo test --locked --features gui,connect-direct --no-fail-fast`
+on Linux, Windows and macOS. A first contribution's run waits for one of
+us to start it.
 
 ### Optional pre-commit checks
 
