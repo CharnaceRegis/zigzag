@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "Pieza a pieza"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Añadir hilván"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Orden de bordado"
 
@@ -5054,6 +5058,22 @@ msgstr "No se pudo adjuntar {file}: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "No se pudo adjuntar: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "No hay sitio en el bastidor para un hilván: usa un bastidor más grande o un diseño más pequeño."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Hilván ajustado al diseño."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Hilván añadido."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "No se pudo añadir el hilván: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

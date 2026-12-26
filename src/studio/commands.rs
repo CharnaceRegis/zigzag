@@ -139,6 +139,7 @@ pub enum Action {
     AddAppliqueAround,
     SewAppliqueTogether,
     SewAppliqueEachPiece,
+    AddBastingBox,
     FindStitch,
     /// Into the selected object's stitches, to edit its needle points one
     /// by one; and its stitches made from its shape and settings again.
@@ -596,6 +597,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                         ),
                     ],
                 ),
+                Item(Action::AddBastingBox, "Add Basting Box", None),
                 Sep,
                 Sub(
                     "Sewing Order",
@@ -1125,6 +1127,7 @@ impl Studio {
             | Action::RotateDialog => has_objects,
             Action::BreakApartApplique => self.can_break_apart_applique(),
             Action::AddAppliqueAround => has_objects,
+            Action::AddBastingBox => !self.ed.doc.shapes.is_empty(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::DiscardStitchEdits => self.has_stitch_edits(),
@@ -1274,6 +1277,7 @@ impl Studio {
             | Action::RotateDialog => has_objects,
             Action::BreakApartApplique => self.can_break_apart_applique(),
             Action::AddAppliqueAround => has_objects,
+            Action::AddBastingBox => !self.ed.doc.shapes.is_empty(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::DiscardStitchEdits => self.has_stitch_edits(),
@@ -1649,6 +1653,7 @@ impl Studio {
             Action::AddAppliqueAround => self.add_applique_around_selected(),
             Action::SewAppliqueTogether => self.break_apart_applique_selected(Sewn::Together),
             Action::SewAppliqueEachPiece => self.break_apart_applique_selected(Sewn::EachPiece),
+            Action::AddBastingBox => self.add_basting_box(),
             Action::FindStitch => self.open_find_stitch(),
             Action::EditStitches => self.enter_stitch_edit(),
             Action::DiscardStitchEdits => self.discard_stitch_edits(),

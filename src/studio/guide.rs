@@ -119,6 +119,7 @@ const BY_HAND: &[(&str, &str)] = &[
     ("add_outline", "**Object › Path › Add Outline**; **Object › Path › Remove Outline** takes it off."),
     ("break_into_columns", "**Stitch › Break into Columns**, with the satin shape selected. Afterwards **Direct Selection** moves a rung's ends or a rail's points. A new column is drawn with the **Satin Column** tool, each pair of clicks a rung."),
     ("add_applique_around", "**Stitch › Appliqué › Add Appliqué Around**, with the design selected; how far it goes is [[Distance]], in the **Stitch** panel."),
+    ("add_basting_box", "**Stitch › Add Basting Box**. Chosen again after the design changes, it fits the box to it. It's an object in **Layers** like any other: drag its handles to size it, set its [[Length]] in the **Stitch** panel, or delete it."),
     ("break_apart_applique", "**Stitch › Appliqué › Break Apart Appliqué**, with the appliqué selected; with several selected, **Stitch › Appliqué › Sew Appliqué Steps Together › All Fabric at Once** sews every placement line, then every tack-down, then every cover; **Stitch › Appliqué › Sew Appliqué Steps Together › One Piece at a Time** stops after each tack-down too (or, for pieces with none, after each cover but the last), for fabric laid down a piece at a time."),
     ("measure_stitching", "The agent's own count: there's no such list by hand. Zoomed in, **View › Needle Points** and **View › Density Map** show where stitches crowd."),
     ("create_outlines", "**Type › Create Outlines**."),

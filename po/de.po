@@ -562,6 +562,10 @@ msgid "One Piece at a Time"
 msgstr "Stück für Stück"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Heftnaht hinzufügen"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Stickreihenfolge"
 
@@ -5052,6 +5056,22 @@ msgstr "„{file}“ konnte nicht angehängt werden: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Das konnte nicht angehängt werden: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "Kein Platz im Rahmen für eine Heftnaht: Nimm einen größeren Rahmen oder ein kleineres Design."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Heftnaht an das Design angepasst."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Heftnaht hinzugefügt."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Heftnaht konnte nicht hinzugefügt werden: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

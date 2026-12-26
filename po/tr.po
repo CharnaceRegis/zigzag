@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "Parça Parça"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Teyel Ekle"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Dikiş Sırası"
 
@@ -5054,6 +5058,22 @@ msgstr "{file} eklenemedi: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Bu eklenemedi: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "Kasnakta teyel için yer yok: daha büyük bir kasnak ya da daha küçük bir tasarım kullanın."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Teyel tasarıma uyduruldu."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Teyel eklendi."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Teyel eklenemedi: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

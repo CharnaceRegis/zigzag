@@ -40,6 +40,7 @@ mod color_stops;
 mod column;
 mod stitch_edit;
 mod applique_steps;
+mod basting;
 mod curvature;
 mod density;
 mod dialog;

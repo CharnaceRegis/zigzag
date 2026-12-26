@@ -45,11 +45,11 @@ pub struct Erased {
 /// Attributes of an element that say where its outline is (and its id):
 /// not copied onto the piece the Scissors cut off, which gets a path of
 /// its own. Live corners and effects belong to the outline they were set
-/// on, so they stay with the first piece.
+/// on, so they stay with the first piece, and so does being the basting box.
 const OUTLINE_ATTRS: &[&str] = &[
     "id", "d", "x", "y", "width", "height", "rx", "ry", "cx", "cy", "r", "x1", "y1", "x2", "y2",
     "points", "pathLength", "data-tl-corners", "data-tl-effect", "data-tl-around",
-    "data-tl-path",
+    "data-tl-path", "data-tl-basting",
 ];
 
 /// The settings of the first piece of something cut in two: where along

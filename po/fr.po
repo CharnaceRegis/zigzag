@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "Pièce par pièce"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Ajouter un bâti"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Ordre de broderie"
 
@@ -5054,6 +5058,22 @@ msgstr "Impossible de joindre {file} : {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Impossible de joindre cela : {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "Pas de place dans le cadre pour un bâti : utilisez un cadre plus grand ou un dessin plus petit."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Bâti ajusté au dessin."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Bâti ajouté."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Impossible d’ajouter le bâti : {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

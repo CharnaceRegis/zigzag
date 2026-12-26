@@ -570,6 +570,10 @@ msgid "One Piece at a Time"
 msgstr "По одній деталі"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Додати наметку"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Послідовність вишивання"
 
@@ -5314,6 +5318,22 @@ msgstr "Не вдалося прикріпити {file}: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Не вдалося прикріпити: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "У п’яльцях немає місця для наметки: використайте більші п’яльця або менший дизайн."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Наметку підігнано до дизайну."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Наметку додано."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Не вдалося додати наметку: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

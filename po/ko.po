@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "한 장씩"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "시침질 추가"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "자수 순서"
 
@@ -4986,6 +4990,22 @@ msgstr "{file}을(를) 첨부할 수 없습니다: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "첨부할 수 없습니다: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "자수틀에 시침질할 공간이 없습니다. 더 큰 자수틀을 사용하거나 디자인을 줄이세요."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "시침질을 디자인에 맞췄습니다."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "시침질을 추가했습니다."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "시침질을 추가할 수 없습니다: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

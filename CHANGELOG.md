@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Stitch › Add Basting Box** puts a rectangle of long, loose stitches
+  around your design in one click. It's sewn first, to hold the fabric on
+  its stabilizer, and you snip it and pull it out when the design is done.
+  The box goes 5 mm outside the design, or nearer in a tight hoop, and the
+  machine stops after it so you can check where the design will go. Choose
+  it again after changing the design and the box is fitted to it. It's an
+  object like any other: change its thread or its stitch length, drag its
+  sides, or delete it. Agents can add one with `add_basting_box`.
+- **Length** for running stitches goes up to 8 mm, for basting. It stopped
+  at 5 mm.
 - New thread chart: **New brothread Polyester**, 166 solid colors read from
   New brothread's own color cards and spool photos: the 40, 63 and 80 sets,
   and 25 more from the 5000 m spools. Threads keep the numbers on your

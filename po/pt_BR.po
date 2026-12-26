@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "Uma peça por vez"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Adicionar alinhavo"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Ordem de bordado"
 
@@ -5054,6 +5058,22 @@ msgstr "Não foi possível anexar {file}: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Não foi possível anexar isso: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "Não há espaço no bastidor para um alinhavo: use um bastidor maior ou um design menor."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Alinhavo ajustado ao design."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Alinhavo adicionado."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Não foi possível adicionar o alinhavo: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

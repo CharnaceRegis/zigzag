@@ -561,6 +561,10 @@ msgid "One Piece at a Time"
 msgstr ""
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr ""
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr ""
 
@@ -5050,6 +5054,22 @@ msgstr ""
 
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
+msgstr ""
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr ""
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr ""
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr ""
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
 msgstr ""
 
 #: src/studio/browse.rs

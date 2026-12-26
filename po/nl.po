@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "Stuk voor stuk"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Rijgkader toevoegen"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Borduurvolgorde"
 
@@ -5054,6 +5058,22 @@ msgstr "Kan {file} niet bijvoegen: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Kan dat niet bijvoegen: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "Geen plek in het raam voor een rijgkader: gebruik een groter raam of een kleiner ontwerp."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Rijgkader aangepast aan het ontwerp."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Rijgkader toegevoegd."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Kan het rijgkader niet toevoegen: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

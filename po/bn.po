@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "একবারে এক টুকরা"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "বেস্টিং বক্স যোগ করুন"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "সেলাইয়ের ক্রম"
 
@@ -5054,6 +5058,22 @@ msgstr "{file} যুক্ত করা যায়নি: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "যুক্ত করা যায়নি: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "হুপে বেস্টিং বক্সের জায়গা নেই: আরও বড় হুপ বা ছোট ডিজাইন ব্যবহার করুন।"
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "বেস্টিং বক্স ডিজাইনের মাপে বসানো হয়েছে।"
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "বেস্টিং বক্স যোগ হয়েছে।"
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "বেস্টিং বক্স যোগ করা যায়নি: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

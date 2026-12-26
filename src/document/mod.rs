@@ -15,6 +15,7 @@ use anyhow::{Context, Result, anyhow, bail};
 
 mod applique;
 mod around;
+mod basting;
 mod bucket;
 mod build;
 mod carry;
@@ -47,6 +48,7 @@ pub use stitch_trace::{Apart, CELL as TRACE_CELL, Doubt, Needle, Picture, Readin
 pub use stitches::NoStitchEdit;
 pub use applique::Sewn;
 pub use around::{Around, grown};
+pub use basting::Basting;
 pub use build::Face;
 pub use bucket::enclosed;
 pub use cleanup::{CleanUp, CleanUpReport};

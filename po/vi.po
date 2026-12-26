@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "Từng miếng một"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Thêm đường lược"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Thứ tự thêu"
 
@@ -4986,6 +4990,22 @@ msgstr "Không đính kèm được {file}: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Không đính kèm được: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "Khung không đủ chỗ cho đường lược: dùng khung lớn hơn hoặc mẫu nhỏ hơn."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Đã chỉnh đường lược vừa với mẫu."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Đã thêm đường lược."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Không thêm được đường lược: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

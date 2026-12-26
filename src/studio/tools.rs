@@ -257,6 +257,7 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "break_into_columns"
             | "break_apart_applique"
             | "add_applique_around"
+            | "add_basting_box"
             | "create_outlines"
             | "convert_trace"
             | "edit_path"
@@ -972,6 +973,11 @@ pub fn tool_specs() -> Value {
                 },
                 "required": ["objects"]
             }
+        }),
+        json!({
+            "name": "add_basting_box",
+            "description": "Put a basting box around the design (Stitch › Add Basting Box): a rectangle of long running stitches, 5 mm outside everything that's sewn, that holds the fabric on its stabilizer (or an item floated on a hooped stabilizer, or a topping) and is pulled out afterwards. It's sewn before everything else, in the first object's thread, with a stop after it. In a tight hoop it goes nearer, down to 1 mm; it's refused if there's no room for that. Called again, it fits the box there is to the design as it is now, and keeps its thread, settings and place in the order. It's an ordinary running-stitch object: set_object changes its length_mm, color or stop, transform_objects its size, and delete_object takes it away. The answer's `gap_mm` is how far outside the design it is, and `refitted` whether there was one already.",
+            "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({
             "name": "measure_stitching",
@@ -5845,7 +5851,7 @@ mod tests {
         };
         let read = names(&remote_specs(&all, Scope::Read));
         let edit = names(&remote_specs(&all, Scope::Edit));
-        assert_eq!((read.len(), edit.len()), (16, 57), "{read:?} {edit:?}");
+        assert_eq!((read.len(), edit.len()), (16, 58), "{read:?} {edit:?}");
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
             "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",

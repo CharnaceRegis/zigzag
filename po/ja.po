@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "1枚ずつ"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "しつけ縫いを追加"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "縫製順"
 
@@ -4986,6 +4990,22 @@ msgstr "{file} を添付できませんでした：{error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "添付できませんでした：{error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "枠にしつけ縫いの余裕がありません。大きい枠を使うか、デザインを小さくしてください。"
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "しつけ縫いをデザインに合わせました。"
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "しつけ縫いを追加しました。"
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "しつけ縫いを追加できませんでした: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

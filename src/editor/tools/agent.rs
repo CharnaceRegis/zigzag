@@ -2635,6 +2635,24 @@ impl Workspace {
         Ok(ToolResult::json(&json!({ "made": self.object_json(ed, new) })))
     }
 
+    pub fn tool_add_basting_box(&mut self, ed: &mut Editor) -> Result<ToolResult, String> {
+        let edge = ed.limits.hoop_room;
+        let mut made = None;
+        self.structural(ed, |d| {
+            made = Some(d.add_basting_box(edge)?);
+            Ok(())
+        })
+        .map_err(|e| format!("{e:#}"))?;
+        let made = made.ok_or("no basting box was made")?;
+        self.replan_soon(ed);
+        ed.set_selection(&[made.index]);
+        Ok(ToolResult::json(&json!({
+            "made": self.object_json(ed, made.index),
+            "gap_mm": made.gap_mm,
+            "refitted": made.refitted,
+        })))
+    }
+
     pub fn tool_measure_stitching(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
         use crate::design::measure;
         let satin = |s: &crate::svg::Shape| {
@@ -6923,6 +6941,7 @@ impl Workspace {
             "break_into_columns" => self.tool_break_into_columns(ed, args),
             "break_apart_applique" => self.tool_break_apart_applique(ed, args),
             "add_applique_around" => self.tool_add_applique_around(ed, args),
+            "add_basting_box" => self.tool_add_basting_box(ed),
             "create_outlines" => self.tool_create_outlines(ed, args),
             "convert_trace" => self.tool_convert_trace(ed, args),
             "measure_stitching" => self.tool_measure_stitching(ed, args),

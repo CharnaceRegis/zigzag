@@ -7886,7 +7886,8 @@ impl Studio {
                         tr("Length"),
                         &mut pr.len,
                         f.run_len,
-                        1.0..=5.0,
+                        // (Long ones are for basting, pulled out after.)
+                        1.0..=8.0,
                         " mm",
                         0.1,
                         "",

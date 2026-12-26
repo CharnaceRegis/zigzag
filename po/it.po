@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "Un pezzo alla volta"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Aggiungi imbastitura"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Ordine di ricamo"
 
@@ -5054,6 +5058,22 @@ msgstr "Impossibile allegare {file}: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Impossibile allegarlo: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "Non c’è spazio nel telaio per un’imbastitura: usa un telaio più grande o un disegno più piccolo."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Imbastitura adattata al disegno."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Imbastitura aggiunta."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Impossibile aggiungere l’imbastitura: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

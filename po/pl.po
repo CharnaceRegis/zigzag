@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "Kawałek po kawałku"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "Dodaj fastrygę"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "Kolejność haftowania"
 
@@ -5122,6 +5126,22 @@ msgstr "Nie można dołączyć {file}: {error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "Nie można tego dołączyć: {error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "Brak miejsca w tamborku na fastrygę: użyj większego tamborka albo mniejszego projektu."
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "Dopasowano fastrygę do projektu."
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "Dodano fastrygę."
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "Nie udało się dodać fastrygi: {error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"

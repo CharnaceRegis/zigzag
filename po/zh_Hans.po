@@ -564,6 +564,10 @@ msgid "One Piece at a Time"
 msgstr "一次一块"
 
 #: src/studio/commands.rs
+msgid "Add Basting Box"
+msgstr "添加疏缝框"
+
+#: src/studio/commands.rs
 msgid "Sewing Order"
 msgstr "刺绣顺序"
 
@@ -4986,6 +4990,22 @@ msgstr "无法附加 {file}：{error}"
 #: src/studio/attach.rs
 msgid "Couldn't attach that: {error}"
 msgstr "无法附加：{error}"
+
+#: src/studio/basting.rs
+msgid "No room in the hoop for a basting box: use a bigger hoop or a smaller design."
+msgstr "绣框里放不下疏缝框：请使用更大的绣框，或把图案缩小。"
+
+#: src/studio/basting.rs
+msgid "Basting box fitted to the design."
+msgstr "疏缝框已适应图案。"
+
+#: src/studio/basting.rs
+msgid "Basting box added."
+msgstr "已添加疏缝框。"
+
+#: src/studio/basting.rs
+msgid "Couldn't add the basting box: {error}"
+msgstr "无法添加疏缝框：{error}"
 
 #: src/studio/browse.rs
 msgid "couldn't be read"
