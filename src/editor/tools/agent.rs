@@ -837,6 +837,9 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "underlay_angle_deg": { "type": ["number", "null"], "description": "Fill underlay row angle relative to the top fill direction in degrees (-90 to 90; null restores 90, perpendicular to the top fill)." },
         "satin_brush": { "type": ["string", "null"], "enum": ["round", "flat", "oval", "tapered", null], "description": "The brush a satin stroke or border is drawn with; width_mm is its widest. Round (the default; null puts it back): one width all along. Flat: a nib held at 45 degrees, as in calligraphy, wide one way and half as wide the other. Oval: the same, softer, widest on upright lines. Tapered: thin at both ends. The nib turns with the object. A satin between two rails, and the columns of a filled shape, aren't changed by it." },
         "satin_corner": { "type": ["string", "null"], "enum": ["auto", "hand", "mitre", "cap", null], "description": "How a satin stroke or border turns the sharp corners of its line (45 to 150 degrees of turn), as Pulse names them. Auto (the default; null puts it back): one column all the way round, its stitches fanning round the inside. Hand (Hand Sewn Corner): the column into the corner runs on square to the far side of the next, which starts square against it. Mitre (Mitered Corner): both columns end on the line from the inside of the corner to its outside point, their stitches square and meeting along it. Cap (Capped Corner): both end square where they meet inside, and a cap of its own covers the corner, its point cut off. A tapered brush always turns as Auto does." },
+        "couching_sequence": { "type": "string", "enum": ["spiral", "zigzag"], "description": "How yarn fills a couching shape with border false." },
+        "couching_start": { "type": "string", "enum": ["edge", "center", "auto", "tl", "tr", "bl", "br"], "description": "Spiral starts at edge or center. Zigzag starts at auto or a corner of the rotated rows." },
+        "couching_end": { "type": "string", "enum": ["opposite", "start"], "description": "End across from the first row or beside the start." },
         "satin_brush_angle": { "type": ["number", "null"], "description": "The angle a flat or an oval satin_brush's edge is held at, degrees, like a calligraphy pen: 0 lying flat, 90 upright, anticlockwise as it's seen (45 leans like a slash). Lines across the edge sew at width_mm, lines along it thin. null: the brush's own (flat 45, oval 0). Choosing another satin_brush puts it back to that brush's own. Turning the object turns it too." },
         "satin_position_pct": { "type": ["number", "null"], "description": "Where a satin stroke or border sits on its line, 0 to 100: 0 all outside the edge, 50 centered on it (the default; null puts it back), 100 all inside. On a closed shape or a border, 100 is always inside. On an open line, 100 is left of the way it runs from its start to its end (a line drawn left to right goes up), and 100 − x puts it on the other side. An appliqué's cover takes it too, held to 25 to 75 (less on a cover under 3 mm wide) so it always covers the fabric's raw edge and the tack-down, which stay on the edge; get_design gives the position it's sewn at. A satin between two rails, and the columns of a filled shape, aren't moved by it." },
         "tile_mm": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "The motif's tile [width, height] in mm: how far apart its copies are (2 to 50). Null: the motif's own size, so copies touch." },
@@ -1204,6 +1207,21 @@ impl Workspace {
                     // (As set_object takes it: false fills the shape with
                     // rows of yarn, true couches its outline.)
                     settings.insert("border".into(), json!(!p.couching_fills()));
+                    if p.couching_fills() {
+                        use crate::stitch::couching::{Sequence, Start};
+                        let order = p.couching_order();
+                        let start = match order.sequence {
+                            Sequence::Spiral if order.start.spiral_from_center() => Start::Center,
+                            Sequence::Spiral => Start::Edge,
+                            Sequence::Zigzag => {
+                                settings.insert("angle".into(), json!(p.fill_angle()));
+                                order.start.corner()
+                            }
+                        };
+                        settings.insert("couching_sequence".into(), json!(order.sequence.name()));
+                        settings.insert("couching_start".into(), json!(start.name()));
+                        settings.insert("couching_end".into(), json!(if order.back { "start" } else { "opposite" }));
+                    }
                 }
             }
             Kind::Applique => {
@@ -1842,6 +1860,15 @@ impl Workspace {
                 o
             })
             .collect();
+        let mut v = self.design_summary_json(ed);
+        v["objects"] = Value::Array(objects);
+        v["prompts"] = Value::Array(prompts);
+        v
+    }
+
+    /// Document settings and statistics without building the object catalog.
+    /// The tablet Document panel only needs these fields.
+    pub fn design_summary_json(&self, ed: &Editor) -> Value {
         let b = ed.design.bounds();
         let total = ed.design.stitch_count();
         let (hw, hh) = ed.doc.settings.hoop;
@@ -1885,8 +1912,6 @@ impl Workspace {
                 "blended_gaps": ed.design.blends.len(),
                 "minutes": (total as f64 / SPM).ceil(),
             },
-            "objects": objects,
-            "prompts": prompts,
             "design_problems": ed.issues.iter().filter(|x| x.shape.is_none()).map(|x| issue_json(x, &ed.names)).collect::<Vec<_>>(),
         });
         if ed.planner.failed {
@@ -3591,6 +3616,30 @@ impl Workspace {
         }
         if let Some(v) = flag("border")? {
             p.border = v;
+        }
+        if ["couching_sequence", "couching_start", "couching_end"].iter().any(|k| args.get(*k).is_some()) {
+            use crate::stitch::couching::{Sequence, Start};
+            if p.kind != Some(Kind::Couching) || !p.couching_fills() || !matches!(shape.geometry, Geometry::Fill { .. }) {
+                return Err("Select a couching fill to set its sequence, start or end".into());
+            }
+            if let Some(v) = args.get("couching_sequence") {
+                p.sequence = Some(v.as_str().and_then(Sequence::parse).ok_or("Choose spiral or zigzag")?);
+            }
+            if let Some(v) = args.get("couching_start") {
+                let start = v.as_str().and_then(Start::parse).ok_or("Unknown couching start")?;
+                let spiral = p.sequence.unwrap_or_default() == Sequence::Spiral;
+                if spiral != matches!(start, Start::Edge | Start::Center) {
+                    return Err("Choose edge or center for a spiral, auto or a corner for zigzag".into());
+                }
+                p.from = Some(start);
+            }
+            if let Some(v) = args.get("couching_end") {
+                p.back = Some(match v.as_str() {
+                    Some("opposite") => false,
+                    Some("start") => true,
+                    _ => return Err("Choose opposite or start for the end of the yarn".into()),
+                });
+            }
         }
         if let Some(v) = flag("underlay")? {
             p.underlay = v;
