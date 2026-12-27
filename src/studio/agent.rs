@@ -1774,6 +1774,15 @@ impl AgentState {
         self.work = Default::default();
     }
 
+    /// Queue what's in the prompt box, if anything is.
+    fn queue_prompt(&mut self) {
+        let text = self.prompt.trim().to_string();
+        if !text.is_empty() {
+            self.queued.push(text);
+            self.prompt.clear();
+        }
+    }
+
     /// Put what was queued back in the prompt box, before anything being
     /// written there now: it isn't sent.
     pub fn unqueue(&mut self) {
@@ -3546,7 +3555,9 @@ impl Studio {
     /// to go when they're in: the agent isn't done yet.
     fn follow_up_waits(&self) -> bool {
         let here = self.session.rec;
-        self.agent.held.is_some_and(|(rec, _)| rec == here) || self.agent.fix_held == Some(here)
+        self.agent.held.is_some_and(|(rec, _)| rec == here)
+            || self.agent.fix_held == Some(here)
+            || (!self.agent.queued.is_empty() && !self.agent.running())
     }
 
     /// Whether an agent turn is running, finishing or about to start, so
@@ -3612,9 +3623,11 @@ impl Studio {
 
     /// Its turn is over: what was written meanwhile goes now, as one
     /// message (with the notes pinned for it, as a send would take them),
-    /// and anything being written in the box stays there.
+    /// and anything being written in the box stays there. With the stitches
+    /// still being planned it stays queued until they're in: held in the box
+    /// instead (see `AgentState::held`), it would take in what's being typed.
     fn send_queued(&mut self, ctx: &egui::Context) {
-        if self.agent.queued.is_empty() || self.agent.running() {
+        if self.agent.queued.is_empty() || self.agent.running() || self.ed.planner.pending {
             return;
         }
         let draft = std::mem::take(&mut self.agent.prompt);
@@ -4759,7 +4772,18 @@ impl Studio {
     /// notes pinned on the canvas go with it; and the document as it is
     /// now is kept, to compare with what the agent makes of it.
     pub fn agent_send(&mut self, ctx: &egui::Context) {
+        // What's queued is waiting for the stitches (see `send_queued`):
+        // this goes with it, not ahead of it.
+        if self.ed.planner.pending && !self.agent.queued.is_empty() && !self.prompt_is_slash() {
+            self.agent.queue_prompt();
+            return;
+        }
         self.agent_send_with(ctx, true);
+    }
+
+    /// What's in the prompt box is a slash command: it runs here.
+    fn prompt_is_slash(&self) -> bool {
+        self.agent.prompt.trim_start().starts_with('/') && Studio::is_slash(&self.agent.prompt)
     }
 
     /// Which of the panel's two agents tab `i`'s chat is with now (see
@@ -4826,7 +4850,7 @@ impl Studio {
         let here = self.session.rec;
         let has_notes = notes && self.review.pending(here) > 0;
         // A slash command runs here (it isn't sent), even while the agent works.
-        if self.agent.prompt.trim_start().starts_with('/') && Studio::is_slash(&self.agent.prompt) {
+        if self.prompt_is_slash() {
             let text = self.agent.prompt.clone();
             self.run_slash(&text, ctx);
             return;
@@ -4843,11 +4867,7 @@ impl Studio {
         }
         // Written while it works: it goes when the turn is done.
         if self.agent.running() {
-            let text = self.agent.prompt.trim().to_string();
-            if !text.is_empty() {
-                self.agent.queued.push(text);
-                self.agent.prompt.clear();
-            }
+            self.agent.queue_prompt();
             return;
         }
         if self.agent.prompt.trim().is_empty() && !has_notes && self.agent.attach.is_empty() {
@@ -7279,6 +7299,127 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// The studio at the end of a turn, with `queued` written during it and
+    /// `draft` in the box, and the stitches still being planned. (Its agent
+    /// is a shell script that runs for a moment and says nothing; the lock
+    /// is what keeps it this test's.)
+    #[cfg(unix)]
+    fn turn_ends_while_planning(
+        queued: &[&str],
+        draft: &str,
+    ) -> (std::sync::MutexGuard<'static, ()>, egui_kittest::Harness<'static, Studio>) {
+        use std::os::unix::fs::PermissionsExt;
+        let env = AGENT_ENV.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("tl-queue-plan-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fake = dir.join("claude");
+        std::fs::write(&fake, "#!/bin/sh\nread -r p\nsleep 0.3\n").unwrap();
+        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        unsafe { std::env::set_var("ZIGZAG_CLAUDE", &fake) };
+        let mut h = studio();
+        let s = h.state_mut();
+        s.agent.kind = AgentKind::Claude;
+        s.agent.config = None;
+        s.mcp = Some(crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap());
+        s.agent.queued = queued.iter().map(|q| q.to_string()).collect();
+        s.agent.prompt = draft.into();
+        s.agent.was_running = true;
+        s.ed.planner.pending = true;
+        h.run_steps(3);
+        assert!(!h.state().agent.running(), "not before the stitches are in");
+        (env, h)
+    }
+
+    /// What's been sent in the chat, once there are `n` of them.
+    #[cfg(unix)]
+    fn sent(h: &mut egui_kittest::Harness<'static, Studio>, n: usize) -> Vec<String> {
+        let said = |h: &egui_kittest::Harness<'static, Studio>| -> Vec<String> {
+            let log = h.state().agent.log.iter();
+            log.filter_map(|e| if let Entry::You(t) = e { Some(t.clone()) } else { None }).collect()
+        };
+        for _ in 0..300 {
+            h.run_steps(1);
+            if said(h).len() >= n {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        said(h)
+    }
+
+    /// Its turn over while the stitches are still being planned, what was
+    /// queued goes on its own when they're in: what's being written stays
+    /// in the box, and can be gone on with meanwhile.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_queued_message_waits_for_the_stitches_without_the_draft() {
+        for (draft, more) in [("half a thou", "ght"), ("half a thou", ""), ("", "")] {
+            let (_env, mut h) = turn_ends_while_planning(&["now a moon"], draft);
+            h.state_mut().agent.prompt.push_str(more);
+            h.run_steps(2);
+            h.state_mut().ed.planner.pending = false;
+            assert_eq!(sent(&mut h, 1), ["now a moon"]);
+            assert!(h.state().agent.running() && h.state().agent.queued.is_empty());
+            assert_eq!(h.state().agent.prompt, format!("{draft}{more}"), "the draft stays");
+            h.state_mut().agent.stop();
+            unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        }
+    }
+
+    /// A message sent while a queued one waits for the stitches goes with
+    /// it, after it.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_message_sent_while_a_queued_one_waits_goes_after_it() {
+        let (_env, mut h) = turn_ends_while_planning(&["now a moon"], "in blue");
+        let ctx = h.ctx.clone();
+        h.state_mut().agent_send(&ctx);
+        h.run_steps(2);
+        h.state_mut().ed.planner.pending = false;
+        assert_eq!(sent(&mut h, 1), ["now a moon\n\nin blue"]);
+        assert!(h.state().agent.running() && h.state().agent.queued.is_empty());
+        assert!(h.state().agent.prompt.is_empty());
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
+    /// Send Now on one of two that wait for the stitches: that one goes
+    /// first, on its own, and the draft it set aside is back in the box.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn send_now_while_the_stitches_are_planned_keeps_the_rest_and_the_draft() {
+        let (_env, mut h) = turn_ends_while_planning(&[], "half a thought");
+        let ctx = h.ctx.clone();
+        h.state_mut().agent.queued = vec!["now a moon".into(), "in blue".into()];
+        h.state_mut().send_queued_now(1, &ctx);
+        h.run_steps(3);
+        h.state_mut().ed.planner.pending = false;
+        assert_eq!(sent(&mut h, 1), ["in blue"]);
+        assert_eq!(h.state().agent.queued, ["now a moon"]);
+        assert_eq!(h.state().agent.prompt, "half a thought");
+        assert_eq!(sent(&mut h, 2), ["in blue", "now a moon"]);
+        assert_eq!(h.state().agent.prompt, "half a thought");
+        assert_eq!(h.state().agent.set_aside, None);
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
+    /// Another design brought to the front while a queued message waits for
+    /// the stitches: it isn't lost, nor what was being written.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_queued_message_waiting_for_the_stitches_outlasts_a_look_at_another_design() {
+        let (_env, mut h) = turn_ends_while_planning(&["now a moon"], "half a thought");
+        h.state_mut().new_tab();
+        h.run_steps(3);
+        assert!(!h.state().agent.running() && h.state().agent.prompt.is_empty());
+        h.state_mut().switch_tab(0);
+        assert_eq!(sent(&mut h, 1), ["now a moon"]);
+        assert_eq!(h.state().agent.prompt, "half a thought");
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
     /// A queued message's Send Now stops the turn and sends that one at
     /// once, in the same chat; the rest wait for its turn to end.
     /// Written to the teacher on a lesson's bar while it's at something
@@ -8478,7 +8619,7 @@ mod tests {
             }
             s.agent_tick(&ctx);
             assert!(
-                s.agent.held.is_some() && !s.agent.running(),
+                s.follow_up_waits() && !s.agent.running(),
                 "waiting for the stitches"
             );
             assert_eq!(s.agent.last_notice, None, "not finished: there's more to do");
@@ -8491,7 +8632,7 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(10));
             }
             assert!(s.agent.running(), "sent with no frame drawn: {case}");
-            assert_eq!(s.agent.held, None);
+            assert!(!s.follow_up_waits());
             assert_eq!(s.agent.last_notice, None);
             s.agent.stop();
         }

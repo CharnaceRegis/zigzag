@@ -324,7 +324,9 @@ impl Studio {
     /// Each frame: offer a stitch file the strip, and take in its reading.
     pub(crate) fn convert_tick(&mut self, ctx: &egui::Context) {
         self.take_reading();
-        if self.convert.asked && !self.agent.running() && self.agent.held.is_none() {
+        // (A message queued or held for the stitches is still to go.)
+        let waits = self.agent.held.is_some() || !self.agent.queued.is_empty();
+        if self.convert.asked && !self.agent.running() && !waits {
             self.convert_answered(false);
         }
         let raw = self.stitches_only();
