@@ -3551,13 +3551,18 @@ impl Studio {
         }
     }
 
-    /// Whether a message for the document in front waits for its stitches,
-    /// to go when they're in: the agent isn't done yet.
-    fn follow_up_waits(&self) -> bool {
+    /// What's just been sent goes when the stitches are in.
+    pub(crate) fn say_waiting(&mut self) {
+        self.ws.status = tr("Waiting for the stitches, then asking the agent…").into();
+    }
+
+    /// Whether a message (or the notes) for the document in front waits for
+    /// its stitches, to go when they're in: the agent isn't done yet.
+    pub(crate) fn follow_up_waits(&self) -> bool {
         let here = self.session.rec;
         self.agent.held.is_some_and(|(rec, _)| rec == here)
             || self.agent.fix_held == Some(here)
-            || (!self.agent.queued.is_empty() && !self.agent.running())
+            || ((!self.agent.queued.is_empty() || self.review.queued == Some(here)) && !self.agent.running())
     }
 
     /// Whether an agent turn is running, finishing or about to start, so
@@ -3958,7 +3963,7 @@ impl Studio {
         // made, not the one before.)
         if self.ed.planner.pending {
             self.agent.fix_held = Some(self.session.rec);
-            self.ws.status = tr("Waiting for the stitches, then asking the agent…").into();
+            self.say_waiting();
             return;
         }
         // What needs no judgement first, by ZigZag itself: the agent is
@@ -4877,7 +4882,7 @@ impl Studio {
         // box and goes when they're in (see `AgentState::held`).
         if self.ed.planner.pending {
             self.agent.held = Some((here, notes));
-            self.ws.status = tr("Waiting for the stitches, then asking the agent…").into();
+            self.say_waiting();
             return;
         }
         let addr = self.mcp.as_ref().map(|m| m.addr);
@@ -7420,6 +7425,81 @@ mod tests {
         unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
     }
 
+    /// A comment pinned on the canvas, written and not sent yet.
+    fn pin(s: &mut Studio, text: &str) {
+        s.add_note(zigzag::geom::P::new(0.0, 0.0), None);
+        s.review.notes.last_mut().unwrap().text = text.into();
+        s.review.editing = None;
+    }
+
+    /// Comments sent while the stitches are being planned go on their own
+    /// when they're in, another design looked at meanwhile or not: what's
+    /// being written stays in the box, and can be gone on with.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn comments_wait_for_the_stitches_without_the_draft() {
+        for (draft, more, away) in [("half a thou", "ght", false), ("", "", false), ("half a thought", "", true)] {
+            let (_env, mut h) = turn_ends_while_planning(&[], draft);
+            let ctx = h.ctx.clone();
+            let s = h.state_mut();
+            pin(s, "rounder here");
+            s.send_notes(&ctx);
+            s.agent.prompt.push_str(more);
+            h.run_steps(2);
+            assert!(!h.state().agent.running(), "not before the stitches are in");
+            if away {
+                h.state_mut().new_tab();
+                h.run_steps(3);
+                h.state_mut().switch_tab(0);
+            } else {
+                h.state_mut().ed.planner.pending = false;
+            }
+            for _ in 0..300 {
+                h.run_steps(1);
+                if h.state().agent.running() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            let s = h.state();
+            assert!(s.agent.running(), "sent (another design looked at: {away})");
+            assert!(s.agent.log.iter().any(|e| matches!(e, Entry::Notes(n) if n.len() == 1)), "{:?}", s.agent.log);
+            assert!(!s.agent.log.iter().any(|e| matches!(e, Entry::You(_))), "only the comment: {:?}", s.agent.log);
+            assert_eq!(s.agent.prompt, format!("{draft}{more}"), "the draft stays");
+            assert_eq!(s.review.queued, None);
+            h.state_mut().agent.stop();
+            unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        }
+    }
+
+    /// A message and comments both waiting for the stitches go together,
+    /// once.
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_queued_message_and_comments_waiting_for_the_stitches_go_together() {
+        let (_env, mut h) = turn_ends_while_planning(&["now a moon"], "half a thought");
+        let ctx = h.ctx.clone();
+        pin(h.state_mut(), "rounder here");
+        h.state_mut().send_notes(&ctx);
+        h.run_steps(2);
+        h.state_mut().ed.planner.pending = false;
+        assert_eq!(sent(&mut h, 1), ["now a moon"]);
+        // (Its turn over, nothing's left to go.)
+        for _ in 0..300 {
+            h.run_steps(1);
+            if !h.state().agent.running() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        h.run_steps(3);
+        let s = h.state();
+        assert!(!s.agent.running());
+        assert_eq!(s.agent.log.iter().filter(|e| matches!(e, Entry::Notes(_))).count(), 1, "{:?}", s.agent.log);
+        assert_eq!(s.agent.prompt, "half a thought");
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
     /// A queued message's Send Now stops the turn and sends that one at
     /// once, in the same chat; the rest wait for its turn to end.
     /// Written to the teacher on a lesson's bar while it's at something
@@ -8597,7 +8677,8 @@ mod tests {
         unsafe { std::env::set_var("ZIGZAG_CLAUDE", &fake) };
         // The plan waits for a pause in editing, or is slow enough for the
         // worker, or is with it and the document has been edited since.
-        for case in ["paused", "slow", "edited"] {
+        // What waits is a message, or a comment pinned on the canvas.
+        for case in ["paused", "slow", "edited", "comment"] {
             let mut h = studio();
             h.state_mut().agent.config = None;
             in_the_background(&mut h);
@@ -8607,7 +8688,12 @@ mod tests {
                 crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap(),
             );
             s.agent.log = vec![Entry::You("a star".into()), Entry::Done("ok".into())];
-            s.agent.queued = vec!["now a moon".into()];
+            if case == "comment" {
+                pin(s, "rounder here");
+                s.review.queued = Some(s.session.rec);
+            } else {
+                s.agent.queued = vec!["now a moon".into()];
+            }
             s.agent.was_running = true;
             s.ed.planner.slow = case != "paused";
             if case == "edited" {

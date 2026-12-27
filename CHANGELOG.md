@@ -23,9 +23,10 @@
   stops with an error while ZigZag is in the background: with the app icon
   or a silent banner.
   It's off until you turn it on.
-- A message queued for the agent no longer takes what you're still writing
-  with it when the agent finishes while the stitches are being planned. It
-  goes on its own once they're in, and your draft stays in the prompt box.
+- A message queued for the agent, or a comment sent from the canvas, no
+  longer takes what you're still writing with it while the stitches are
+  being planned. It goes on its own once they're in, and your draft stays
+  in the prompt box.
 
 ## 0.1.28 — 2026-12-24
 
