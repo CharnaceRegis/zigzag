@@ -1923,8 +1923,15 @@ impl AgentState {
     /// As if a prompt were running (a process that waits; `stop` ends it):
     /// for tests, and capture mode's pictures of the panel at work.
     pub fn start_fake_run(&mut self) {
-        // (Where there's no `sleep` to run, Windows say, nothing starts.)
-        let Ok(child) = Command::new("sleep").arg("30").spawn() else {
+        // Windows has PowerShell's Start-Sleep even without a console.
+        #[cfg(windows)]
+        let child = crate::no_console(&mut Command::new("powershell.exe"))
+            .args(["-NoProfile", "-NonInteractive", "-Command"])
+            .arg("Start-Sleep -Seconds 30")
+            .spawn();
+        #[cfg(not(windows))]
+        let child = Command::new("sleep").arg("30").spawn();
+        let Ok(child) = child else {
             return;
         };
         let (_tx, rx) = mpsc::channel();
