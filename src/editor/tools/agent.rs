@@ -1121,8 +1121,18 @@ impl Workspace {
                 settings.insert("fill_underlay_auto".into(), json!(p.fill_underlay.is_none()));
             }
             Kind::Satin => {
-                let w = crate::editor::objects::mean_satin_width(s);
-                let ul = p.satin_underlay_for(&f, w);
+                // (For the interface, as the plan found it: measured here,
+                // a line of ornate text would stop the app for seconds.
+                // Till it's planned no width is told, and the underlay is
+                // the one the Stitch panel shows meanwhile.)
+                let w = if !self.widths_from_plan {
+                    Some(crate::editor::objects::mean_satin_width(s))
+                } else if s.stitches.is_some() {
+                    None
+                } else {
+                    self.satin_info_shown(ed, i).map(|info| info.mean_width)
+                };
+                let ul = p.satin_underlay_for(&f, w.unwrap_or_else(|| crate::design::default_satin_width(s)));
                 let names: Vec<&str> = [
                     (underlay::CENTER, "center"),
                     (underlay::CONTOUR, "contour"),
@@ -1132,7 +1142,9 @@ impl Workspace {
                 .filter(|(b, _)| ul & b != 0)
                 .map(|(_, n)| *n)
                 .collect();
-                settings.insert("mean_width_mm".into(), json!(mm(w)));
+                if let Some(w) = w {
+                    settings.insert("mean_width_mm".into(), json!(mm(w)));
+                }
                 if matches!(s.geometry, Geometry::Fill { .. }) {
                     settings.insert("border".into(), json!(p.is_border()));
                     settings.insert("cut".into(), json!(p.satin_cut()));
@@ -6873,6 +6885,32 @@ mod tests {
         assert_eq!(ed.doc.shapes[1].params.satin_brush, Some(SatinBrush::Flat));
         ws.tool_set_object(&mut ed, &json!({"object":0,"satin_brush":null})).unwrap();
         assert_eq!(ed.doc.shapes[0].params.satin_brush, None);
+    }
+
+    /// The tablets' panels ask what's selected in the frame it changes in.
+    /// A satin's columns are for the plan to find, on its worker: till it
+    /// has, no width is told; then it's the one an agent is told.
+    #[test]
+    fn a_satin_is_described_to_the_interface_without_measuring_it_before_its_plan() {
+        // (An S, drawn as an outline: its columns have to be found.)
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="60mm" viewBox="0 0 60 60">
+            <path id="s_satin" fill="#204080" d="M40 14C36 9 14 8 14 20C14 33 38 27 38 38C38 47 20 47 15 41L12 45C20 54 44 52 44 38C44 22 20 28 20 20C20 14 34 14 37 18Z"/></svg>"##;
+        let mut ed = Editor::new(Document::from_svg(svg, "t", None).unwrap());
+        let mut agent = Workspace::default();
+        agent.tool_set_object(&mut ed, &json!({"object":0,"kind":"satin"})).unwrap();
+        let mut interface = Workspace::default();
+        interface.widths_from_plan = true;
+        let told = |ws: &Workspace, ed: &Editor| ws.object_json(ed, 0)["settings"].clone();
+        ed.dirty = true;
+        let waiting = told(&interface, &ed);
+        assert!(waiting.get("mean_width_mm").is_none(), "{waiting}");
+        assert_eq!(waiting["satin_underlay_auto"], json!(true));
+        // An agent is told it either way.
+        let measured = told(&agent, &ed);
+        assert!(measured["mean_width_mm"].as_f64().unwrap() > 1.0, "{measured}");
+        ed.plan();
+        ed.dirty = false;
+        assert_eq!(told(&interface, &ed), measured);
     }
 
     /// A flat or an oval brush's angle, as a calligraphy pen's: set, told,
