@@ -205,6 +205,10 @@ pub struct Workspace {
     pub snap: super::snap::SnapState,
     /// How points are caught (see [`Workspace::set_guides`]).
     guides: Cell<super::snap::Guides>,
+    /// Objects are described to the interface, not to an agent: a satin's
+    /// width is told once its stitches are planned, rather than measured
+    /// there and then (see `Workspace::satin_info_shown`).
+    pub widths_from_plan: bool,
 }
 
 impl Default for Workspace {
@@ -267,6 +271,7 @@ impl Default for Workspace {
             around_found: Default::default(),
             snap: Default::default(),
             guides: Cell::new(Default::default()),
+            widths_from_plan: false,
         }
     }
 }

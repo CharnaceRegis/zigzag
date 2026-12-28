@@ -70,6 +70,13 @@
   letting go, then use the selection box in Direct Selection to resize or
   rotate it. Click away from it, or undo it, to go back to the Brush or
   Pencil. Strokes that aren't close to a standard shape stay smoothed.
+- Dragging an object starts right away in a design with a lot of lettering.
+  ZigZag used to wait while it worked out the stitches uncovered underneath;
+  now they fill in as you drag.
+- A warning you've ignored stays ignored when changing how its part is
+  stitched gives that part a new name in the file.
+- Agents can set the order yarn fills a couching shape in: a spiral or
+  zigzag, where it starts and where it ends.
 
 ## 0.1.28 — 2026-12-24
 

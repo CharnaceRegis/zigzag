@@ -6157,19 +6157,52 @@ pub struct DragPreview {
     restored: Vec<bool>,
 }
 
+/// The fills to be made whole while a selection is lifted out of the
+/// design, and all it takes to: the slow part ([`Lift::work`]) needs
+/// nothing else, so it can be done on another thread.
+#[cfg(feature = "editor")]
+pub struct Lift {
+    shapes: Vec<Shape>,
+    moving: Vec<bool>,
+    order: Vec<usize>,
+    opt: PlanOptions,
+    targets: Vec<bool>,
+}
+
+/// What came of a [`Lift`]: the fills' stitches, each with its object.
+#[cfg(feature = "editor")]
+pub struct Lifted {
+    fills: Vec<(Block, Vec<usize>)>,
+    targets: Vec<bool>,
+}
+
+#[cfg(feature = "editor")]
+impl DragPreview {
+    /// Whether each block is all of what `moving` says moves, or none of
+    /// it: a preview from the drag before can then be drawn in this one.
+    pub fn parts(&self, moving: &[bool]) -> bool {
+        self.plan.block_shapes.iter().all(|owners| {
+            let on = |&i: &usize| moving.get(i).copied().unwrap_or(false);
+            owners.iter().all(on) || !owners.iter().any(on)
+        })
+    }
+}
+
 #[cfg(feature = "editor")]
 impl Design {
     /// The canvas while a selection is lifted out of the design. Only
     /// fills cut by the other group can change. Keep the cuts within each
     /// group and leave actual holes in the artwork alone. Routing waits
     /// until release, so even a slow plan needn't leave a gap mid-drag.
-    pub fn preview_lift(
+    /// (Here, which fills those are, if any; [`Lift::work`] makes their
+    /// stitches, and [`Design::with_lifted`] puts them in the plan.)
+    pub fn lift(
         &self,
         shapes: &[Shape],
         moving: &[bool],
         opt: &PlanOptions,
         previous: Option<&DragPreview>,
-    ) -> Option<DragPreview> {
+    ) -> Option<Lift> {
         if !opt.remove_overlaps
             || self.sew_order.len() != shapes.len()
             || moving.len() != shapes.len()
@@ -6209,19 +6242,18 @@ impl Design {
                 covers[group].push(b);
             }
         }
-        if !targets.iter().any(|&yes| yes) {
-            return None;
-        }
-        let geometry = effective_geometry_for(
-            shapes,
-            &self.sew_order,
-            opt,
-            &mut HashMap::new(),
-            &Kept::default(),
-            |i| targets[i],
-            |i, j| moving[i] == moving[j] && !shapes[j].params.hidden(),
-        );
+        targets.iter().any(|&yes| yes).then(|| Lift {
+            shapes: shapes.to_vec(),
+            moving: moving.to_vec(),
+            order: self.sew_order.clone(),
+            opt: opt.clone(),
+            targets,
+        })
+    }
 
+    /// This plan with `lifted`'s fills in place of their own stitches.
+    pub fn with_lifted(&self, lifted: Lifted) -> DragPreview {
+        let Lifted { fills, targets } = lifted;
         // Replace whole fills, including their old travel around the holes.
         // Split shared color blocks before removing the affected stitches.
         let mut preview = Design {
@@ -6230,15 +6262,46 @@ impl Design {
             stitch_shapes: self.stitch_shapes.clone(),
             ..Default::default()
         };
-        let mut rank = vec![0; shapes.len()];
-        let mut fills = Vec::new();
+        let mut rank = vec![0; targets.len()];
         for (k, &i) in self.sew_order.iter().enumerate() {
-            rank[i] = k;
-            if !targets[i] {
-                continue;
+            if let Some(r) = rank.get_mut(i) {
+                *r = k;
             }
+        }
+        let replaced: Vec<_> = fills.iter().map(|(_, owners)| owners[0]).collect();
+        preview.drop_shapes(&replaced);
+        // A completely covered object has no block to replace.
+        let mut blocks: Vec<_> = preview
+            .blocks
+            .into_iter()
+            .zip(preview.block_shapes)
+            .collect();
+        blocks.extend(fills);
+        blocks.sort_by_key(|(_, owners)| owners.first().map(|&i| rank[i]));
+        (preview.blocks, preview.block_shapes) = blocks.into_iter().unzip();
+        preview.stitch_shapes.clear();
+        DragPreview { plan: preview, restored: targets }
+    }
+}
+
+#[cfg(feature = "editor")]
+impl Lift {
+    /// The fills' stitches, whole: the slow part. None if there are none.
+    pub fn work(self) -> Option<Lifted> {
+        let Lift { shapes, moving, order, opt, targets } = self;
+        let geometry = effective_geometry_for(
+            &shapes,
+            &order,
+            &opt,
+            &mut HashMap::new(),
+            &Kept::default(),
+            |i| targets[i],
+            |i, j| moving[i] == moving[j] && !shapes[j].params.hidden(),
+        );
+        let mut fills = Vec::new();
+        for &i in order.iter().filter(|&&i| targets[i]) {
             let s = &shapes[i];
-            let pieces = shape_runs(s, &geometry[i], opt, &mut Vec::new(), None);
+            let pieces = shape_runs(s, &geometry[i], &opt, &mut Vec::new(), None);
             let mut sewn: Vec<Block> = Vec::new();
             for (gi, group) in pieces.groups.into_iter().enumerate() {
                 // (A blended fill's groups are in threads of their own.)
@@ -6255,22 +6318,7 @@ impl Design {
             sewn.retain(|b| !b.runs.is_empty());
             fills.extend(sewn.into_iter().map(|b| (b, vec![i])));
         }
-        if fills.is_empty() {
-            return None;
-        }
-        let replaced: Vec<_> = fills.iter().map(|(_, owners)| owners[0]).collect();
-        preview.drop_shapes(&replaced);
-        // A completely covered object has no block to replace.
-        let mut blocks: Vec<_> = preview
-            .blocks
-            .into_iter()
-            .zip(preview.block_shapes)
-            .collect();
-        blocks.extend(fills);
-        blocks.sort_by_key(|(_, owners)| owners.first().map(|&i| rank[i]));
-        (preview.blocks, preview.block_shapes) = blocks.into_iter().unzip();
-        preview.stitch_shapes.clear();
-        Some(DragPreview { plan: preview, restored: targets })
+        (!fills.is_empty()).then_some(Lifted { fills, targets })
     }
 }
 

@@ -332,7 +332,12 @@ mod tests {
         let svg = h.state().ed.doc.to_svg().unwrap();
         assert!(svg.contains(" ignore="), "saved");
         let back = zigzag::document::Document::from_svg(&svg, "t", None).unwrap();
-        assert_eq!(back.settings.ignored, h.state().ed.doc.settings.ignored);
+        // (By the name the sun's element has in the file, which saving gave
+        // it for its new stitch type: opened again, it's still left out.)
+        let mut again = zigzag::editor::Editor::new(back);
+        again.plan().unwrap();
+        assert_eq!(again.issues.len(), n - 1);
+        assert_eq!(again.ignored.iter().map(|i| &i.message).collect::<Vec<_>>(), [&one.message]);
         // Planned again (a change elsewhere), it's still left out.
         h.state_mut().ed.dirty = true;
         h.run_steps(5);

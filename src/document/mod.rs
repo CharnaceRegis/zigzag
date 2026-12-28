@@ -324,6 +324,18 @@ impl Settings {
         preset().or_else(machine).map_or(crate::hoop::HoopShape::Rect, |h| h.shape)
     }
 
+    // Stitch settings can rename the SVG element on save (card → card_fill).
+    // Keep a warning tied to its part, including a separate stroke ("~").
+    fn remap_ignored(&mut self, renames: &HashMap<String, String>) {
+        for key in &mut self.ignored {
+            let Some((part, message)) = key.rsplit_once(':') else { continue };
+            let (id, suffix) = part.strip_suffix('~').map_or((part, ""), |id| (id, "~"));
+            if let Some(new_id) = renames.get(id) {
+                *key = format!("{new_id}{suffix}:{message}");
+            }
+        }
+    }
+
     fn parse(v: &str) -> Settings {
         let mut s = Settings::default();
         for tok in v.split_whitespace() {
@@ -1016,6 +1028,7 @@ impl Document {
             return Ok(());
         }
         let uids = self.uid_map(&renames);
+        self.settings.remap_ignored(&renames);
         // A canvas that changed size (it follows the hoop) moves the px
         // origin, which is where shapes are measured from: move the offset
         // with it, so nothing moves on the hoop.
@@ -1863,7 +1876,13 @@ impl Document {
                 }
             }
         }
-        let settings = self.settings.format();
+        let settings = if renames.is_empty() || self.settings.ignored.is_empty() {
+            self.settings.format()
+        } else {
+            let mut settings = self.settings.clone();
+            settings.remap_ignored(&renames);
+            settings.format()
+        };
         match root.attributes().find(|a| a.name() == SETTINGS_ATTR) {
             Some(a) => edits.push((a.range_value(), settings)),
             None => match root.attributes().find(|a| a.name() == OLD_SETTINGS_ATTR) {
