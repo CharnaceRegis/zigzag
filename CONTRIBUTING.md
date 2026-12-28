@@ -83,9 +83,12 @@ or `pre-commit run cargo-clippy --hook-stage manual --all-files`.
 
 ## Using AI
 
-AI-assisted contributions are welcome. You're responsible for what you
-submit. Read the whole diff, remove unrelated changes, and check that the
-result works. If you used AI to write instructions, try them yourself.
+AI-assisted contributions are welcome. We strongly recommend using a
+frontier model at its highest reasoning setting.
+
+You're responsible for what you submit. Read the whole diff, remove
+unrelated changes, and check that the result works. If you used AI to
+write instructions, try them yourself.
 If you used it to fix a bug, reproduce the problem and verify the fix.
 Be ready to explain the change in your own words and say what you couldn't
 test.

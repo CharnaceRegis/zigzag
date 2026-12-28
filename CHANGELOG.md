@@ -56,6 +56,7 @@
   than the shortest stitch, moving one needle point used to leave small gaps
   all along the outline. Designs you already saved sew in full again when
   you open them.
+- ZigZag is in Danish (Dansk).
 - The **Curvature** tool previews the curve a click will leave: it runs
   through the snapped point under the pointer, marks that pending point
   (round for smooth, square for a corner), and shows the real curvature
@@ -64,6 +65,8 @@
   until the path is finished. Pointing at the first point shows the closed
   shape, and going on from an open end previews the next point and closing
   too.
+- Agents can connect on Windows PCs where another program was damaging
+  ZigZag's replies on their way.
 - The **Brush** and **Pencil** now turn a hand-drawn line, rectangle,
   triangle, diamond, regular polygon, star or ellipse into a clean shape:
   hold the pointer still at the end of the stroke, drag to resize before
@@ -77,6 +80,15 @@
   stitched gives that part a new name in the file.
 - Agents can set the order yarn fills a couching shape in: a spiral or
   zigzag, where it starts and where it ends.
+- **Notify When Done** in the Agent panel's ≡ menu (or **Settings › Agent**)
+  tells you when an agent finishes, asks a question, runs out of time or
+  stops with an error while ZigZag is in the background: with the app icon
+  or a silent banner.
+  It's off until you turn it on.
+- A message queued for the agent, or a comment sent from the canvas, no
+  longer takes what you're still writing with it while the stitches are
+  being planned. It goes on its own once they're in, and your draft stays
+  in the prompt box.
 
 ## 0.1.28 — 2026-12-24
 
