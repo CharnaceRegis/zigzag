@@ -3330,7 +3330,7 @@ fn echo_pieces(
     let echo = p.contour_follow() == Follow::Echo;
     // (A piece inside a hole has rows of its own: those round the hole go
     // the other way.)
-    if echo {
+    if echo && shape.echo_holes.is_none() {
         let groups = contour::echo_groups(own, own_rule);
         if groups.len() > 1 {
             let mut out: Vec<Piece> = Vec::new();
@@ -3352,7 +3352,17 @@ fn echo_pieces(
         }
     }
     let mut parts = if echo {
-        contour::echo_parts(own, own_rule, sp, p.contour_flexible(), contour_bends(shape))
+        match &shape.echo_holes {
+            Some(holes) => contour::echo_parts_round(
+                holes.to_vec(),
+                own,
+                own_rule,
+                sp,
+                p.contour_flexible(),
+                contour_bends(shape),
+            ),
+            None => contour::echo_parts(own, own_rule, sp, p.contour_flexible(), contour_bends(shape)),
+        }
     } else {
         Vec::new()
     };
@@ -5544,6 +5554,8 @@ fn joined_satin(shapes: &[Shape], order: &[usize], pos: usize, opt: &PlanOptions
             stitches: None,
             photo: None,
             linked: false,
+            background: false,
+            echo_holes: None,
             params,
             ..first.clone()
         },
@@ -12366,6 +12378,8 @@ mod tests {
             stitches: None,
             photo: None,
             linked: false,
+            background: false,
+            echo_holes: None,
             satin_guides: None,
             layered: Vec::new(),
         }
@@ -12560,6 +12574,8 @@ mod tests {
             stitches: None,
             photo: None,
             linked: false,
+            background: false,
+            echo_holes: None,
             satin_guides: None,
             layered: Vec::new(),
         };
@@ -13196,6 +13212,38 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_backgrounds_echo_rings_an_object_whose_hole_reaches_its_edge() {
+        // A 60 mm square, notched at its right edge where what's cut out
+        // round an object meets it: told the object, the rows go round it
+        // (cut off at the edge); not told, they follow the edge.
+        let notch = vec![P::new(500.0, 250.0), P::new(700.0, 250.0), P::new(700.0, 350.0), P::new(500.0, 350.0)];
+        let own = vec![
+            P::new(0.0, 0.0), P::new(600.0, 0.0), P::new(600.0, 250.0), P::new(500.0, 250.0),
+            P::new(500.0, 350.0), P::new(600.0, 350.0), P::new(600.0, 600.0), P::new(0.0, 600.0),
+        ];
+        let opt = PlanOptions::default();
+        let rows = |told: bool| {
+            let mut s = shape(Geometry::Fill { rings: vec![own.clone()], rule: FillRule::NonZero }, Kind::Contour, [0, 0, 0]);
+            (s.params.spacing, s.params.follow) = (Some(0.45), Some(Follow::Echo));
+            s.background = true;
+            if told {
+                s.echo_holes = Some(std::sync::Arc::new(vec![notch.clone()]));
+            }
+            plain_points(&plan("t", &[s], &opt))
+        };
+        // Above the notch, how many points are a whole number of rows from
+        // it (and not from the right edge, which is as near).
+        let ringed = |pts: &[P]| {
+            let above: Vec<&P> = pts.iter().filter(|q| q.x > 510.0 && q.x < 590.0 && q.y > 150.0 && q.y < 240.0).collect();
+            assert!(above.len() > 50, "{}", above.len());
+            let on = |d: f64| ((d / 4.5 - 0.5) - (d / 4.5 - 0.5).round()).abs() < 0.15;
+            above.iter().filter(|q| on(250.0 - q.y) && !on(600.0 - q.x)).count() * 2 > above.len()
+        };
+        assert!(ringed(&rows(true)), "rings round it");
+        assert!(!ringed(&rows(false)), "rows along the edge");
     }
 
     #[test]
@@ -19183,6 +19231,8 @@ mod concave_fill_tests {
                 stitches: None,
                 photo: None,
                 linked: false,
+                background: false,
+                echo_holes: None,
                 satin_guides: None,
                 layered: Vec::new(),
             };
@@ -19262,6 +19312,8 @@ mod concave_fill_tests {
             stitches: None,
             photo: None,
             linked: false,
+            background: false,
+            echo_holes: None,
             satin_guides: None,
             layered: Vec::new(),
         };
@@ -19354,6 +19406,8 @@ mod concave_fill_tests {
                     stitches: None,
                     photo: None,
                     linked: false,
+                    background: false,
+                    echo_holes: None,
                     satin_guides: None,
                     layered: Vec::new(),
                 }
@@ -19416,6 +19470,8 @@ mod concave_fill_tests {
             stitches: None,
             photo: None,
             linked: false,
+            background: false,
+            echo_holes: None,
             satin_guides: None,
             layered: Vec::new(),
         };
@@ -19443,6 +19499,8 @@ mod concave_fill_tests {
             stitches: None,
             photo: None,
             linked: false,
+            background: false,
+            echo_holes: None,
             satin_guides: None,
             layered: Vec::new(),
         };
