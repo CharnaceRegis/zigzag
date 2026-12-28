@@ -6223,8 +6223,10 @@ pub fn run_tool(a: &mut (impl Agent + ?Sized), name: &str, args: &Value) -> Tool
         if reads {
             ws.plan_now(ed);
         }
-        if (reads || !ed.batching) && ws.dirty_needs_plan(ed) {
+        if (reads || !(ed.batching || ed.defer_plan)) && ws.dirty_needs_plan(ed) {
             ws.replan(ed);
+        } else if ed.names.len() != ed.doc.shapes.len() {
+            ed.names = ed.doc.object_names();
         }
         // (get_design still answers, and says so: it's how the object
         // that can't be planned is found.)
@@ -6908,7 +6910,7 @@ mod tests {
         // An agent is told it either way.
         let measured = told(&agent, &ed);
         assert!(measured["mean_width_mm"].as_f64().unwrap() > 1.0, "{measured}");
-        ed.plan();
+        let _ = ed.plan();
         ed.dirty = false;
         assert_eq!(told(&interface, &ed), measured);
     }
