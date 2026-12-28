@@ -428,6 +428,14 @@ msgstr ""
 msgid "Unlink Shape"
 msgstr ""
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr ""
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr ""
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr ""
@@ -8513,14 +8521,6 @@ msgstr ""
 
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
-msgstr ""
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr ""
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
 msgstr ""
 
 #: src/studio/layout.rs

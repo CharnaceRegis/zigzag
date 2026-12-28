@@ -429,6 +429,14 @@ msgstr "Hintergrund hinzufügen"
 msgid "Unlink Shape"
 msgstr "Form lösen"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "90° nach links drehen"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "90° nach rechts drehen"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "Schrift"
@@ -8515,14 +8523,6 @@ msgstr "Drehwinkel"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Anwenden"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "90° nach links drehen"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "90° nach rechts drehen"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

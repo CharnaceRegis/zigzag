@@ -695,10 +695,8 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ToggleEditDirection, "Editable Stitch Direction", None),
                 Item(Action::ToggleEditConnections, "Editable Connections", None),
                 Item(Action::ToggleTaskBar, "Contextual Task Bar", None),
-                Sep,
-                Item(Action::PlayPause, "Play Stitch-Out", plain(Key::Space)),
-                Item(Action::PrevStop, "Previous Stop", plain(Key::Comma)),
-                Item(Action::NextStop, "Next Stop", plain(Key::Period)),
+                // (Playing the stitch-out is the bar's at the foot of the
+                // window: see `PANEL_ACTIONS`.)
             ],
         ),
         (
@@ -847,12 +845,16 @@ fn walk(entries: &[Entry], out: &mut Vec<(Action, &'static str, Option<Sc>)>) {
     }
 }
 
-/// Commands with a button and no row in the menus (the quarter turns, in the
-/// Transform panel and the Rotate window). They can still be given a shortcut, listed with
+/// Commands with a button and no row in the menus: the quarter turns, in the
+/// Transform panel and the Rotate window, and the stitch-out bar's. Each has
+/// its key, if any, as the menus' do, and can be given another, listed with
 /// the menu named here (see `shortcuts::bindings`).
-pub const PANEL_ACTIONS: [(Action, &str, &str); 2] = [
-    (Action::RotateLeft, "Rotate Left 90°", "Object"),
-    (Action::RotateRight, "Rotate Right 90°", "Object"),
+pub const PANEL_ACTIONS: [(Action, &str, &str, Option<Sc>); 5] = [
+    (Action::RotateLeft, "Rotate Left 90°", "Object", None),
+    (Action::RotateRight, "Rotate Right 90°", "Object", None),
+    (Action::PlayPause, "Play Stitch-Out", "View", plain(Key::Space)),
+    (Action::PrevStop, "Previous Stop", "View", plain(Key::Comma)),
+    (Action::NextStop, "Next Stop", "View", plain(Key::Period)),
 ];
 
 /// Actions grouped by their existing menus, including the app menu on a Mac.

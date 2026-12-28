@@ -431,6 +431,14 @@ msgstr "添加背景"
 msgid "Unlink Shape"
 msgstr "取消形状链接"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "向左旋转 90°"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "向右旋转 90°"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "文字"
@@ -8408,14 +8416,6 @@ msgstr "旋转角度"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "应用"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "向左旋转 90°"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "向右旋转 90°"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

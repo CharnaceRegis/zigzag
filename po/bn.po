@@ -431,6 +431,14 @@ msgstr "পটভূমি যোগ করুন"
 msgid "Unlink Shape"
 msgstr "আকৃতির লিংক সরান"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "বাঁয়ে 90° ঘোরান"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "ডানে 90° ঘোরান"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "টেক্সট"
@@ -8517,14 +8525,6 @@ msgstr "ঘোরানোর অ্যাঙ্গেল"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "প্রয়োগ করুন"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "বাঁয়ে 90° ঘোরান"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "ডানে 90° ঘোরান"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

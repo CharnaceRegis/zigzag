@@ -175,6 +175,10 @@ mod tests {
             for (title, entries) in menus() {
                 add_menu(title);
                 walk(&entries, &mut add_menu);
+                // (With no row in it, listed with it in Keyboard Shortcuts.)
+                for a in crate::commands::PANEL_ACTIONS.iter().filter(|a| a.2 == title) {
+                    add_menu(a.1);
+                }
             }
             // These commands move between menus on different systems.
             // Always put their translations last, in the same order.

@@ -202,6 +202,9 @@
   design will be. The fabric then fills the canvas, and nothing snaps to the
   hoop. The design still has its hoop, and Issues still says when it doesn't
   fit.
+- The View menu is shorter: Play Stitch-Out, Previous Stop and Next Stop are
+  the buttons beside the stitch-out bar. Space, `,` and `.` still work, and
+  can be changed in Edit › Keyboard Shortcuts.
 - The standard hoops are listed by size alone, without the names of machines
   you may not have. Your own machine's hoops still come first.
 - The Agent has a button to attach images again

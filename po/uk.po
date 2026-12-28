@@ -437,6 +437,14 @@ msgstr "Додати тло"
 msgid "Unlink Shape"
 msgstr "Від'єднати форму"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "Повернути ліворуч 90°"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "Повернути праворуч 90°"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "Текст"
@@ -8925,14 +8933,6 @@ msgstr "Кут обертання"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Застосувати"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "Повернути ліворуч 90°"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "Повернути праворуч 90°"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

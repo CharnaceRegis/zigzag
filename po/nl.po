@@ -431,6 +431,14 @@ msgstr "Achtergrond toevoegen"
 msgid "Unlink Shape"
 msgstr "Vorm ontkoppelen"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "Roteer 90° links"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "Roteer 90° rechts"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "Tekst"
@@ -8517,14 +8525,6 @@ msgstr "Rotatiehoek"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Pas toe"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "Roteer 90° links"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "Roteer 90° rechts"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

@@ -431,6 +431,14 @@ msgstr "Ajouter un fond"
 msgid "Unlink Shape"
 msgstr "Délier la forme"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "Rotation à gauche de 90°"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "Rotation à droite de 90°"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "Texte"
@@ -8517,14 +8525,6 @@ msgstr "Angle de rotation"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Appliquer"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "Rotation à gauche de 90°"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "Rotation à droite de 90°"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

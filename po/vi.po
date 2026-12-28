@@ -431,6 +431,14 @@ msgstr "Thêm nền"
 msgid "Unlink Shape"
 msgstr "Bỏ liên kết hình"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "Xoay trái 90°"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "Xoay phải 90°"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "Chữ"
@@ -8408,14 +8416,6 @@ msgstr "Góc xoay"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Áp dụng"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "Xoay trái 90°"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "Xoay phải 90°"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

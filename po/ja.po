@@ -431,6 +431,14 @@ msgstr "背景を追加"
 msgid "Unlink Shape"
 msgstr "図形のリンクを解除"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "左に90°回転"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "右に90°回転"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "書式"
@@ -8408,14 +8416,6 @@ msgstr "回転角度"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "適用"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "左に90°回転"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "右に90°回転"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

@@ -431,6 +431,14 @@ msgstr "Dodaj tło"
 msgid "Unlink Shape"
 msgstr "Odłącz kształt"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "Obróć w lewo o 90°"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "Obróć w prawo o 90°"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "Tekst"
@@ -8626,14 +8634,6 @@ msgstr "Kąt obrotu"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "Zastosuj"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "Obróć w lewo o 90°"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "Obróć w prawo o 90°"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

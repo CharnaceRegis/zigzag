@@ -431,6 +431,14 @@ msgstr "배경 추가"
 msgid "Unlink Shape"
 msgstr "도형 연결 해제"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "왼쪽으로 90° 회전"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "오른쪽으로 90° 회전"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "문자"
@@ -8408,14 +8416,6 @@ msgstr "회전 각도"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "적용"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "왼쪽으로 90° 회전"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "오른쪽으로 90° 회전"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"

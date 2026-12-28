@@ -431,6 +431,14 @@ msgstr "पृष्ठभूमि जोड़ें"
 msgid "Unlink Shape"
 msgstr "आकार का लिंक हटाएँ"
 
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Left 90°"
+msgstr "90° बाएँ घुमाएँ"
+
+#: src/studio/commands.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate Right 90°"
+msgstr "90° दाएँ घुमाएँ"
+
 #: src/studio/commands.rs
 msgid "Type"
 msgstr "टेक्स्ट"
@@ -8517,14 +8525,6 @@ msgstr "घुमाने का एंगल"
 #: src/studio/layout.rs src/studio/trace_ui.rs
 msgid "Apply"
 msgstr "लागू करें"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Left 90°"
-msgstr "90° बाएँ घुमाएँ"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate Right 90°"
-msgstr "90° दाएँ घुमाएँ"
 
 #: src/studio/layout.rs
 msgid "Shape Modes"
