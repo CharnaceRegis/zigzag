@@ -307,6 +307,10 @@ msgstr "Fondi segmenti di filza"
 msgid "Make Redwork"
 msgstr "Crea redwork"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Make Filled Shape"
+msgstr "Crea forma piena"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Semplifica…"
@@ -8155,6 +8159,22 @@ msgstr[1] "Redwork creato con {n} linee."
 #: src/studio/layout.rs
 msgid "Couldn't make redwork: {error}"
 msgstr "Impossibile creare il redwork: {error}"
+
+#: src/studio/layout.rs
+msgid "Made {n} filled shape."
+msgid_plural "Made {n} filled shapes."
+msgstr[0] "{n} forma piena creata."
+msgstr[1] "{n} forme piene create."
+
+#: src/studio/layout.rs
+msgid "Left {n} line as it was."
+msgid_plural "Left {n} lines as they were."
+msgstr[0] "{n} linea lasciata com’era."
+msgstr[1] "{n} linee lasciate com’erano."
+
+#: src/studio/layout.rs
+msgid "Couldn't make a filled shape: {error}"
+msgstr "Impossibile creare la forma piena: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

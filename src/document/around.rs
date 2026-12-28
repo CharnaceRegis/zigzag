@@ -742,40 +742,40 @@ impl Document {
     pub(super) fn group_around(&self, idx: &[usize]) -> Result<Option<String>> {
         let doc = svg::parse_xml(&self.xml).context("parsing document")?;
         let by_id = super::elements_by_id(&doc);
-        let node = |i: &usize| by_id.get(self.shapes[*i].id.as_str()).copied();
-        let picked: HashSet<_> = idx.iter().filter_map(node).collect();
-        let Some(first) = idx.first().and_then(node) else {
-            return Ok(None);
-        };
+        let nodes: Vec<_> = self.shapes.iter().map(|s| by_id.get(s.id.as_str()).copied()).collect();
+        Ok(self.group_around_in(&nodes, idx))
+    }
+
+    /// [`Document::group_around`] in a file that's been read already:
+    /// `nodes` are the objects' elements in it.
+    pub(super) fn group_around_in(&self, nodes: &[Option<roxmltree::Node>], idx: &[usize]) -> Option<String> {
+        let picked: HashSet<_> = idx.iter().filter_map(|&i| nodes[i]).collect();
+        let first = idx.first().and_then(|&i| nodes[i])?;
+        let root = first.document().root_element();
         let up: Vec<roxmltree::Node> = first
             .ancestors()
             .skip(1)
-            .take_while(|a| a.is_element() && *a != doc.root_element())
+            .take_while(|a| a.is_element() && *a != root)
             .collect();
         // (In a <symbol>, say: not a place to draw in.)
         if up.iter().any(|a| a.tag_name().name() != "g") {
-            return Ok(None);
+            return None;
         }
         let inside = |a: roxmltree::Node, g: roxmltree::Node| {
             a.range().start >= g.range().start && a.range().end <= g.range().end
         };
-        let others: Vec<roxmltree::Node> = (0..self.shapes.len())
-            .filter_map(|i| node(&i))
-            .filter(|n| !picked.contains(n))
-            .collect();
         let traced = |g: &roxmltree::Node| {
             g.ancestors().any(|a| a.attribute("id").is_some_and(|id| self.traces.contains(id)))
         };
-        Ok(up
-            .into_iter()
+        up.into_iter()
             .find(|g| {
                 picked.iter().all(|n| inside(*n, *g))
-                    && others.iter().any(|n| inside(*n, *g))
+                    && nodes.iter().flatten().any(|n| inside(*n, *g) && !picked.contains(n))
                     && !traced(g)
                     && g.attribute("id").is_some_and(|id| !super::lettering::has_type_tokens(id))
             })
             .and_then(|g| g.attribute("id"))
-            .map(str::to_string))
+            .map(str::to_string)
     }
 
     /// The pieces among `indices` that still know the design they were put

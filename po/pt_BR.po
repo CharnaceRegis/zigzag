@@ -307,6 +307,10 @@ msgstr "Mesclar segmentos de corrido"
 msgid "Make Redwork"
 msgstr "Criar redwork"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Make Filled Shape"
+msgstr "Criar forma preenchida"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Simplificar…"
@@ -8155,6 +8159,22 @@ msgstr[1] "Redwork criado com {n} linhas."
 #: src/studio/layout.rs
 msgid "Couldn't make redwork: {error}"
 msgstr "Não foi possível criar o redwork: {error}"
+
+#: src/studio/layout.rs
+msgid "Made {n} filled shape."
+msgid_plural "Made {n} filled shapes."
+msgstr[0] "{n} forma preenchida criada."
+msgstr[1] "{n} formas preenchidas criadas."
+
+#: src/studio/layout.rs
+msgid "Left {n} line as it was."
+msgid_plural "Left {n} lines as they were."
+msgstr[0] "{n} linha ficou como estava."
+msgstr[1] "{n} linhas ficaram como estavam."
+
+#: src/studio/layout.rs
+msgid "Couldn't make a filled shape: {error}"
+msgstr "Não foi possível criar a forma preenchida: {error}"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

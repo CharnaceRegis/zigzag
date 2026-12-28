@@ -148,7 +148,7 @@ const BY_HAND: &[(&str, &str)] = &[
 
 /// Where each of `set_object`'s settings is in the window.
 const SETTINGS: &[(&str, &str)] = &[
-    ("kind", "The stitch type tiles at the top of the **Stitch** panel, or **Stitch › Stitch Type**, where each type's key is shown."),
+    ("kind", "The stitch type tiles at the top of the **Stitch** panel, or **Stitch › Stitch Type**, where each type's key is shown. A line has to be filled before it can be sewn as a fill: **Object › Path › Make Filled Shape**."),
     ("angle", "**Stitch** panel, [[Angle]] (a fill's rows, a tartan's). Or the **Fill Angle** tool: drag across the fill. On a selected satin fill in Column mode, **Fill Angle** edits Stitch Direction and Virtual Divisions. See workflows for guided satin. Lean tilts the stitches."),
     ("direction_mm", "The **Fill Angle** tool: drag across the fill for a straight line, then drag the line's middle point to bend it, or click the line for another point. In the **Stitch** panel, the [[Row Shape]] menu at the end of the [[Angle]] row lays the line for you: [[Follow Shape]] down the middle of the shape, or [[Arc]], [[Peak]] or [[Wave]] across it ([[Flip]] turns it over). [[Straight]] takes it off."),
     ("spacing_mm", "**Stitch** panel, [[Spacing]]. On a satin, and on an appliqué's cover, the row is [[Density]]: the same setting, mm from one stitch to the next, so a smaller number is denser."),

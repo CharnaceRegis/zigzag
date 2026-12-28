@@ -6318,7 +6318,8 @@ impl Studio {
         };
         let release = compound && self.ed.doc.lettering(i).is_none();
         let merge = self.action_enabled(A::MergeRuns);
-        if release || merge {
+        let fill = self.action_enabled(A::MakeFilledShape);
+        if release || merge || fill {
             menu_separator(ui);
             if release
                 && self.action_row(
@@ -6332,6 +6333,11 @@ impl Studio {
             }
             if merge
                 && self.action_row(ui, A::MergeRuns, tr("Merge Run Segments"), RowIcon::None)
+            {
+                return;
+            }
+            if fill
+                && self.action_row(ui, A::MakeFilledShape, tr("Make Filled Shape"), RowIcon::None)
             {
                 return;
             }
@@ -9444,6 +9450,33 @@ mod tests {
         h.get_by_label("Merge Run Segments").click();
         h.run_steps(2);
         assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+    }
+
+    #[test]
+    fn lines_are_filled_from_the_object_menu() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 60 40">
+            <path id="over" d="M10 10 H40" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="round" d="M40 25 V10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="back" d="M10 10 L40 25" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        let menu = |sel: &[usize]| {
+            let mut s = Studio::with_file(None, None);
+            s.set_document(zigzag::document::Document::from_svg(svg, "triangle", None).unwrap());
+            s.set_selection(sel);
+            let mut h = Harness::builder()
+                .with_size(Vec2::new(600.0, 600.0))
+                .build_ui_state(|ui, s: &mut Studio| s.object_menu_items(ui, None), s);
+            h.run_steps(2);
+            h
+        };
+        assert_eq!(menu(&[0]).query_all_by_label("Make Filled Shape").count(), 0, "one straight line");
+        let mut h = menu(&[0, 1, 2]);
+        h.get_by_label("Make Filled Shape").click();
+        h.run_steps(2);
+        let doc = &h.state().ed.doc;
+        assert_eq!(doc.shapes.len(), 1);
+        assert!(matches!(doc.shapes[0].geometry, zigzag::svg::Geometry::Fill { .. }));
         assert_eq!(h.state().sel_indices(), vec![0]);
     }
 

@@ -178,6 +178,9 @@ pub enum Action {
     /// Object › Path › Make Redwork: lines in one thread become one object,
     /// sewn in one piece, each line twice.
     MakeRedwork,
+    /// Object › Path › Make Filled Shape: lines joined end to end, closed
+    /// and filled.
+    MakeFilledShape,
     /// Stitch › Test Swatches….
     TestSwatches,
     /// Type › Create Outlines: lettering into plain paths.
@@ -483,6 +486,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                         Item(Action::ReleaseCompound, "Release Compound Path", None),
                         Item(Action::MergeRuns, "Merge Run Segments", cmd_shift(Key::J)),
                         Item(Action::MakeRedwork, "Make Redwork", None),
+                        Item(Action::MakeFilledShape, "Make Filled Shape", None),
                         Item(Action::SimplifyPath, "Simplify…", None),
                         Item(Action::RoundCorners, "Round Corners…", None),
                         Item(Action::ReversePath, "Reverse Direction", None),
@@ -983,6 +987,7 @@ pub struct MenuState {
     can_detach: bool,
     can_ripple: bool,
     can_redwork: bool,
+    can_fill_lines: bool,
     has_route_pair: bool,
     can_create_pattern: bool,
     has_sel_fill: bool,
@@ -1064,6 +1069,7 @@ impl Studio {
             can_detach: has_removable_outline || sel.iter().any(|&i| self.ed.doc.shapes[i].outline),
             can_ripple: self.ed.doc.can_make_ripple(&subjects),
             can_redwork: self.ed.doc.can_make_redwork(&subjects),
+            can_fill_lines: self.ed.doc.can_make_filled_shape(&subjects),
             has_route_pair,
             can_create_pattern,
             has_sel_fill,
@@ -1172,6 +1178,7 @@ impl Studio {
             Action::DetachOutline => ms.can_detach,
             Action::MakeRipple => ms.can_ripple,
             Action::MakeRedwork => ms.can_redwork,
+            Action::MakeFilledShape => ms.can_fill_lines,
             Action::RemoveOutline => ms.has_removable_outline,
             Action::NextTab | Action::PreviousTab => self.tab_count() > 1,
             Action::Kind(Kind::Photo) => ms.has_sel_photo,
@@ -1325,6 +1332,7 @@ impl Studio {
                 self.ed.doc.shapes[i].outline || self.outline_index(i).is_some()),
             Action::MakeRipple => self.ed.doc.can_make_ripple(&self.subjects()),
             Action::MakeRedwork => self.ed.doc.can_make_redwork(&self.subjects()),
+            Action::MakeFilledShape => self.ed.doc.can_make_filled_shape(&self.subjects()),
             Action::RemoveOutline => {
                 let subjects = self.subjects();
                 if subjects.is_empty() {
@@ -1704,6 +1712,7 @@ impl Studio {
             Action::ReversePath => self.reverse_paths(),
             Action::MergeRuns => self.merge_runs_selected(),
             Action::MakeRedwork => self.make_redwork_selected(),
+            Action::MakeFilledShape => self.make_filled_shape_selected(),
             Action::TestSwatches => self.open_swatch_dialog(),
             Action::CreateOutlines => self.create_outlines(),
             Action::ConvertToText => self.convert_to_text(),
@@ -2323,6 +2332,52 @@ mod tests {
         s.run_tool("redo", &serde_json::json!({}));
         assert_eq!(s.ed.doc.shapes.len(), 2);
         assert!(s.ed.doc.shapes[0].params.is_redwork());
+    }
+
+    #[test]
+    fn make_filled_shape_is_one_undo_step_and_its_shape_takes_satin() {
+        let mut s = crate::app::Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40">
+            <g fill="none" stroke="#cc0000" stroke-width="0.3">
+            <line id="top" x1="20" y1="10" x2="60" y2="10"/><path id="left" d="M20 16 A3 3 0 0 1 20 10"/>
+            <line id="bottom" x1="20" y1="16" x2="60" y2="16"/><path id="right" d="M60 10 A3 3 0 0 1 60 16"/>
+            <path id="stray" d="M5 30 H70"/></g>
+            <rect id="patch" x="2" y="2" width="6" height="6" fill="#885533"/>
+        </svg>"##;
+        s.set_document(zigzag::document::Document::from_svg(svg, "slot", None).unwrap());
+        let on = |s: &crate::app::Studio, a: Action| {
+            let on = s.action_enabled(a);
+            assert_eq!(on, s.action_enabled_with(a, &s.menu_state()), "{a:?}");
+            on
+        };
+        let offered = |s: &crate::app::Studio| on(s, Action::MakeFilledShape);
+        assert!(!offered(&s), "nothing selected");
+        for (i, may, what) in [(5, false, "a fill"), (4, false, "a straight line"), (1, true, "an arc")] {
+            s.set_selection(&[i]);
+            assert_eq!(offered(&s), may, "{what}");
+        }
+        s.set_selection(&[0, 1, 2, 3, 4, 5]);
+        assert!(offered(&s));
+        s.run_action(Action::MakeFilledShape);
+        assert_eq!(s.ed.doc.shapes.len(), 3, "the shape, the stray line and the patch");
+        assert_eq!(s.sel_indices(), vec![0], "the shape is what's selected");
+        assert_eq!(s.ws.status, "Made 1 filled shape. Left 1 line as it was.");
+        assert_eq!(s.ed.undo.len(), 1, "one undo step");
+        // Filled now, it can be sewn as any fill is, or as satin across it.
+        assert!(on(&s, Action::Kind(Kind::Fill)) && on(&s, Action::Kind(Kind::Satin)));
+        s.run_action(Action::Kind(Kind::Satin));
+        assert_eq!(s.ed.doc.shapes[0].params.kind, Some(Kind::Satin));
+        assert!(!offered(&s), "it's a fill already");
+        for _ in 0..2 {
+            s.run_tool("undo", &serde_json::json!({}));
+        }
+        assert_eq!(s.ed.doc.shapes.len(), 6, "the lines again");
+        // Lines that go round nothing stay, and it says so.
+        s.set_selection(&[0, 4]);
+        assert!(offered(&s));
+        s.run_action(Action::MakeFilledShape);
+        assert_eq!(s.ed.doc.shapes.len(), 6);
+        assert!(s.ws.status.contains("don't go round anything"), "{}", s.ws.status);
     }
 
     #[test]

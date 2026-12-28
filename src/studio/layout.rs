@@ -827,6 +827,27 @@ impl Studio {
         }
     }
 
+    /// Object › Path › Make Filled Shape: the selected lines joined end to
+    /// end, closed and filled.
+    pub fn make_filled_shape_selected(&mut self) {
+        let idx = self.subjects();
+        let (mut made, mut left) = (Vec::new(), 0);
+        match self.structural(|d| {
+            (made, left) = d.make_filled_shape(&idx)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                self.set_selection(&made);
+                self.ws.status = trn!("Made {n} filled shape.", "Made {n} filled shapes.", n = made.len());
+                if left > 0 {
+                    self.ws.status.push(' ');
+                    self.ws.status += &trn!("Left {n} line as it was.", "Left {n} lines as they were.", n = left);
+                }
+            }
+            Err(e) => self.ws.status = tr!("Couldn't make a filled shape: {error}", error = format!("{e:#}")),
+        }
+    }
+
     /// The Merge Run Segments error window, with only OK / Enter / Escape
     /// to close it.
     pub fn merge_error_window(&mut self, ctx: &egui::Context) {

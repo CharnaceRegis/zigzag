@@ -24,6 +24,7 @@ mod columns;
 mod cut;
 mod edit;
 mod effects;
+mod filled;
 mod glyphs;
 mod groups;
 pub mod lettering;

@@ -21,6 +21,14 @@
   and the thread finds its way again, and a Start point can go on any of
   them. For a drawing that's already one object, choose **Redwork** beside
   Single, Double and Triple under **Passes**. Agents can do the same.
+- **Object › Path › Make Filled Shape** turns loose lines and arcs into a
+  shape you can fill, for outlines drawn in a CAD program. Select the
+  pieces and it joins them end to end, closes them and fills them in one
+  step, and then you can choose any stitch type, satin across the shape
+  included. Gaps up to 3 mm are bridged, lines drawn twice are taken once,
+  and an outline inside another in the same thread becomes a hole. Several
+  shapes can be made at once, and one line that isn't straight will do.
+  It's in the right-click menu too.
 - New thread chart: **New brothread Polyester**, 166 solid colors read from
   New brothread's own color cards and spool photos: the 40, 63 and 80 sets,
   and 25 more from the 5000 m spools. Threads keep the numbers on your
