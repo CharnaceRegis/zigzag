@@ -252,6 +252,8 @@ pub struct Studio {
     pub(crate) themes: crate::themes::ThemeCatalog,
     /// Watches the Linux desktop's light/dark preference for live updates.
     pub(crate) theme_watcher: Option<crate::theme::SystemThemeWatcher>,
+    /// True when ZigZag draws its own integrated title bar (Linux).
+    pub(crate) custom_titlebar: bool,
 }
 
 impl Studio {
@@ -308,6 +310,7 @@ impl Studio {
             s.themes = crate::themes::ThemeCatalog::load();
         }
         s.theme_watcher = crate::theme::SystemThemeWatcher::start(cc.egui_ctx.clone());
+        s.custom_titlebar = crate::chrome::use_custom_titlebar();
         // (An open menu is what's at a point on it, for assistive tools.)
         cc.egui_ctx.add_plugin(crate::popup_order::PopupsOnTop);
         // (Another version than opened here last: it says so once, in the
@@ -1014,6 +1017,7 @@ impl Studio {
             sync: Default::default(),
             themes: crate::themes::ThemeCatalog::in_memory(),
             theme_watcher: None,
+            custom_titlebar: false,
             remote: None,
             agents: Default::default(),
         };
@@ -2259,7 +2263,10 @@ impl eframe::App for Studio {
         }
     }
 
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        if self.custom_titlebar {
+            crate::chrome::release_press_taken_by_os(ctx, raw_input);
+        }
         immediate_scrolling(&mut raw_input.events);
         self.file_dialog_holds_input(raw_input);
     }
@@ -3024,6 +3031,19 @@ impl Studio {
             let grab = ui.style().interaction.resize_grab_radius_side;
             ui.style_mut().interaction.resize_grab_radius_side =
                 crate::dock::grab_radius(&ctx, grab);
+            // (The window's edge to resize it by, beside the dock and not
+            // over its scroll bar. Its own panel: the dock keeps its width.)
+            if self.custom_titlebar && side == Place::Right && resizable {
+                let edge = crate::chrome::right_resize_margin(&ctx);
+                if edge > 0.0 {
+                    egui::Panel::right("right-dock-edge")
+                        .exact_size(edge)
+                        .resizable(false)
+                        .show_separator_line(false)
+                        .frame(egui::Frame::new().fill(pal.dock))
+                        .show(ui, |_| {});
+                }
+            }
             let shown = panel
                 .frame(egui::Frame::new().fill(pal.dock))
                 .show(ui, |ui| {
@@ -3170,6 +3190,9 @@ impl Studio {
         // however it was asked.
         self.after_ws();
         self.apply_ws_cursor(&ctx);
+        if self.custom_titlebar {
+            crate::chrome::window_chrome(ui);
+        }
         crate::profile::mark("undo+session");
         crate::profile::end();
     }
