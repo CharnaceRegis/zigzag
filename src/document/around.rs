@@ -754,8 +754,11 @@ impl Document {
             applique: None,
             background: Some(margin),
         };
-        let color = self.shapes.first().map_or([0x8a, 0x86, 0x7c], |s| s.color);
-        let first = self.shapes.first().map(|s| s.uid);
+        // (A basting box stays first: it holds the fabric for all the rest.)
+        let basting = self.basting_box();
+        let first = (0..self.shapes.len()).find(|&i| Some(i) != basting).map(|i| &self.shapes[i]);
+        let color = first.or(self.shapes.first()).map_or([0x8a, 0x86, 0x7c], |s| s.color);
+        let first = first.map(|s| s.uid);
         let paint = format!(
             "fill=\"#000\" fill-rule=\"evenodd\" stroke=\"none\" {LINK}=\"{}\"",
             xml_escape(&link.text())
@@ -795,13 +798,19 @@ impl Document {
         })
     }
 
-    /// What a Background goes round: every object that's sewn.
+    /// What a Background goes round: every object that's sewn. Not a basting
+    /// box, which goes round the design itself, to be pulled out after: cut
+    /// out solid, it would take all of the Background with it.
     fn on_background(&self) -> Vec<usize> {
-        (0..self.shapes.len()).filter(|&i| !self.shapes[i].background && sewn(&self.shapes[i])).collect()
+        let basting = self.basting_box();
+        (0..self.shapes.len())
+            .filter(|&i| Some(i) != basting && !self.shapes[i].background && sewn(&self.shapes[i]))
+            .collect()
     }
 
     /// The objects (by uid) sewn with a Background, which it's drawn again
-    /// for when there are others.
+    /// for when there are others. (Asked every frame: with no reading of the
+    /// file to tell a basting box, which is among them.)
     fn sewn_on_background(&self) -> impl Iterator<Item = usize> + '_ {
         self.shapes.iter().filter(|s| !s.background && sewn(s)).map(|s| s.uid)
     }
@@ -2482,6 +2491,29 @@ mod tests {
         d.delete(named(&d, "Background")).unwrap();
         d.settings.set_hoop(Hoop::rect(200.0, 100.0), None);
         assert!(!d.background_behind() && !d.follow_background().unwrap());
+    }
+
+    /// A basting box holds the fabric for all of it: the Background is sewn
+    /// after it and fills what's in it, whichever was added first.
+    #[test]
+    fn a_background_and_a_basting_box_keep_out_of_each_others_way() {
+        use crate::hoop::Hoop;
+        for basted_first in [true, false] {
+            let mut d = doc(LEAF);
+            d.settings.set_hoop(Hoop::rect(100.0, 100.0), None);
+            if basted_first {
+                d.add_basting_box(3.0).unwrap();
+            }
+            d.add_background(BACKGROUND_MARGIN, BACKGROUND_GAP).unwrap();
+            d.add_basting_box(3.0).unwrap();
+            assert_eq!(names(&d), ["basting_box", "Background", "leaf"], "{basted_first}");
+            assert_eq!(rings(&d, "Background").len(), 2, "round the leaf alone");
+            let Geometry::Stroke { lines, .. } = &d.shapes[0].geometry else { panic!("a line") };
+            let mut b = Bounds::empty();
+            lines[0].0.iter().for_each(|&p| b.add(p));
+            let bg = bounds(&d, "Background");
+            assert!([bg.min.x - b.min.x, b.max.y - bg.max.y].iter().all(|by| (9.0..=21.0).contains(by)), "just outside it: {b:?} {bg:?}");
+        }
     }
 
     /// Object › Add Background: the hoop's field 5 mm in, everything on it
