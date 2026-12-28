@@ -6969,6 +6969,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "Arrastra el marcador de la forma hasta donde deba estar el centro de los círculos"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Puntada E"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Puntada V"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "Púas rectas, perpendiculares a la línea"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "Una V cada cierto trecho, abierta hacia la línea"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "Distancia entre las púas"
 
@@ -6979,6 +6995,66 @@ msgstr "Púa"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Longitud de púa"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "Lado de púas"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "Normal"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "Invertido"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "Púas en el lado habitual de la línea"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "Púas en el otro lado de la línea"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "Fuera"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "Las púas apuntan hacia dentro de la forma"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "Las púas apuntan hacia fuera de la forma"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "Pasadas línea"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "Cuántas veces se cose cada puntada antes de la siguiente, también las de las V"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "Cuántas veces se cose cada puntada a lo largo de la línea antes de la siguiente"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "Pasadas púa"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "Cuántas veces se cose cada púa, ida y vuelta"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "Las puntadas a lo largo de la línea y el ancho de cada V en la línea"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "Las puntadas a lo largo de la línea, entre las púas"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -7067,14 +7143,6 @@ msgstr "Borda con el prensatelas de couching \"Y\" y la lana enhebrada en él, a
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Puntada de cubierta"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "Puntada E"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "Puntada V"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7721,10 +7789,6 @@ msgstr "Ambos"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "El inicio y el final siguen la dirección del relleno"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "Fuera"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

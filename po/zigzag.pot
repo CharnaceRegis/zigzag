@@ -6966,6 +6966,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr ""
 
@@ -6975,6 +6991,66 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Prong length"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -7063,14 +7139,6 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "V stitch"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -7717,10 +7785,6 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Outside"
 msgstr ""
 
 #: src/studio/dock.rs

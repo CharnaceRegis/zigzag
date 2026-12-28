@@ -6967,6 +6967,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "Træk mærket i formen derhen, hvor cirklerne skal have deres centrum"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E-sting"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V-sting"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "Lige tænder, vinkelret på linjen"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "Et V med jævne mellemrum, åbent mod linjen"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "Afstand mellem tænderne"
 
@@ -6977,6 +6993,66 @@ msgstr "Tand"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Tandlængde"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "Tandside"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "Normal"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "Vendt"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "Tænder på den sædvanlige side af linjen"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "Tænder på den anden side af linjen"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "Udenfor"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "Tænderne peger ind i formen"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "Tænderne peger ud af formen"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "Linje gentaget"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "Hvor mange gange hvert sting sys før det næste, også V’ernes"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "Hvor mange gange hvert sting langs linjen sys før det næste"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "Tand gentaget"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "Hvor mange gange hver tand sys, ind og tilbage"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "Stingene langs linjen, og hvor bredt hvert V er ved linjen"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "Stingene langs linjen, mellem tænderne"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -7065,14 +7141,6 @@ msgstr "Sy med couchingfoden \"Y\" og garnet trukket igennem den, med 350 sting 
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Dæksting"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "E-sting"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "V-sting"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7719,10 +7787,6 @@ msgstr "Begge"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "Start og slut følger fyldretningen"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "Udenfor"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

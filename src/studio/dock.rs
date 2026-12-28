@@ -7089,6 +7089,21 @@ impl Studio {
         let mut distance = None;
         let mut gap_to: Option<Option<f64>> = None;
         let mut margin_to: Option<f64> = None;
+        // (A blanket stitch's prongs: the way an open line of them goes, end
+        // to end, and which side they're on.)
+        let prongs = {
+            let s = &self.ed.doc.shapes[i];
+            let along = match &s.geometry {
+                Geometry::Stroke { lines, .. } if !lines.iter().any(|(l, c)| design::goes_round(l, *c)) => {
+                    let ends = lines.first().and_then(|(l, _)| Some((*l.first()?, *l.last()?)));
+                    let way = ends.map_or(Vec2::X, |(a, b)| Vec2::new((b.x - a.x) as f32, (b.y - a.y) as f32));
+                    Some(if way.length() > 1e-3 { way } else { Vec2::X })
+                }
+                _ => None,
+            };
+            let blanket = s.params.kind == Some(Kind::Blanket);
+            (along, if blanket { design::prong_side(s) } else { zigzag::params::ProngSide::Inside })
+        };
         let pr = &mut self.ed.doc.shapes[i].params;
         let warnings = if matches!(current, Kind::Fill | Kind::Motif) && !mixed.has(Setting::Motif) {
             design::shape_motif(pr).map(|m| {
@@ -7648,15 +7663,32 @@ impl Studio {
                 }
             }
             Kind::Blanket => {
+                use zigzag::params::{BlanketStitch, ProngSide};
                 if fm.basic() {
+                    fm.row(tr("Stitch"), |ui, _| {
+                        let mut stitch = pr.blanket_stitch();
+                        if mixed_choice(&mixed, Setting::BlanketStitch, |many| theme::segmented_tips_of(
+                            ui,
+                            "blanket-stitch",
+                            &mut stitch,
+                            &[(BlanketStitch::E, tr("E stitch")), (BlanketStitch::V, tr("V stitch"))],
+                            &[
+                                tr("Straight prongs, square to the line"),
+                                tr("A V every so often, open at the line"),
+                            ],
+                            many)) {
+                            pr.blanket_stitch = (stitch != BlanketStitch::E).then_some(stitch);
+                        }
+                    });
+                    let (spacing, width) = (pr.blanket_default_spacing(), pr.blanket_default_width());
                     set_row(
                         fm,
                         &mixed,
                         Setting::Spacing,
                         tr("Spacing"),
                         &mut pr.spacing,
-                        defaults::BLANKET_SPACING,
-                        1.0..=6.0,
+                        spacing,
+                        defaults::BLANKET_SPACING_MM,
                         " mm",
                         0.1,
                         tr("Distance between prongs"),
@@ -7667,11 +7699,86 @@ impl Studio {
                         Setting::Width,
                         tr("Prong"),
                         &mut pr.width,
-                        defaults::BLANKET_WIDTH,
+                        width,
                         0.8..=6.0,
                         " mm",
                         0.1,
                         tr("Prong length"),
+                    );
+                    let (along, mut side) = prongs;
+                    fm.row(tr("Prong side"), |ui, _| {
+                        let (names, tips) = if along.is_some() {
+                            (
+                                [tr("Normal"), tr("Flipped")],
+                                [tr("Prongs on their usual side of the line"), tr("Prongs on the other side of the line")],
+                            )
+                        } else {
+                            ([tr("Inside"), tr("Outside")], [tr("Prongs point into the shape"), tr("Prongs point out of the shape")])
+                        };
+                        if mixed_choice(&mixed, Setting::ProngSide, |many| theme::segmented_icons_of(
+                            ui,
+                            "prong-side",
+                            &mut side,
+                            &[(ProngSide::Inside, names[0]), (ProngSide::Outside, names[1])],
+                            &tips,
+                            Some(&|p, r, side, c| draw_prong_side(p, r, side, along, c)),
+                            many)) {
+                            pr.prong_side = Some(side);
+                        }
+                    });
+                }
+                if fm.advanced(pr.blanket_passes.is_some() || mixed.has(Setting::BlanketPasses)) {
+                    fm.row(tr("Run passes"), |ui, _| {
+                        let mut n = pr.blanket_passes.unwrap_or(1);
+                        let tip = if pr.blanket_stitch() == BlanketStitch::V {
+                            tr("How many times each stitch is sewn before the next, the Vs' too")
+                        } else {
+                            tr("How many times each stitch along the line is sewn before the next")
+                        };
+                        if mixed_choice(&mixed, Setting::BlanketPasses, |many| theme::segmented_tips_of(
+                            ui,
+                            "blanket-passes",
+                            &mut n,
+                            &[(1, "1×"), (3, "3×"), (5, "5×")],
+                            &[tip; 3],
+                            many)) {
+                            pr.blanket_passes = (n != 1).then_some(n);
+                        }
+                    });
+                }
+                if pr.blanket_stitch() == BlanketStitch::E
+                    && fm.advanced(pr.prong_strokes.is_some() || mixed.has(Setting::ProngStrokes))
+                {
+                    fm.row(tr("Stroke passes"), |ui, _| {
+                        let mut n = pr.prong_strokes.unwrap_or(1);
+                        if mixed_choice(&mixed, Setting::ProngStrokes, |many| theme::segmented_tips_of(
+                            ui,
+                            "prong-strokes",
+                            &mut n,
+                            &[(1, "1×"), (2, "2×"), (3, "3×")],
+                            &[tr("How many times each prong is sewn, in and back"); 3],
+                            many)) {
+                            pr.prong_strokes = (n != 1).then_some(n);
+                        }
+                    });
+                }
+                if fm.advanced(pr.blanket_pitch.is_some() || mixed.has(Setting::BlanketPitch)) {
+                    let (pitch, v) = (pr.blanket_default_pitch(), pr.blanket_stitch() == BlanketStitch::V);
+                    set_row(
+                        fm,
+                        &mixed,
+                        Setting::BlanketPitch,
+                        tr("Stitch length"),
+                        &mut pr.blanket_pitch,
+                        pitch,
+                        defaults::BLANKET_PITCH_MM,
+                        " mm",
+                        0.1,
+                        if v {
+                            tr("The stitches along the line, and how wide each V is at the line")
+                        } else {
+                            tr("The stitches along the line, between the prongs")
+                        },
                     );
                 }
             }
@@ -10822,6 +10929,87 @@ mod tests {
             h.state_mut().set_selection(&[0]);
             h.run_steps(10);
             assert!(brush(&h), "compact={compact}");
+        }
+    }
+
+    /// PE-Design's settings of an E or a V stitch are rows of their own;
+    /// only an E stitch's prongs have a count.
+    #[test]
+    fn a_blankets_side_passes_and_strokes_are_set_in_the_panel() {
+        use egui::accesskit::Role;
+        use egui_kittest::kittest::Queryable;
+        use zigzag::params::ProngSide;
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 60 40">
+            <rect id="a_blanket" x="5" y="5" width="20" height="20" fill="#198874"/>
+            <path id="b_blanket" fill="none" stroke="#198874" d="M35 5H55"/>
+        </svg>"##;
+        let doc = zigzag::document::Document::from_svg(svg, "blankets", None).unwrap();
+        let mut h = compact_harness(PanelId::Stitch, doc);
+        h.state_mut().prefs.compact = false;
+        h.state_mut().dock.heights[PanelId::Stitch.index()] = Some(800.);
+        // With the advanced settings put away, one that's been changed shows.
+        h.state_mut().prefs.advanced = false;
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(10);
+        assert!(h.query_by_label("Prong side").is_some());
+        assert!(h.query_by_label("Run passes").is_none() && h.query_by_label("Stroke passes").is_none());
+        h.state_mut().ed.doc.shapes[0].params.blanket_passes = Some(3);
+        h.run_steps(4);
+        assert!(h.query_by_label("Run passes").is_some() && h.query_by_label("Stroke passes").is_none());
+        h.state_mut().ed.doc.shapes[0].params.blanket_passes = None;
+        h.state_mut().prefs.advanced = true;
+        for (i, sides) in [(0, ["Inside", "Outside"]), (1, ["Normal", "Flipped"])] {
+            h.state_mut().set_selection(&[i]);
+            h.run_steps(10);
+            // (Run passes' 1× and 3×, then Stroke passes'.)
+            let mut click = |label: &str, nth: usize| {
+                h.get_all_by_label(label).nth(nth).unwrap().click();
+                h.run_steps(6);
+                let p = &h.state().ed.doc.shapes[i].params;
+                (p.prong_side, p.blanket_passes, p.prong_strokes)
+            };
+            assert_eq!(click(sides[1], 0), (Some(ProngSide::Outside), None, None));
+            assert_eq!(click("3×", 0), (Some(ProngSide::Outside), Some(3), None));
+            assert_eq!(click("3×", 1), (Some(ProngSide::Outside), Some(3), Some(3)));
+            assert_eq!(click("1×", 0), (Some(ProngSide::Outside), None, Some(3)));
+            assert_eq!(click(sides[0], 0), (Some(ProngSide::Inside), None, Some(3)));
+            click("V stitch", 0);
+            assert!(h.query_by_role_and_label(Role::Tab, "2×").is_none());
+        }
+    }
+
+    /// E stitch or V stitch, for every blanket stitch selected: what's set
+    /// of its spacing stays, what isn't is that stitch's own.
+    #[test]
+    fn a_blankets_stitch_row_makes_it_a_v_stitch_and_back() {
+        use egui::accesskit::Role;
+        use zigzag::params::BlanketStitch;
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 60 40">
+            <rect id="a_blanket" x="5" y="5" width="20" height="20" fill="#198874"/>
+            <rect id="b_blanket_s=3" x="35" y="5" width="20" height="20" fill="#198874"/>
+        </svg>"##;
+        for compact in [false, true] {
+            let doc = zigzag::document::Document::from_svg(svg, "blankets", None).unwrap();
+            let mut h = compact_harness(PanelId::Stitch, doc);
+            h.state_mut().prefs.compact = compact;
+            h.state_mut().set_selection(&[0, 1]);
+            h.run_steps(10);
+            let set = |h: &Harness<'_, Studio>| [0, 1].map(|i| {
+                let p = &h.state().ed.doc.shapes[i].params;
+                (p.blanket_stitch, p.spacing)
+            });
+            let before = set(&h);
+            assert_eq!(before, [(None, None), (None, Some(3.0))]);
+            for (label, stitch) in [("V stitch", Some(BlanketStitch::V)), ("E stitch", None)] {
+                h.get_by_role_and_label(Role::Tab, label).click();
+                h.run_steps(6);
+                assert_eq!(set(&h), [(stitch, None), (stitch, Some(3.0))], "compact={compact}");
+            }
+            for _ in 0..2 {
+                h.state_mut().run_action(crate::commands::Action::Undo);
+                h.run_steps(4);
+            }
+            assert_eq!(set(&h), before);
         }
     }
 

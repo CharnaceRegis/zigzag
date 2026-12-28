@@ -7304,6 +7304,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "Перетягніть позначку у фігурі туди, де має бути центр кіл"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E-стібок"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V-стібок"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "Прямі зубці, перпендикулярні до лінії"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "V через рівні проміжки, розкрита до лінії"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "Крок між зубцями"
 
@@ -7314,6 +7330,66 @@ msgstr "Зубець"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Довжина зубця"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "Бік зубців"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "Звичайний"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "Навпаки"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "Зубці на звичайному боці лінії"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "Зубці на іншому боці лінії"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "Ззовні"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "Зубці спрямовані всередину фігури"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "Зубці спрямовані назовні фігури"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "Проходи лінії"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "Скільки разів прошивається кожен стібок перед наступним, і стібки V теж"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "Скільки разів прошивається кожен стібок уздовж лінії перед наступним"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "Проходи зубця"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "Скільки разів прошивається кожен зубець, туди й назад"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "Стібки вздовж лінії та ширина кожної V біля лінії"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "Стібки вздовж лінії, між зубцями"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -7402,14 +7478,6 @@ msgstr "Вишивайте з лапкою для пришивання пряж�
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Стібок покриття"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "E-стібок"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "V-стібок"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -8062,10 +8130,6 @@ msgstr "Обидва"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "Початок і кінець відповідають напрямку заповнення"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "Ззовні"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

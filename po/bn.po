@@ -6969,6 +6969,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "আকৃতির চিহ্নটি টেনে বৃত্তগুলোর কেন্দ্র যেখানে হবে সেখানে নিন"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E স্টিচ"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V স্টিচ"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "সোজা দাঁত, রেখার সঙ্গে সমকোণে"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "কিছুটা পরপর একটি V, রেখার দিকে খোলা"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "কাঁটার মাঝের দূরত্ব"
 
@@ -6979,6 +6995,66 @@ msgstr "কাঁটা"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "কাঁটার দৈর্ঘ্য"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "দাঁতের পাশ"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "স্বাভাবিক"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "উল্টো"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "দাঁত রেখার স্বাভাবিক পাশে"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "দাঁত রেখার অন্য পাশে"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "বাইরে"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "দাঁত আকৃতির ভেতরের দিকে"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "দাঁত আকৃতির বাইরের দিকে"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "রেখা কতবার"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "পরের সেলাইয়ের আগে প্রতিটি সেলাই কতবার হয়, V-এর সেলাইও"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "পরের সেলাইয়ের আগে রেখা বরাবর প্রতিটি সেলাই কতবার হয়"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "দাঁত কতবার"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "প্রতিটি দাঁত কতবার সেলাই হয়, যাওয়া ও ফেরা"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "রেখা বরাবর সেলাই, আর রেখায় প্রতিটি V কতটা চওড়া"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "দাঁতের মাঝে, রেখা বরাবর সেলাই"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -7067,14 +7143,6 @@ msgstr "কাউচিং ফুট \"Y\" দিয়ে, তার মধ্�
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "কভার স্টিচ"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "E স্টিচ"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "V স্টিচ"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7721,10 +7789,6 @@ msgstr "উভয়"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "শুরু ও শেষ ভরাটের দিক অনুসরণ করে"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "বাইরে"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

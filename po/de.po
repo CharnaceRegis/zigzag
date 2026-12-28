@@ -6967,6 +6967,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "Ziehe die Markierung in der Form dorthin, wo die Mitte der Kreise liegen soll"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E-Stich"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V-Stich"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "Gerade Zacken, im rechten Winkel zur Linie"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "In regelmäßigen Abständen ein V, zur Linie hin offen"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "Abstand zwischen den Zacken"
 
@@ -6977,6 +6993,66 @@ msgstr "Zacke"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Zackenlänge"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "Zackenseite"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "Normal"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "Gespiegelt"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "Zacken auf der üblichen Seite der Linie"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "Zacken auf der anderen Seite der Linie"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "Außen"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "Zacken zeigen in die Form"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "Zacken zeigen aus der Form heraus"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "Linie nähen"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "Wie oft jeder Stich vor dem nächsten genäht wird, auch die der Vs"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "Wie oft jeder Stich entlang der Linie vor dem nächsten genäht wird"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "Zacken nähen"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "Wie oft jede Zacke genäht wird, hin und zurück"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "Die Stiche entlang der Linie und wie breit jedes V an der Linie ist"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "Die Stiche entlang der Linie, zwischen den Zacken"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -7065,14 +7141,6 @@ msgstr "Mit dem Couching-Stickfuß „Y“ und dem durchgefädelten Garn sticken
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Abdeckstich"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "E-Stich"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "V-Stich"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7719,10 +7787,6 @@ msgstr "Beide"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "Anfang und Ende richten sich nach der Füllrichtung"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "Außen"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

@@ -48,6 +48,23 @@
 - **Stitch › Appliqué › Add Appliqué Around** makes the same linked shape,
   filled, so the piece now follows its design when the design is moved or
   changed. Pieces made before stay as they were.
+- **Blanket** can be sewn as a **V stitch**, as an appliqué's cover can: a
+  line along the edge with a V into the shape every so often. Choose **E
+  stitch** or **V stitch** in the Stitch panel's **Stitch** row
+  (`prongs=v` in an id; `blanket_stitch` for agents). Existing Blanket
+  objects stay an E stitch.
+- **Blanket** has more settings, for E and V stitch: **Prong side** puts
+  the prongs inside the shape or outside it (or flips them to the other
+  side of an open line), **Run passes** sews each stitch of the line
+  1, 3 or 5 times before the next,
+  **Stitch length** sets the stitches along the line and how wide a V is,
+  and **Spacing** goes up to 10 mm. For E stitch, **Stroke passes** sews
+  each prong up to 3 times. The passes and Stitch length are among the
+  advanced settings. In an id: `prongside=outside`, `passes=3`,
+  `pitch=2`, `strokes=3`.
+- Changing an object from **Blanket** to another stitch type, or back, no
+  longer takes the **Spacing** with it: a blanket stitch's prongs are a few
+  times as far apart as a fill's rows, so each keeps its own.
 - Agents: `add_shape_around` and `unlink_shape`, and `around_distance_mm`
   and `around_gap_mm` in `set_object`.
 - **Object › Use as Shape Around**: select a shape you drew and the

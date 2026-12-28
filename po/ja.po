@@ -6879,6 +6879,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "図形内のマーカーを円の中心にしたい位置へドラッグします"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Eステッチ"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Vステッチ"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "線に直角な、まっすぐな突起"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "一定の間隔でV字、線の側が開く"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "突起の間隔"
 
@@ -6889,6 +6905,66 @@ msgstr "突起"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "突起の長さ"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "突起の側"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "標準"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "反転"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "線の通常の側に突起"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "線の反対側に突起"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "外側"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "突起が図形の内側を向く"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "突起が図形の外側を向く"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "線の回数"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "次の針目に進む前に各針目を縫う回数（V字も含む）"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "次の針目に進む前に線に沿った各針目を縫う回数"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "突起の回数"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "各突起を往復で縫う回数"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "線に沿ったステッチの長さと、線の位置でのV字の幅"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "突起の間の、線に沿ったステッチの長さ"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6977,14 +7053,6 @@ msgstr "カウチング押さえ「Y」に毛糸を通し、毎分350針で刺�
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "カバーステッチ"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "Eステッチ"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "Vステッチ"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7628,10 +7696,6 @@ msgstr "両端"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "始点と終点は面縫いの方向に従います"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "外側"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

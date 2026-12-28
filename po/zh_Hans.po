@@ -6879,6 +6879,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "将形状内的标记拖到圆心应在的位置"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E 字针"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V 字针"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "直齿，与线条垂直"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "每隔一段一个 V 形，开口朝向线条"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "齿之间的距离"
 
@@ -6889,6 +6905,66 @@ msgstr "齿"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "齿长"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "齿的一侧"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "正常"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "翻转"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "齿在线条的常规一侧"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "齿在线条的另一侧"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "外部"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "齿指向形状内侧"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "齿指向形状外侧"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "线条遍数"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "每一针在下一针之前缝几遍，V 形的针也一样"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "沿线条的每一针在下一针之前缝几遍"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "齿的遍数"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "每个齿往返缝几遍"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "沿线条的针距，以及每个 V 在线条处的宽度"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "齿之间沿线条的针距"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6977,14 +7053,6 @@ msgstr "使用钉线绣压脚“Y”并将毛线穿过其中，以每分钟 350 
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "包边针法"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "E 字针"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "V 字针"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7628,10 +7696,6 @@ msgstr "两端"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "起点和终点取决于填充方向"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "外部"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

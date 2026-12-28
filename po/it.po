@@ -6969,6 +6969,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "Trascina il marcatore nella forma dove deve stare il centro dei cerchi"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Punto E"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Punto V"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "Denti dritti, perpendicolari alla linea"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "Una V a intervalli regolari, aperta verso la linea"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "Distanza tra i denti"
 
@@ -6979,6 +6995,66 @@ msgstr "Dente"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Lunghezza dente"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "Lato denti"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "Normale"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "Invertito"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "Denti sul lato abituale della linea"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "Denti sull’altro lato della linea"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "Esterno"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "I denti puntano dentro la forma"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "I denti puntano fuori dalla forma"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "Passate linea"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "Quante volte viene cucito ogni punto prima del successivo, anche quelli delle V"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "Quante volte viene cucito ogni punto lungo la linea prima del successivo"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "Passate denti"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "Quante volte viene cucito ogni dente, andata e ritorno"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "I punti lungo la linea e la larghezza di ogni V sulla linea"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "I punti lungo la linea, tra i denti"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -7067,14 +7143,6 @@ msgstr "Ricama con il piedino per couching \"Y\" e il filato infilato al suo int
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Punto di copertura"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "Punto E"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "Punto V"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7721,10 +7789,6 @@ msgstr "Entrambi"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "Inizio e fine seguono la direzione del riempimento"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "Esterno"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

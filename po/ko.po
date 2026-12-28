@@ -6879,6 +6879,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "도형 안의 표시를 원의 중심이 될 곳으로 끄세요"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E 스티치"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V 스티치"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "선에 직각인 곧은 갈래"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "일정한 간격마다 V 모양, 선 쪽이 열림"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "갈래 사이의 거리"
 
@@ -6889,6 +6905,66 @@ msgstr "갈래"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "갈래 길이"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "갈래 쪽"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "기본"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "뒤집기"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "선의 기본 쪽에 갈래"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "선의 반대쪽에 갈래"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "바깥쪽"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "갈래가 도형 안쪽을 향함"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "갈래가 도형 바깥쪽을 향함"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "선 횟수"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "다음 땀으로 넘어가기 전에 각 땀을 박는 횟수(V의 땀도 포함)"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "다음 땀으로 넘어가기 전에 선을 따라 각 땀을 박는 횟수"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "갈래 횟수"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "각 갈래를 왕복으로 박는 횟수"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "선을 따라가는 스티치 길이와 선에서의 V 너비"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "갈래 사이에서 선을 따라가는 스티치 길이"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6977,14 +7053,6 @@ msgstr "카우칭 노루발 \"Y\"에 털실을 끼우고 분당 350땀으로 수
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "덮개 스티치"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "E 스티치"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "V 스티치"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7628,10 +7696,6 @@ msgstr "양쪽"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "시작과 끝은 채우기 방향을 따릅니다"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "바깥쪽"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."

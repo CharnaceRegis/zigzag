@@ -6879,6 +6879,22 @@ msgid "Drag the marker in the shape to where the circles should have their cente
 msgstr "Kéo điểm đánh dấu trong hình đến nơi đặt tâm các vòng tròn"
 
 #: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Mũi E"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Mũi V"
+
+#: src/studio/dock.rs
+msgid "Straight prongs, square to the line"
+msgstr "Chân mũi thẳng, vuông góc với đường"
+
+#: src/studio/dock.rs
+msgid "A V every so often, open at the line"
+msgstr "Cứ một quãng lại có một chữ V, mở về phía đường"
+
+#: src/studio/dock.rs
 msgid "Distance between prongs"
 msgstr "Khoảng cách giữa các chân mũi"
 
@@ -6889,6 +6905,66 @@ msgstr "Chân mũi"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Chiều dài chân mũi"
+
+#: src/studio/dock.rs
+msgid "Prong side"
+msgstr "Phía chân mũi"
+
+#: src/studio/dock.rs
+msgid "Normal"
+msgstr "Thường"
+
+#: src/studio/dock.rs
+msgid "Flipped"
+msgstr "Lật"
+
+#: src/studio/dock.rs
+msgid "Prongs on their usual side of the line"
+msgstr "Chân mũi ở phía thông thường của đường"
+
+#: src/studio/dock.rs
+msgid "Prongs on the other side of the line"
+msgstr "Chân mũi ở phía kia của đường"
+
+#: src/studio/dock.rs
+msgid "Outside"
+msgstr "Bên ngoài"
+
+#: src/studio/dock.rs
+msgid "Prongs point into the shape"
+msgstr "Chân mũi hướng vào trong hình"
+
+#: src/studio/dock.rs
+msgid "Prongs point out of the shape"
+msgstr "Chân mũi hướng ra ngoài hình"
+
+#: src/studio/dock.rs
+msgid "Run passes"
+msgstr "Lượt đường"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch is sewn before the next, the Vs' too"
+msgstr "Số lần may mỗi mũi trước khi sang mũi kế tiếp, kể cả các mũi của chữ V"
+
+#: src/studio/dock.rs
+msgid "How many times each stitch along the line is sewn before the next"
+msgstr "Số lần may mỗi mũi dọc theo đường trước khi sang mũi kế tiếp"
+
+#: src/studio/dock.rs
+msgid "Stroke passes"
+msgstr "Lượt chân mũi"
+
+#: src/studio/dock.rs
+msgid "How many times each prong is sewn, in and back"
+msgstr "Số lần may mỗi chân mũi, đi và về"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, and how wide each V is at the line"
+msgstr "Các mũi dọc theo đường, và độ rộng của mỗi chữ V tại đường"
+
+#: src/studio/dock.rs
+msgid "The stitches along the line, between the prongs"
+msgstr "Các mũi dọc theo đường, giữa các chân mũi"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6977,14 +7053,6 @@ msgstr "May bằng chân vịt đính sợi \"Y\", sợi len luồn qua chân v�
 #: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Mũi viền phủ"
-
-#: src/studio/dock.rs
-msgid "E stitch"
-msgstr "Mũi E"
-
-#: src/studio/dock.rs
-msgid "V stitch"
-msgstr "Mũi V"
 
 #: src/studio/dock.rs
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
@@ -7628,10 +7696,6 @@ msgstr "Cả hai"
 #: src/studio/dock.rs
 msgid "Start and end follow the fill direction"
 msgstr "Điểm đầu và cuối theo hướng thêu phủ"
-
-#: src/studio/dock.rs
-msgid "Outside"
-msgstr "Bên ngoài"
 
 #: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
