@@ -52,6 +52,7 @@ pub mod draw;
 pub mod history;
 pub mod hit;
 pub mod icon;
+pub mod lift;
 pub mod machines;
 pub mod input;
 pub mod objects;
@@ -144,6 +145,8 @@ pub struct Editor {
     pub design: Design,
     /// Canvas only. Fills exposed by a transform, until its final plan arrives.
     pub drag_preview: Option<crate::design::DragPreview>,
+    /// Works that out, off the UI thread.
+    pub lifter: lift::Lifter,
     /// What the checks found, but what the person has ignored (see
     /// `Settings::ignored`): what Issues lists, Fix Issues fixes and agents
     /// are told of.
@@ -251,6 +254,7 @@ impl Editor {
             doc,
             design: Design::default(),
             drag_preview: None,
+            lifter: Default::default(),
             issues: Vec::new(),
             ignored: Vec::new(),
             deleted_names: Vec::new(),
