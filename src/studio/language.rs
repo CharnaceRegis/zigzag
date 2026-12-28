@@ -227,9 +227,6 @@ mod tests {
         for k in zigzag::distort::Kind::ALL {
             add(None, crate::distort::label(k), None, "src/studio/distort.rs");
         }
-        for h in crate::app::HOOPS {
-            add(None, h.1, None, "src/studio/app.rs");
-        }
         for k in crate::kits::KITS {
             add(None, k.name, None, "src/studio/kits.rs");
             add(None, k.about, None, "src/studio/kits.rs");

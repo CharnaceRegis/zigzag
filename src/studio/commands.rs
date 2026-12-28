@@ -202,6 +202,8 @@ pub enum Action {
     ToggleStitchLines,
     TogglePoints,
     ToggleJumps,
+    /// Draw the hoop, or the fabric alone (View › Hoop).
+    ToggleHoop,
     ToggleSewingArea,
     /// Draw the stitches as realistic thread, or plainly (View ›
     /// Realistic Thread; on the GPU only).
@@ -252,6 +254,8 @@ pub enum Action {
     ZoomIn,
     ZoomOut,
     ZoomFit,
+    /// The whole hoop in view, and any of the design outside it.
+    ZoomHoop,
     ActualSize,
     PlayPause,
     /// View › Previous Stop / Next Stop: the stitch-out's needle to
@@ -654,6 +658,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ZoomIn, "Zoom In", cmd(Key::Equals)),
                 Item(Action::ZoomOut, "Zoom Out", cmd(Key::Minus)),
                 Item(Action::ZoomFit, "Zoom to Fit", cmd(Key::Num0)),
+                Item(Action::ZoomHoop, "Zoom to Hoop", None),
                 Item(Action::ActualSize, "Actual Size", cmd(Key::Num1)),
                 Sep,
                 // How the design is shown: one of the three, as in the
@@ -681,6 +686,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ToggleRealisticThread, "Realistic Thread", None),
                 Item(Action::TogglePoints, "Needle Points", None),
                 Item(Action::ToggleJumps, "Jump Stitches", None),
+                Item(Action::ToggleHoop, "Hoop", None),
                 Item(Action::ToggleSewingArea, "Sewing Area", None),
                 Item(Action::ToggleDensity, "Density Map", None),
                 Item(Action::ToggleOrder, "Sewing Order", None),
@@ -1115,6 +1121,8 @@ impl Studio {
         match a {
             Action::ImportReference => !self.images.import_busy(),
             Action::ToggleRealisticThread => self.realistic_thread_possible(),
+            // (Both are the hoop's: with it hidden there's nothing to show.)
+            Action::ToggleSewingArea | Action::ZoomHoop => self.prefs.show_hoop,
             Action::Lock | Action::Hide => has_objects,
             Action::UnlockAll => ms.has_locked,
             Action::ShowAll => ms.has_hidden,
@@ -1239,6 +1247,8 @@ impl Studio {
         match a {
             Action::ImportReference => !self.images.import_busy(),
             Action::ToggleRealisticThread => self.realistic_thread_possible(),
+            // (Both are the hoop's: with it hidden there's nothing to show.)
+            Action::ToggleSewingArea | Action::ZoomHoop => self.prefs.show_hoop,
             Action::Lock | Action::Hide => has_objects,
             Action::UnlockAll => {
                 self.ed.doc.shapes.iter().any(|s| s.params.locked())
@@ -1419,7 +1429,8 @@ impl Studio {
             }
             Action::TogglePoints => self.ws.view_tools.points,
             Action::ToggleJumps => self.prefs.show_jumps,
-            Action::ToggleSewingArea => self.prefs.show_sewing_area,
+            Action::ToggleHoop => self.prefs.show_hoop,
+            Action::ToggleSewingArea => self.prefs.show_sewing_area && self.prefs.show_hoop,
             Action::ToggleRealisticThread => self.prefs.realistic_thread && self.realistic_thread_possible(),
             Action::ToggleEditConnections => self.prefs.edit_connections,
             Action::ToggleEditDirection => self.prefs.edit_direction,
@@ -1774,9 +1785,15 @@ impl Studio {
                 self.prefs.show_jumps = !self.prefs.show_jumps;
                 self.prefs.save();
             }
-            Action::ToggleSewingArea => {
-                self.prefs.show_sewing_area = !self.prefs.show_sewing_area;
+            Action::ToggleHoop => {
+                self.prefs.show_hoop = !self.prefs.show_hoop;
                 self.prefs.save();
+            }
+            Action::ToggleSewingArea => {
+                if self.prefs.show_hoop {
+                    self.prefs.show_sewing_area = !self.prefs.show_sewing_area;
+                    self.prefs.save();
+                }
             }
             Action::ToggleRealisticThread => {
                 if self.realistic_thread_possible() {
@@ -1849,6 +1866,7 @@ impl Studio {
             Action::ZoomIn => self.zoom_by(1.25),
             Action::ZoomOut => self.zoom_by(0.8),
             Action::ZoomFit => self.request_fit(),
+            Action::ZoomHoop => self.request_hoop_fit(),
             Action::ActualSize => self.zoom_key(100.0),
             Action::PlayPause => self.toggle_play(),
             Action::PrevStop => self.jump_stop(false),

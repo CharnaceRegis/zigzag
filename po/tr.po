@@ -659,6 +659,10 @@ msgstr "Uzaklaştır"
 msgid "Zoom to Fit"
 msgstr "Sığacak Şekilde Yakınlaştır"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "Kasnağa Sığdır"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "Gerçek Boyut"
@@ -734,6 +738,10 @@ msgstr "İğne Noktaları"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Atlama Dikişleri"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "Kasnak"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1547,10 +1555,6 @@ msgstr "En fazla iplik"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "Bir milimetrekarede bundan fazla iplik üst üste yığılır: 20, yaklaşık dört kat satendir."
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "Kasnak"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "Kenar payı"
@@ -1944,46 +1948,6 @@ msgstr "Bük"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "Zikzak"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2,5 inç (20 × 60 mm)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 mm · Skitch küçük çerçeve"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 inç (100 × 100 mm) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 mm · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 inç (130 × 180 mm) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 mm · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 inç (160 × 260 mm)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 inç (200 × 200 mm)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 inç (200 × 300 mm)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9,5×14 inç (240 × 360 mm)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4494,6 +4458,10 @@ msgid "Remove image"
 msgstr "Görseli kaldır"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "Bir tasarım tarif edin veya görsel bırakın…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Bir tasarım tarif edin…"
 
@@ -4506,12 +4474,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Enter gönderir · Yeni satır için Shift-Enter"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "Görsel ekle (ya da bu panelin herhangi bir yerine bırak veya yapıştır)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "Öğretme modu her adımı bu tasarım üzerinde gösterir. Özgün tasarımın değişmemesi için bir kopya üzerinde alıştırma yapmak istediğinizi belirtin."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "Not ekle: ajana not iliştirmek için tuvali tıklayın ya da bir alanın çevresine kutu sürükleyin (N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "Görsel"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5707,10 +5683,6 @@ msgstr "Çizim ve makine dosyaları"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "Çizim"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "Görsel"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10156,6 +10128,10 @@ msgstr "Uzaktaki ajanlar"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Not Ekle"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "Görsel Ekle"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

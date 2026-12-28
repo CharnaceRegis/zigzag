@@ -163,6 +163,7 @@ impl Studio {
         let mut open = false;
         let mut chosen: Option<f32> = None;
         let mut fit = false;
+        let mut fit_hoop = false;
         let shown = fmt_percent(now);
         let about = if self.screen_measured() {
             tr("Zoom: 100% is your design's real size on this screen")
@@ -226,19 +227,30 @@ impl Studio {
                     fit = true;
                     ui.close();
                 }
+                let hoop_key = self
+                    .shortcut_for_action(crate::commands::Action::ZoomHoop, None)
+                    .map(|sc| ui.ctx().format_shortcut(&sc.egui()))
+                    .unwrap_or_default();
+                let on = self.prefs.show_hoop;
+                if menu_row(ui, RowIcon::None, tr("Zoom to Hoop"), &hoop_key, false, on).clicked() {
+                    fit_hoop = true;
+                    ui.close();
+                }
             })
             .response
             .on_hover_text(about);
         // (Named for what it is, not for the zoom it shows.)
         r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, tr("Zoom level")));
         // (Closed: what's typed starts from the zoom next time.)
-        if !open || chosen.is_some() || fit {
+        if !open || chosen.is_some() || fit || fit_hoop {
             self.zoom.typed = None;
         }
         if let Some(v) = chosen {
             self.zoom_to_percent(v, None);
         } else if fit {
             self.request_fit();
+        } else if fit_hoop {
+            self.request_hoop_fit();
         }
     }
 }
@@ -380,10 +392,11 @@ mod win {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use eframe::egui::{Key, Vec2};
+    use eframe::egui::{Key, Rect, Vec2};
     use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
     use serde_json::json;
+    use zigzag::geom::P;
 
     fn studio() -> Harness<'static, Studio> {
         let mut h = Harness::builder()
@@ -446,6 +459,39 @@ mod tests {
         h.state_mut().run_action(crate::commands::Action::ActualSize);
         h.run_steps(2);
         assert!((h.state().zoom_percent() - 100.0).abs() < 0.5);
+    }
+
+    #[test]
+    fn zoom_to_hoop_shows_all_of_the_hoop_and_a_design_that_leaves_it() {
+        let mut h = studio();
+        // In to the design, so the hoop's edges are out of view.
+        let hoop = |h: &Harness<'static, Studio>| {
+            let (s, (w, t)) = (h.state(), h.state().hoop_dims());
+            Rect::from_two_pos(
+                s.ws.view.to_screen(s.ws.canvas_rect, P::new(-w * 5.0, -t * 5.0)),
+                s.ws.view.to_screen(s.ws.canvas_rect, P::new(w * 5.0, t * 5.0)),
+            )
+        };
+        assert!(!h.state().ws.canvas_rect.contains_rect(hoop(&h)));
+        h.state_mut().run_action(crate::commands::Action::ZoomHoop);
+        h.run_steps(2);
+        let (canvas, r) = (h.state().ws.canvas_rect, hoop(&h));
+        assert!(canvas.contains_rect(r), "{r:?} in {canvas:?}");
+        assert!(r.height() > canvas.height() * 0.8 || r.width() > canvas.width() * 0.8, "and it fills it");
+        // Moved half out of the hoop, the design is in view with it.
+        assert!(!h.state_mut().run_tool("transform_objects", &json!({ "objects": ["a"], "move_by_mm": [40, 0] })).is_error);
+        h.run_steps(3);
+        h.state_mut().run_action(crate::commands::Action::ZoomHoop);
+        h.run_steps(2);
+        let s = h.state();
+        let b = s.design_bounds();
+        assert!(b.max.x > s.hoop_dims().0 * 5.0, "out of the hoop: {b:?}");
+        assert!(s.ws.canvas_rect.contains_rect(hoop(&h)));
+        assert!(s.ws.canvas_rect.contains(s.ws.view.to_screen(s.ws.canvas_rect, b.max)));
+        // Zoom to Fit is still the design's own size.
+        h.state_mut().run_action(crate::commands::Action::ZoomFit);
+        h.run_steps(2);
+        assert!(!h.state().ws.canvas_rect.contains_rect(hoop(&h)));
     }
 
     #[test]

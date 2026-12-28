@@ -28,6 +28,10 @@ fn note_color(ctx: &egui::Context) -> Color32 {
 const BUBBLE: f32 = 22.0;
 pub const BUTTON: f32 = 24.0;
 pub const ICON: f32 = 14.0;
+/// The rounded square drawn behind one of those: Send's, and the others'
+/// while they're on or under the pointer.
+const BACK: f32 = 22.0;
+const BACK_R: u8 = 7;
 /// The Agent panel's one text size (color, not size, tells what matters
 /// more), and the prompt's and the comment box's.
 pub const PANEL_PT: f32 = 13.5;
@@ -379,11 +383,11 @@ pub fn paint_bubble(p: &egui::Painter, tip: Pos2, size: f32, alpha: f32) -> Rect
 }
 
 /// Annotate: the canvas marker's shape as a white (on light, dark)
-/// outline beside Send; while on, white on a blue disc the size of Send's.
+/// outline; while on, white on a blue square the size of Send's.
 pub fn annotate_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
     let p = pal_ui(ui);
     let (r, resp) = ui.allocate_exact_size(Vec2::splat(BUTTON), Sense::click());
-    // The same disc as Send: blue while on; a wash under the pointer.
+    // The same shape as Send: blue while on; a wash under the pointer.
     let fill = if on {
         if resp.hovered() {
             p.accent.gamma_multiply(0.85)
@@ -395,10 +399,10 @@ pub fn annotate_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
     } else {
         Color32::TRANSPARENT
     };
-    round_button(ui.painter(), r, fill);
+    button_back(ui.painter(), r, fill);
     // (A filled-in shape looks bigger than a line: a little smaller than
     // Send's arrow, so the two weigh the same.)
-    let icon = Rect::from_center_size(r.center(), Vec2::splat(ICON - 2.0));
+    let icon = Rect::from_center_size(r.center(), Vec2::splat(ICON - 3.0));
     icons::paint(
         ui.painter(),
         icon,
@@ -409,8 +413,21 @@ pub fn annotate_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
     resp
 }
 
+/// Attach an image to the prompt: a paperclip, a wash under the pointer.
+pub fn attach_button(ui: &mut egui::Ui) -> egui::Response {
+    let p = pal_ui(ui);
+    let (r, resp) = ui.allocate_exact_size(Vec2::splat(BUTTON), Sense::click());
+    let fill = if resp.hovered() { p.text.gamma_multiply(0.14) } else { Color32::TRANSPARENT };
+    button_back(ui.painter(), r, fill);
+    // (Leant over, it fills less of its square than the icons beside it.)
+    let icon = Rect::from_center_size(r.center(), Vec2::splat(ICON + 3.0));
+    icons::paint(ui.painter(), icon, Icon::Paperclip, p.text);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Attach Image")));
+    resp
+}
+
 /// Teaching mode: a mortarboard beside Annotate; while on, white on a
-/// disc of the teacher's blue.
+/// square of the teacher's blue.
 pub fn teach_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
     let p = pal_ui(ui);
     let (r, resp) = ui.allocate_exact_size(Vec2::splat(BUTTON), Sense::click());
@@ -421,17 +438,18 @@ pub fn teach_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
     } else {
         Color32::TRANSPARENT
     };
-    round_button(ui.painter(), r, fill);
-    let icon = Rect::from_center_size(r.center(), Vec2::splat(ICON + 1.0));
+    button_back(ui.painter(), r, fill);
+    let icon = Rect::from_center_size(r.center(), Vec2::splat(ICON - 1.0));
     icons::paint(ui.painter(), icon, Icon::Teach, if on { Color32::WHITE } else { p.text });
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, tr("Teaching Mode")));
     resp
 }
 
-/// The disc behind the prompt's buttons (Teach, Annotate, Send): one size for all.
-fn round_button(p: &egui::Painter, r: Rect, fill: Color32) {
+/// The rounded square behind the prompt's buttons (Attach, Teach, Annotate,
+/// Send): one size for all.
+fn button_back(p: &egui::Painter, r: Rect, fill: Color32) {
     if fill != Color32::TRANSPARENT {
-        p.circle_filled(r.center(), BUTTON / 2.0, fill);
+        p.rect_filled(Rect::from_center_size(r.center(), Vec2::splat(BACK)), BACK_R, fill);
     }
 }
 
@@ -529,7 +547,7 @@ fn bar_button(ui: &mut egui::Ui, icon: Icon, label: &str, enabled: bool) -> egui
     resp.on_hover_text(label)
 }
 
-/// Send: an arrow on a disc in the text's color (white on dark, dark on
+/// Send: an arrow on a rounded square in the text's color (white on dark, dark on
 /// light), no border; while the agent works, Stop.
 pub fn send_button(ui: &mut egui::Ui, enabled: bool, running: bool) -> egui::Response {
     let p = pal_ui(ui);
@@ -538,7 +556,8 @@ pub fn send_button(ui: &mut egui::Ui, enabled: bool, running: bool) -> egui::Res
     } else {
         Sense::hover()
     };
-    let (r, resp) = ui.allocate_exact_size(Vec2::splat(BUTTON), sense);
+    // (As wide as it's drawn, so it ends where what's above it does.)
+    let (r, resp) = ui.allocate_exact_size(Vec2::new(BACK, BUTTON), sense);
     let fill = if !enabled && !running {
         p.text.gamma_multiply(0.3)
     } else if resp.hovered() {
@@ -546,19 +565,16 @@ pub fn send_button(ui: &mut egui::Ui, enabled: bool, running: bool) -> egui::Res
     } else {
         p.text
     };
-    round_button(ui.painter(), r, fill);
+    button_back(ui.painter(), r, fill);
     let color = p.dock;
     if running {
-        icons::paint(
-            ui.painter(),
-            Rect::from_center_size(r.center(), Vec2::splat(ICON - 4.0)),
-            Icon::Stop,
-            color,
-        );
+        // (Filled in, it looks as big as the outlined icons at less.)
+        let square = Rect::from_center_size(r.center(), Vec2::splat(8.0));
+        ui.painter().rect_filled(square, 2.0, color);
     } else {
-        // The arrow, as heavy as the comment icon beside it.
+        // The arrow, as tall and as heavy as the comment icon in its row.
         let c = r.center();
-        let (h, w) = (ICON * 0.42, ICON * 0.32);
+        let (h, w) = (ICON * 0.33, ICON * 0.27);
         let stroke = Stroke::new(icons::COMMENT_STROKE, color);
         let painter = ui.painter();
         painter.line_segment([c + Vec2::new(0.0, h), c - Vec2::new(0.0, h - 0.6)], stroke);
@@ -1459,7 +1475,7 @@ impl Studio {
             .show(ctx, |ui| {
                 egui::Frame::new()
                     .fill(pal.dock)
-                    .corner_radius(BUTTON as u8 / 2 + space::S as u8)
+                    .corner_radius(BACK_R + space::S as u8)
                     .shadow(ui.style().visuals.popup_shadow)
                     .inner_margin(egui::Margin {
                         left: (space::S + space::XS) as i8,

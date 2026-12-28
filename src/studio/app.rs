@@ -45,6 +45,8 @@ pub struct Studio {
     /// the view (see `touch`).
     pub(crate) fingers: crate::touch::Fingers,
     pub(crate) fit_pending: bool,
+    /// The fit asked for takes in the hoop as well as the design.
+    fit_hoop: bool,
     /// The last scrolling came from a wheel (which zooms), not a trackpad
     /// (which pans).
     pub(crate) wheel: bool,
@@ -922,6 +924,7 @@ impl Studio {
             },
             fingers: Default::default(),
             fit_pending: true,
+            fit_hoop: false,
             wheel: false,
             layout: Default::default(),
             images: Default::default(),
@@ -1533,6 +1536,14 @@ impl Studio {
 
     pub fn request_fit(&mut self) {
         self.fit_pending = true;
+        self.fit_hoop = false;
+    }
+
+    /// View › Zoom to Hoop: the whole hoop, and any of the design that's
+    /// outside it, so the two are seen together.
+    pub(crate) fn request_hoop_fit(&mut self) {
+        self.fit_pending = true;
+        self.fit_hoop = true;
     }
 
     pub fn hoop_dims(&self) -> (f64, f64) {
@@ -3910,6 +3921,10 @@ impl Studio {
             // the canvas: the design is fitted to that.)
             let zone = self.teach.film_zone(ctx.content_rect(), rect);
             let into = zone.unwrap_or(rect);
+            if self.fit_hoop {
+                b.add(P::new(-hw * 5.0, -hh * 5.0));
+                b.add(P::new(hw * 5.0, hh * 5.0));
+            }
             if b.is_empty() {
                 // (A pattern still to be drawn: room for one repeat, a few
                 // centimetres at most.)
@@ -3936,6 +3951,7 @@ impl Studio {
                 self.ws.view.scale *= z;
             }
             self.fit_pending = !settled;
+            self.fit_hoop &= !settled;
             if !settled {
                 ctx.request_repaint();
             }
@@ -4039,17 +4055,22 @@ impl Studio {
 
         crate::profile::mark("c:tools");
         // Draw.
-        let over = self.design_over_hoop();
-        canvas::draw_hoop(
-            &painter,
-            rect,
-            &self.ws.view,
-            self.ed.doc.settings.hoop(),
-            &self.hoop_label_shown(),
-            over,
-            self.prefs.show_sewing_area.then_some(self.prefs.limits.hoop_room),
-            crate::cloth_view::Ground::of(&self.ed.doc.settings),
-        );
+        let cloth = crate::cloth_view::Ground::of(&self.ed.doc.settings);
+        if self.prefs.show_hoop {
+            canvas::draw_hoop(
+                &painter,
+                rect,
+                &self.ws.view,
+                self.ed.doc.settings.hoop(),
+                &self.hoop_label_shown(),
+                self.design_over_hoop(),
+                self.prefs.show_sewing_area.then_some(self.prefs.limits.hoop_room),
+                cloth,
+            );
+        } else {
+            // (No hoop: the fabric alone, as far as the canvas goes.)
+            crate::cloth_view::fill(&painter, rect, 0.0, rect, &self.ws.view, cloth);
+        }
         if self.ws.view_tools.grid {
             crate::view_tools::draw_grid(&painter, rect, &self.ws.view);
         }

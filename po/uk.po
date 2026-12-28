@@ -665,6 +665,10 @@ msgstr "Зменшити"
 msgid "Zoom to Fit"
 msgstr "Умістити у вікні"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "Умістити п’яльця"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "Фактичний розмір"
@@ -740,6 +744,10 @@ msgstr "Точки проколів"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Протяжки"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "П’яльця"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1553,10 +1561,6 @@ msgstr "Найбільша щільність ниток"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "Якщо кількість ниток на квадратний міліметр перевищує це значення, вони нашаровуються: значення 20 відповідає приблизно чотирьом шарам сатину."
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "П’яльця"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "Відступ від краю"
@@ -1961,46 +1965,6 @@ msgstr "Скручування"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "Зигзаг"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1 × 2,5″ (20 × 60 мм)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 мм · малі п’яльця Skitch"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4 × 4″ (100 × 100 мм) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 мм (Janome A)"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5 × 7″ (130 × 180 мм) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 мм · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6 × 10″ (160 × 260 мм)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8 × 8″ (200 × 200 мм)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8 × 12″ (200 × 300 мм)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9,5 × 14″ (240 × 360 мм)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4682,6 +4646,10 @@ msgid "Remove image"
 msgstr "Видалити зображення"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "Опишіть дизайн або перетягніть зображення…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Опишіть дизайн…"
 
@@ -4694,12 +4662,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Enter – надіслати · Shift-Enter – новий рядок"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "Прикріпіть зображення (або перетягніть його будь-куди на цю панель чи вставте)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "Режим навчання показує кожен крок на цьому дизайні. Попросіть виконати вправу на копії, щоб зберегти оригінал без змін."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "Додавання примітки: клацніть на полотні, щоб залишити коментар для агента, або виділіть потрібну область рамкою (N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "Зображення"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5996,10 +5972,6 @@ msgstr "Графічні та машинні файли"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "Графіка"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "Зображення"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10660,6 +10632,10 @@ msgstr "Віддалені агенти"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Додати примітку"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "Прикріпити зображення"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

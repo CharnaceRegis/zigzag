@@ -657,6 +657,10 @@ msgstr "Verkleinern"
 msgid "Zoom to Fit"
 msgstr "Einpassen"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "Rahmen einpassen"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "Originalgröße"
@@ -732,6 +736,10 @@ msgstr "Einstichpunkte"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Sprungstiche"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "Rahmen"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1545,10 +1553,6 @@ msgstr "Dichtestes Garn"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "Mehr Garn auf einem Quadratmillimeter häuft sich: 20 sind etwa vier Lagen Satin."
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "Rahmen"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "Abstand zum Rand"
@@ -1942,46 +1946,6 @@ msgstr "Wirbel"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "Zickzack"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2,5 Zoll (20 × 60 mm)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 mm · kleiner Skitch-Rahmen"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 Zoll (100 × 100 mm) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 mm · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 Zoll (130 × 180 mm) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 mm · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 Zoll (160 × 260 mm)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 Zoll (200 × 200 mm)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 Zoll (200 × 300 mm)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9,5×14 Zoll (240 × 360 mm)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4492,6 +4456,10 @@ msgid "Remove image"
 msgstr "Bild entfernen"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "Design beschreiben oder Bild ablegen…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Design beschreiben…"
 
@@ -4504,12 +4472,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Eingabe sendet · Umschalt-Eingabe für eine neue Zeile"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "Bild anhängen (oder eines irgendwo auf dieses Feld ziehen oder einfügen)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "Im Lernmodus siehst du jeden Schritt direkt in diesem Design. Bitte darum, auf einer Kopie zu üben, damit das Original unverändert bleibt."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "Anmerken: Klicke auf die Arbeitsfläche, um einen Kommentar für den Agenten anzuheften, oder ziehe ein Rechteck um einen Bereich (N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "Bild"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5705,10 +5681,6 @@ msgstr "Grafiken und Maschinendateien"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "Grafik"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "Bild"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10154,6 +10126,10 @@ msgstr "Agenten anderswo"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Kommentieren"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "Bild anhängen"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

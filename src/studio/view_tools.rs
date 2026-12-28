@@ -671,7 +671,7 @@ mod tests {
         // Choose the 4×4 from the menu: the design no longer fits.
         h.get_by_label("Hoop").click();
         h.run_steps(3);
-        h.get_by_label("100 × 100 mm · Skitch / PE")
+        h.get_by_label("100 × 100 mm")
             .click();
         h.run_steps(4);
         assert_eq!(h.state().hoop_dims(), (100.0, 100.0));
@@ -717,6 +717,45 @@ mod tests {
         h.state_mut().run_action(crate::commands::Action::ToggleSewingArea);
         h.run_steps(2);
         assert_eq!(lines(&h), without);
+    }
+
+    #[test]
+    fn a_hidden_hoop_leaves_the_fabric_to_the_canvass_edges() {
+        use crate::commands::Action;
+        let mut h = studio(Some("mosaic.svg"));
+        h.state_mut().ed.doc.settings.set_hoop(zigzag::hoop::Hoop::rect(20.0, 20.0), None);
+        h.state_mut().replan();
+        h.run_steps(3);
+        assert!(h.state().design_over_hoop());
+        let label = h.state().hoop_label_shown();
+        let says = |h: &Harness<'static, Studio>| {
+            h.output().shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == label))
+        };
+        // (The fabric's own color, over the whole canvas.)
+        let covered = |h: &Harness<'static, Studio>| {
+            let canvas = h.state().ws.canvas_rect;
+            let [r, g, b] = h.state().ed.doc.settings.cloth;
+            h.output().shapes.iter().any(|s| {
+                matches!(&s.shape, egui::Shape::Rect(x) if x.rect == canvas && x.fill == egui::Color32::from_rgb(r, g, b))
+            })
+        };
+        assert!(says(&h) && !covered(&h));
+        assert_eq!(h.state().action_checked(Action::ToggleHoop), Some(true));
+        h.state_mut().run_action(Action::ToggleSewingArea);
+        h.state_mut().run_action(Action::ToggleHoop);
+        h.run_steps(2);
+        assert!(!says(&h) && covered(&h));
+        assert_eq!(h.state().action_checked(Action::ToggleHoop), Some(false));
+        // Its sewing area goes with it, and there's no hoop to zoom to. The
+        // design's still checked against the hoop it has.
+        assert_eq!(h.state().action_checked(Action::ToggleSewingArea), Some(false));
+        assert!(!h.state().action_enabled(Action::ToggleSewingArea) && !h.state().action_enabled(Action::ZoomHoop));
+        assert!(h.state().design_over_hoop());
+        // Back, with the sewing area as it was left.
+        h.state_mut().run_action(Action::ToggleHoop);
+        h.run_steps(2);
+        assert!(says(&h) && !covered(&h));
+        assert_eq!(h.state().action_checked(Action::ToggleSewingArea), Some(true));
     }
 
     #[test]

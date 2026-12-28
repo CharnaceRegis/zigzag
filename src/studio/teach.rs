@@ -629,6 +629,7 @@ fn keeps_the_objects(a: Action) -> bool {
             | LockGuides
             | ToggleGrid
             | ToggleSnapToGrid
+            | ToggleHoop
             | ToggleSewingArea
             | ToggleSmartGuides
             | Units(_)
@@ -639,6 +640,7 @@ fn keeps_the_objects(a: Action) -> bool {
             | ZoomIn
             | ZoomOut
             | ZoomFit
+            | ZoomHoop
     )
 }
 
@@ -2313,7 +2315,7 @@ fn step_tools(step: &Step, tools: bool) -> String {
             // the selection before the next shape, the view drawn in or
             // put back.)
             What::Menu(_, Some(a), _) | What::Shortcut(a, ..)
-                if matches!(a, Action::Deselect | Action::ZoomFit | Action::ZoomIn | Action::ZoomOut | Action::ActualSize) =>
+                if matches!(a, Action::Deselect | Action::ZoomFit | Action::ZoomHoop | Action::ZoomIn | Action::ZoomOut | Action::ActualSize) =>
             {
                 continue
             }
@@ -3196,7 +3198,7 @@ impl Studio {
             What::Menu(path, action, sc) => {
                 if let Some(a) = action {
                     ops.push_back(Op::Check(*a));
-                    if matches!(a, Action::ZoomIn | Action::ZoomOut | Action::ZoomFit | Action::ActualSize) {
+                    if matches!(a, Action::ZoomIn | Action::ZoomOut | Action::ZoomFit | Action::ZoomHoop | Action::ActualSize) {
                         ops.push_back(Op::View);
                     }
                 }
@@ -3296,7 +3298,7 @@ impl Studio {
             }
             What::Shortcut(action, sc, path) => {
                 ops.push_back(Op::Check(*action));
-                if matches!(action, Action::ZoomIn | Action::ZoomOut | Action::ZoomFit | Action::ActualSize) {
+                if matches!(action, Action::ZoomIn | Action::ZoomOut | Action::ZoomFit | Action::ZoomHoop | Action::ActualSize) {
                     ops.push_back(Op::View);
                 }
                 // Its keys, large, with the command's name under them (the

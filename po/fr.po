@@ -659,6 +659,10 @@ msgstr "Zoom arrière"
 msgid "Zoom to Fit"
 msgstr "Ajuster à la fenêtre"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "Ajuster au cadre"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "Taille réelle"
@@ -734,6 +738,10 @@ msgstr "Points d’aiguille"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Points sautés"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "Cadre"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1547,10 +1555,6 @@ msgstr "Fil le plus épais"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "Plus de fil que cela par millimètre carré s’accumule : environ quatre couches de satin à 20."
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "Cadre"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "Marge au bord"
@@ -1944,46 +1948,6 @@ msgstr "Torsion"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "Zigzag"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2,5 po (20 × 60 mm)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 mm · petit cadre Skitch"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 po (100 × 100 mm) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 mm · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 po (130 × 180 mm) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 mm · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 po (160 × 260 mm)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 po (200 × 200 mm)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 po (200 × 300 mm)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9,5×14 po (240 × 360 mm)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4494,6 +4458,10 @@ msgid "Remove image"
 msgstr "Supprimer l’image"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "Décrivez un dessin ou déposez une image…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Décrivez un dessin…"
 
@@ -4506,12 +4474,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Entrée envoie · Maj-Entrée pour un retour à la ligne"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "Joindre une image (ou en déposer une n’importe où sur ce panneau, ou en coller une)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "Le mode apprentissage montre chaque étape sur ce motif. Demandez à vous exercer sur une copie pour préserver l’original."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "Annoter : cliquez sur le plan de travail pour épingler un commentaire pour l’agent, ou tracez un cadre autour d’une zone (N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "Image"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5707,10 +5683,6 @@ msgstr "Illustrations et fichiers machine"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "Illustration"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "Image"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10156,6 +10128,10 @@ msgstr "Agents à distance"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Annoter"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "Joindre une image"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

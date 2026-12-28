@@ -656,6 +656,10 @@ msgstr ""
 msgid "Zoom to Fit"
 msgstr ""
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr ""
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr ""
@@ -730,6 +734,10 @@ msgstr ""
 
 #: src/studio/commands.rs
 msgid "Jump Stitches"
+msgstr ""
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
 msgstr ""
 
 #: src/studio/commands.rs
@@ -1544,10 +1552,6 @@ msgstr ""
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr ""
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr ""
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr ""
@@ -1940,46 +1944,6 @@ msgstr ""
 
 #: src/studio/distort.rs
 msgid "Zig Zag"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr ""
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
 msgstr ""
 
 #: src/studio/kits.rs
@@ -4491,6 +4455,10 @@ msgid "Remove image"
 msgstr ""
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr ""
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr ""
 
@@ -4503,11 +4471,19 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr ""
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr ""
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr ""
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
+msgstr ""
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
 msgstr ""
 
 #: src/studio/agent.rs
@@ -5703,10 +5679,6 @@ msgstr ""
 
 #: src/studio/commands.rs
 msgid "Artwork"
-msgstr ""
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
 msgstr ""
 
 #: src/studio/commands.rs
@@ -10152,6 +10124,10 @@ msgstr ""
 
 #: src/studio/review.rs
 msgid "Annotate"
+msgstr ""
+
+#: src/studio/review.rs
+msgid "Attach Image"
 msgstr ""
 
 #: src/studio/review.rs

@@ -429,19 +429,15 @@ fn take_stitch_rules(m: &mut Profile, s: &Settings) {
 
 /// The standard hoops, smallest first; any other size is a custom hoop.
 /// (id, label, width mm, height mm). The id is the size as files and
-/// agents write it.
+/// agents write it. No machine's name is in a label: many machines take the
+/// same hoop, and the document's own machine has its hoops listed first.
 pub const HOOPS: [(&str, &str, f64, f64); 10] = [
     ("20x60", "1×2.5 in (20 × 60 mm)", 20.0, 60.0),
-    ("70x70", "70 × 70 mm · Skitch small frame", 70.0, 70.0),
-    (
-        "100x100",
-        "4×4 in (100 × 100 mm) · Skitch / PE",
-        100.0,
-        100.0,
-    ),
-    ("110x110", "110 × 110 mm · Janome A", 110.0, 110.0),
-    ("130x180", "5×7 in (130 × 180 mm) · PE800", 130.0, 180.0),
-    ("140x200", "140 × 200 mm · Janome B", 140.0, 200.0),
+    ("70x70", "70 × 70 mm", 70.0, 70.0),
+    ("100x100", "4×4 in (100 × 100 mm)", 100.0, 100.0),
+    ("110x110", "110 × 110 mm", 110.0, 110.0),
+    ("130x180", "5×7 in (130 × 180 mm)", 130.0, 180.0),
+    ("140x200", "140 × 200 mm", 140.0, 200.0),
     ("160x260", "6×10 in (160 × 260 mm)", 160.0, 260.0),
     ("200x200", "8×8 in (200 × 200 mm)", 200.0, 200.0),
     ("200x300", "8×12 in (200 × 300 mm)", 200.0, 300.0),

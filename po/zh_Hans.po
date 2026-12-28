@@ -659,6 +659,10 @@ msgstr "缩小"
 msgid "Zoom to Fit"
 msgstr "缩放以适合"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "缩放以适合绣框"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "实际大小"
@@ -734,6 +738,10 @@ msgstr "针点"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "跳针"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "绣框"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1547,10 +1555,6 @@ msgstr "最大线量"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "每平方毫米超过此值的绣线会堆起来：20 约为四层缎纹。"
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "绣框"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "边缘留空"
@@ -1933,46 +1937,6 @@ msgstr "扭转"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "波纹效果"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2.5 英寸（20 × 60 毫米）"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 毫米 · Skitch 小绣框"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 英寸（100 × 100 毫米）· Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 毫米 · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 英寸（130 × 180 毫米）· PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 毫米 · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 英寸（160 × 260 毫米）"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 英寸（200 × 200 毫米）"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 英寸（200 × 300 毫米）"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9.5×14 英寸（240 × 360 毫米）"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4437,6 +4401,10 @@ msgid "Remove image"
 msgstr "移除图片"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "描述一个图案，或拖入图片…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "描述一个图案…"
 
@@ -4449,12 +4417,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "按 Return 发送 · Shift-Return 换行"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "附加图片（也可以拖放到此面板的任意位置，或直接粘贴）"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "教学模式会在此设计中逐步演示。要保留原稿不变，请提出在副本上练习。"
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "批注：点按画布为智能体钉一条批注，或拖一个框圈出区域（N）"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "图片"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5632,10 +5608,6 @@ msgstr "图稿和机器文件"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "图稿"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "图片"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10028,6 +10000,10 @@ msgstr "远程智能体"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "批注"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "附加图片"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

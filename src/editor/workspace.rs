@@ -24,6 +24,8 @@ pub struct Window {
     pub shows_shapes: bool,
     /// Optional display width supplied by the host, independent of the stitch plan.
     pub preview_thread_mm: Option<f64>,
+    /// The hoop isn't drawn: nothing snaps to it either.
+    pub hoop_hidden: bool,
     /// Nothing needs the stitches yet: they can be planned once editing
     /// pauses.
     pub stitches_can_wait: bool,

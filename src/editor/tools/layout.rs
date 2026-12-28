@@ -444,15 +444,17 @@ impl Workspace {
                 }
             }
         }
-        // Snap to the hoop and stationary artwork. An unselected outline
+        // Snap to the hoop (if it's drawn) and stationary artwork. An unselected outline
         // moves with its fill, so snapping to it would pin small drags.
         let mut targets = Vec::new();
         if !matches!(mode, DragMode::Rotate { .. }) {
-            let (hw, hh) = ed.doc.settings.hoop;
-            targets.push(Bounds {
-                min: P::new(-hw * 5.0, -hh * 5.0),
-                max: P::new(hw * 5.0, hh * 5.0),
-            });
+            if !self.window().hoop_hidden {
+                let (hw, hh) = ed.doc.settings.hoop;
+                targets.push(Bounds {
+                    min: P::new(-hw * 5.0, -hh * 5.0),
+                    max: P::new(hw * 5.0, hh * 5.0),
+                });
+            }
             targets.extend(
                 ed.doc
                     .shapes

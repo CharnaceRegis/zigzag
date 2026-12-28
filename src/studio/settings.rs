@@ -238,6 +238,10 @@ pub struct Prefs {
     /// Draw the jump stitches between parts of a design (View › Jump
     /// Stitches): for every document, and kept from one launch to the next.
     pub show_jumps: bool,
+    /// Draw the hoop (View › Hoop): kept the same way. Hidden, the fabric
+    /// goes on to the canvas's edges, for a design whose hoop isn't chosen
+    /// yet. The checks go by the hoop all the same.
+    pub show_hoop: bool,
     /// Draw where the hoop lets the machine sew, and the room to leave at
     /// its edge (View › Sewing Area): kept the same way.
     pub show_sewing_area: bool,
@@ -328,6 +332,7 @@ impl Default for Prefs {
             share_defaults: None,
             advanced: true,
             show_jumps: true,
+            show_hoop: true,
             show_sewing_area: false,
             snap_to_grid: true,
             smart_guides: true,
@@ -514,6 +519,9 @@ impl Prefs {
         }
         if let Some(on) = v["show_jumps"].as_bool() {
             p.show_jumps = on;
+        }
+        if let Some(on) = v["show_hoop"].as_bool() {
+            p.show_hoop = on;
         }
         if let Some(on) = v["show_sewing_area"].as_bool() {
             p.show_sewing_area = on;
@@ -756,6 +764,7 @@ impl Prefs {
             v["night_theme"] = self.night_theme.clone().into();
         }
         v["snap_to_grid"] = self.snap_to_grid.into();
+        v["show_hoop"] = self.show_hoop.into();
         v["show_sewing_area"] = self.show_sewing_area.into();
         v["agent_notify"] = self.agent_notify.id().into();
         v["font_preview_share"] = self.font_preview_share.into();
@@ -3625,6 +3634,8 @@ mod tests {
         p.auto_update = false;
         assert!(p.show_jumps, "jump stitches drawn unless they're turned off");
         p.show_jumps = false;
+        assert!(p.show_hoop, "the hoop drawn unless it's turned off");
+        p.show_hoop = false;
         assert!(!p.show_sewing_area, "the sewing area only when it's asked for");
         p.show_sewing_area = true;
         assert!(p.snap_to_grid, "snap to grid on unless it's turned off");

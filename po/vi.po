@@ -659,6 +659,10 @@ msgstr "Thu nhỏ"
 msgid "Zoom to Fit"
 msgstr "Vừa cửa sổ"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "Vừa khung"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "Cỡ thật"
@@ -734,6 +738,10 @@ msgstr "Điểm kim"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Mũi nhảy"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "Khung"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1547,10 +1555,6 @@ msgstr "Chỉ dày nhất"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "Nhiều chỉ hơn mức này trên một milimét vuông là bị cộm: khoảng bốn lớp satin ở mức 20."
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "Khung"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "Chừa mép"
@@ -1933,46 +1937,6 @@ msgstr "Xoắn"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "Zích zắc"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2.5 in (20 × 60 mm)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 mm · khung nhỏ Skitch"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 in (100 × 100 mm) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 mm · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 in (130 × 180 mm) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 mm · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 in (160 × 260 mm)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 in (200 × 200 mm)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 in (200 × 300 mm)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9.5×14 in (240 × 360 mm)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4437,6 +4401,10 @@ msgid "Remove image"
 msgstr "Bỏ ảnh"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "Mô tả mẫu cần làm hoặc thả ảnh…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Mô tả mẫu cần làm…"
 
@@ -4449,12 +4417,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Enter để gửi · Shift-Enter để xuống dòng"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "Gắn ảnh (hoặc thả ảnh vào bất cứ đâu trên bảng này, hoặc dán ảnh)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "Chế độ dạy chỉ từng bước ngay trong mẫu này. Bảo trợ lý tập trên bản sao nếu muốn giữ nguyên bản gốc."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "Ghi chú: nhấp vào vùng vẽ để ghim nhận xét cho trợ lý, hoặc kéo khung quanh một vùng (N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "Ảnh"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5632,10 +5608,6 @@ msgstr "Hình và file máy"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "Hình"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "Ảnh"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10028,6 +10000,10 @@ msgstr "Trợ lý ở nơi khác"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Ghi chú"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "Gắn ảnh"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

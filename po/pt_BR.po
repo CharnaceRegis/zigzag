@@ -659,6 +659,10 @@ msgstr "Reduzir"
 msgid "Zoom to Fit"
 msgstr "Ajustar à janela"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "Ajustar ao bastidor"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "Tamanho real"
@@ -734,6 +738,10 @@ msgstr "Pontos da agulha"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Saltos"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "Bastidor"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1547,10 +1555,6 @@ msgstr "Maior acúmulo"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "Mais linha que isso por milímetro quadrado se acumula: cerca de quatro camadas de cetim em 20."
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "Bastidor"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "Margem na borda"
@@ -1944,46 +1948,6 @@ msgstr "Torcer"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "Ziguezague"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2,5 pol. (20 × 60 mm)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 mm · bastidor pequeno Skitch"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 pol. (100 × 100 mm) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 mm · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 pol. (130 × 180 mm) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 mm · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 pol. (160 × 260 mm)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 pol. (200 × 200 mm)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 pol. (200 × 300 mm)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9,5×14 pol. (240 × 360 mm)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4494,6 +4458,10 @@ msgid "Remove image"
 msgstr "Remover imagem"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "Descreva um design ou solte uma imagem…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Descreva um design…"
 
@@ -4506,12 +4474,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Enter envia · Shift-Enter para nova linha"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "Anexe uma imagem (ou solte uma em qualquer lugar deste painel, ou cole uma)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "O modo de ensino mostra cada etapa neste desenho. Peça para praticar em uma cópia para manter o original intacto."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "Anotar: clique na tela para fixar um comentário para o agente, ou arraste uma caixa em volta de uma área (N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "Imagem"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5707,10 +5683,6 @@ msgstr "Arte e arquivos de máquina"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "Arte"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "Imagem"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10156,6 +10128,10 @@ msgstr "Agentes remotos"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Anotar"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "Anexar imagem"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

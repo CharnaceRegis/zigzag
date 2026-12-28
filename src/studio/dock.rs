@@ -15791,7 +15791,7 @@ mod tests {
         assert!(said(&h, "Sewing").is_some() && said(&h, "Travel").is_none());
 
         assert_eq!(before_note("Standard (twill, denim, patches)"), "Standard");
-        assert_eq!(before_note("70 × 70 mm · Skitch small frame"), "70 × 70 mm");
+        assert_eq!(before_note("100 × 100 mm · round"), "100 × 100 mm");
         assert_eq!(before_note("100 × 120 mm"), "100 × 120 mm");
 
         let mut h = compact_harness(PanelId::Transform, three_squares());
@@ -18437,7 +18437,7 @@ fn listed<'a>(on: impl Iterator<Item = &'a str>) -> String {
 }
 
 /// A name without what's said after it: "Standard" of "Standard (twill,
-/// denim, patches)", "100 × 100 mm" of "100 × 100 mm · Skitch / PE".
+/// denim, patches)", "100 × 100 mm" of "100 × 100 mm · round".
 fn before_note(name: &str) -> &str {
     name.split(['(', '（', '·']).next().map(str::trim).filter(|n| !n.is_empty()).unwrap_or(name)
 }

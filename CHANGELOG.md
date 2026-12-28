@@ -194,6 +194,20 @@
   `background_margin_mm`.
 - On a Mac, a lesson video keeps its whole closing clip when the computer
   is busy. It could stop a moment into it.
+- **View › Zoom to Hoop** shows the whole hoop with your design in it, and
+  any part of the design that's outside it
+  ([#219](https://github.com/simpsoka/zigzag/issues/219)). It's in the
+  status bar's zoom menu too. **Zoom to Fit** still shows just the design.
+- Turn off **View › Hoop** to work without one until you know how large the
+  design will be. The fabric then fills the canvas, and nothing snaps to the
+  hoop. The design still has its hoop, and Issues still says when it doesn't
+  fit.
+- The standard hoops are listed by size alone, without the names of machines
+  you may not have. Your own machine's hoops still come first.
+- The Agent has a button to attach images again
+  ([#215](https://github.com/simpsoka/zigzag/issues/215)), or drop or paste
+  them as before. What you write has the panel's whole width now, with the
+  buttons in a row under it, and Send is a smaller rounded square.
 
 ## 0.1.28 — 2026-12-24
 

@@ -659,6 +659,10 @@ msgstr "জুম আউট"
 msgid "Zoom to Fit"
 msgstr "পুরোটা দেখান"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "পুরো হুপ দেখান"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "আসল মাপ"
@@ -734,6 +738,10 @@ msgstr "সুইয়ের পয়েন্ট"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "জাম্প স্টিচ"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "হুপ"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1547,10 +1555,6 @@ msgstr "সুতার সর্বোচ্চ পুরুত্ব"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "এক বর্গমিলিমিটারে এর চেয়ে বেশি সুতা জমে উঁচু হয়ে যায়: 20-এ প্রায় চার স্তর সাটিন।"
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "হুপ"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "কিনারায় জায়গা"
@@ -1944,46 +1948,6 @@ msgstr "টুইস্ট"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "জিগ জ্যাগ"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2.5 in (20 × 60 mm)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 mm · Skitch ছোট ফ্রেম"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 in (100 × 100 mm) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 mm · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 in (130 × 180 mm) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 mm · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 in (160 × 260 mm)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 in (200 × 200 mm)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 in (200 × 300 mm)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9.5×14 in (240 × 360 mm)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4494,6 +4458,10 @@ msgid "Remove image"
 msgstr "ছবি সরান"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "ডিজাইনের বর্ণনা দিন বা ছবি ছাড়ুন…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "ডিজাইনের বর্ণনা দিন…"
 
@@ -4506,12 +4474,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Enter দিয়ে পাঠান · নতুন লাইনের জন্য Shift-Enter"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "একটি ছবি জুড়ুন (অথবা এই প্যানেলের যেকোনো জায়গায় ছেড়ে দিন, বা পেস্ট করুন)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "শেখানোর মোড এই ডিজাইনেই প্রতিটি ধাপ দেখায়। আসলটি অক্ষত রাখতে কপিতে অনুশীলন করতে বলুন।"
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "নোট দিন: এজেন্টের জন্য মন্তব্য পিন করতে ক্যানভাসে ক্লিক করুন, বা কোনো জায়গা ঘিরে বক্স টানুন (N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "ছবি"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5707,10 +5683,6 @@ msgstr "আর্টওয়ার্ক ও মেশিন ফাইল"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "আর্টওয়ার্ক"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "ছবি"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10156,6 +10128,10 @@ msgstr "অন্য জায়গার এজেন্ট"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "নোট দিন"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "ছবি জুড়ুন"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

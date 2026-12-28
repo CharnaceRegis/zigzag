@@ -2586,6 +2586,24 @@ mod tests {
             "snapped to the hoop center: {snapped}"
         );
 
+        // Let go 0.7 mm short of the hoop's edge, where there's nothing else:
+        // it goes to the edge, and stays put when the hoop isn't drawn.
+        let edge = h.state().ed.doc.settings.hoop.0 * 5.0;
+        for (shown, right) in [(true, edge), (false, edge - 7.0)] {
+            h.state_mut().prefs.show_hoop = shown;
+            h.run_steps(1);
+            let b = h.state().selection_bounds();
+            let to = b.center() + P::new(edge - 7.0 - b.max.x, 0.0);
+            gesture(&mut h, None, b.center(), to, mods(false, false, true));
+            let at = h.state().selection_bounds().max.x;
+            assert!((at - right).abs() < 1e-3, "hoop shown {shown}: {at}, not {right}");
+            // (Back to the middle, for the next.)
+            let c = h.state().selection_bounds().center();
+            gesture(&mut h, None, c, P::new(0.0, c.y), mods(false, false, false));
+        }
+        h.state_mut().prefs.show_hoop = true;
+        h.run_steps(1);
+
         // With smart guides off, it lands where you let go.
         let b = h.state().selection_bounds();
         gesture(

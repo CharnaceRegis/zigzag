@@ -659,6 +659,10 @@ msgstr "축소"
 msgid "Zoom to Fit"
 msgstr "화면에 맞추기"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "자수틀에 맞추기"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "실제 크기"
@@ -734,6 +738,10 @@ msgstr "바늘 땀"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "점프 스티치"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "자수틀"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1547,10 +1555,6 @@ msgstr "최대 실 두께"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "1제곱밀리미터에 이보다 많은 실이 놓이면 쌓여 올라옵니다: 20이면 새틴 약 네 겹입니다."
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "자수틀"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "가장자리 여백"
@@ -1933,46 +1937,6 @@ msgstr "돌리기"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "지그재그"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2.5 in (20 × 60 mm)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 mm · Skitch 소형 자수틀"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 in (100 × 100 mm) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 mm · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 in (130 × 180 mm) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 mm · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 in (160 × 260 mm)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 in (200 × 200 mm)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 in (200 × 300 mm)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9.5×14 in (240 × 360 mm)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4437,6 +4401,10 @@ msgid "Remove image"
 msgstr "이미지 제거"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "디자인을 설명하거나 이미지를 놓으십시오…"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "디자인을 설명하십시오…"
 
@@ -4449,12 +4417,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Enter로 보내기 · Shift-Enter로 줄 바꿈"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "이미지 첨부 (이 패널 아무 곳에나 끌어다 놓거나 붙여넣어도 됩니다)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "학습 모드에서는 이 디자인에서 각 단계를 보여 줍니다. 원본을 그대로 유지하려면 복사본으로 연습하고 싶다고 요청하세요."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "주석: 캔버스를 클릭하여 에이전트에게 남길 코멘트를 고정하거나, 영역 주위로 상자를 드래그(N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "이미지"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5632,10 +5608,6 @@ msgstr "아트워크 및 자수기 파일"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "아트워크"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "이미지"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10028,6 +10000,10 @@ msgstr "원격 에이전트"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "주석"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "이미지 첨부"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"

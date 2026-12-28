@@ -4496,6 +4496,7 @@ impl Studio {
         let has_notes = self.review.pending(self.session.rec) > 0;
         let annotating = self.review.annotating;
         let mut annotate = false;
+        let mut attach_pick = false;
         let teaching = self.prefs.teaching;
         let mut teach = false;
         // Out of time, near enough: how long it has, and Keep Going.
@@ -4604,9 +4605,11 @@ impl Studio {
                 // The images going with it, each with a × to take it off.
                 if !a.attach.is_empty() {
                     let mut gone = None;
-                    ui.horizontal(|ui| {
-                        ui.add_space(space::S);
-                        ui.spacing_mut().item_spacing.x = space::S;
+                    // (In as many rows as they take: several can be chosen
+                    // at once.)
+                    let inset = egui::Margin { left: space::S as i8, ..egui::Margin::ZERO };
+                    egui::Frame::new().inner_margin(inset).show(ui, |ui| ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing = Vec2::splat(space::S);
                         for (k, path) in a.attach.iter().enumerate() {
                             let r = crate::attach::show(ui, path, crate::attach::THUMB);
                             let x = Rect::from_center_size(
@@ -4627,7 +4630,7 @@ impl Studio {
                                 gone = Some(k);
                             }
                         }
-                    });
+                    }));
                     if let Some(k) = gone {
                         // (The copy made to send goes with it.)
                         let gone = a.attach.remove(k);
@@ -4635,27 +4638,33 @@ impl Studio {
                     }
                     ui.add_space(space::XS);
                 }
+                // What's written has the panel's whole width, and the buttons a
+                // row of their own under it: beside it, each one took from
+                // the words, and there wasn't room for them all.
                 ui.horizontal(|ui| {
-                    let button_w = crate::review::BUTTON;
                     let button_h = crate::review::BUTTON;
                     ui.add_space(space::S);
-                    // (Room for Teach, Annotate and Send at the right.)
-                    let field_w = ui.available_width() - 3.0 * button_w - 3.0 * space::S;
+                    let field_w = ui.available_width() - space::S;
                     // (One hint, working or not, on one line, cut short in a
                     // narrow panel: one wrapped to two lines, and the box
                     // jumped when typed in. A multi-line field wraps its
                     // hint, so it's laid out here.)
-                    let hint = egui::WidgetText::from(
-                        egui::RichText::new(tr("Describe a design…"))
-                            .font(egui::FontId::proportional(crate::review::FIELD_PT))
-                            .color(crate::review::hint_color(p)),
-                    )
-                    .into_galley(
-                        ui,
-                        Some(egui::TextWrapMode::Truncate),
-                        field_w.max(0.0),
-                        egui::FontSelection::Default,
-                    );
+                    let hint = |text: &str| {
+                        egui::WidgetText::from(
+                            egui::RichText::new(text)
+                                .font(egui::FontId::proportional(crate::review::FIELD_PT))
+                                .color(crate::review::hint_color(p)),
+                        )
+                        .into_galley(
+                            ui,
+                            Some(egui::TextWrapMode::Truncate),
+                            field_w.max(0.0),
+                            egui::FontSelection::Default,
+                        )
+                    };
+                    // (Said shorter where that would be cut off.)
+                    let whole = hint(tr("Describe a design, or drop an image…"));
+                    let hint = if whole.elided { hint(tr("Describe a design…")) } else { whole };
                     let r = ui.add_sized(
                         [field_w, button_h],
                         egui::TextEdit::multiline(&mut a.prompt)
@@ -4691,8 +4700,20 @@ impl Studio {
                     {
                         send = true;
                     }
-                    let ok = !a.prompt.trim().is_empty() || has_notes || !a.attach.is_empty();
-                    let running = a.running();
+                });
+                ui.add_space(space::XS);
+                ui.horizontal(|ui| {
+                    // (The first icon, not the button round it, under the
+                    // first letter.)
+                    ui.add_space(space::S - (crate::review::BUTTON - crate::review::ICON) / 2.0);
+                    // Images to go with the prompt (dropping them anywhere
+                    // on the panel, or pasting one, does the same).
+                    if crate::review::attach_button(ui)
+                        .on_hover_text(tr("Attach an image (or drop one anywhere on this panel, or paste one)"))
+                        .clicked()
+                    {
+                        attach_pick = true;
+                    }
                     // Teaching mode: shown how, not only done.
                     if crate::review::teach_button(ui, teaching)
                         .on_hover_text(tr("Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."))
@@ -4700,25 +4721,29 @@ impl Studio {
                     {
                         teach = true;
                     }
-                    // Beside Send: pin comments on the canvas.
+                    // Pin comments on the canvas.
                     if crate::review::annotate_button(ui, annotating)
                         .on_hover_text(tr("Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"))
                         .clicked()
                     {
                         annotate = true;
                     }
-                    if crate::review::send_button(ui, ok, running).clicked() {
-                        // (A Stop in the first moment of a run is the second
-                        // click of a Send, not a change of mind.)
-                        let just_sent = a
-                            .started
-                            .is_some_and(|t| t.elapsed() < Duration::from_millis(900));
-                        if running && !just_sent {
-                            a.stop();
-                        } else if !running {
-                            send = true;
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let ok = !a.prompt.trim().is_empty() || has_notes || !a.attach.is_empty();
+                        let running = a.running();
+                        if crate::review::send_button(ui, ok, running).clicked() {
+                            // (A Stop in the first moment of a run is the second
+                            // click of a Send, not a change of mind.)
+                            let just_sent = a
+                                .started
+                                .is_some_and(|t| t.elapsed() < Duration::from_millis(900));
+                            if running && !just_sent {
+                                a.stop();
+                            } else if !running {
+                                send = true;
+                            }
                         }
-                    }
+                    });
                 });
             })
             .response
@@ -4755,6 +4780,12 @@ impl Studio {
         }
         if annotate {
             self.set_annotating(!annotating);
+        }
+        if attach_pick {
+            let req = crate::file_dialog::Request::open()
+                .filter(tr("Image"), &zigzag::trace::IMAGE_FORMATS)
+                .several();
+            self.file_dialog(req, crate::file_dialog::Then::AttachToAgent);
         }
         if teach {
             self.prefs.teaching = !teaching;
@@ -6784,6 +6815,87 @@ mod tests {
         h.run_steps(2);
         assert_eq!(h.get_by_label("Prompt").rect().height(), empty);
         assert_eq!(h.state().agent.chrome_h, chrome);
+        h.state_mut().agent.stop();
+    }
+
+    /// What's written has the panel's whole width, the buttons a row under
+    /// it: nothing's cut off, in the narrowest panel either.
+    #[test]
+    fn the_prompt_has_the_panels_width_and_its_buttons_a_row_under_it() {
+        use crate::dock::PanelId;
+        use egui_kittest::kittest::Queryable;
+        for compact in [true, false] {
+            let mut h = studio();
+            crate::theme::install_look(&h.ctx);
+            h.state_mut().agent.config = None;
+            h.state_mut().prefs.compact = compact;
+            h.state_mut().dock.reveal(PanelId::Agent);
+            h.state_mut().agent.start_fake_run();
+            h.run_steps(4);
+            let hints: Vec<(String, bool)> = h
+                .output()
+                .shapes
+                .iter()
+                .filter_map(|s| match &s.shape {
+                    egui::Shape::Text(t) if t.galley.text().starts_with("Describe") => {
+                        Some((t.galley.text().to_string(), t.galley.elided))
+                    }
+                    _ => None,
+                })
+                .collect();
+            let hint = if compact { "Describe a design…" } else { "Describe a design, or drop an image…" };
+            assert_eq!(hints, [(hint.to_string(), false)], "compact {compact}");
+            let panel = h.get_by_label("Agent panel").rect();
+            let prompt = h.get_by_label("Prompt").rect();
+            assert!(prompt.width() > panel.width() - 50.0, "{prompt:?} in {panel:?}");
+            // In this order, on one row, within the lines round the box.
+            let (mut left, row) = (prompt.left() - 8.0, h.get_by_label("Attach Image").rect());
+            for name in ["Attach Image", "Teaching Mode", "Annotate", "Stop"] {
+                let r = h.get_by_label(name).rect();
+                assert!(r.top() >= prompt.bottom() && (r.top() - row.top()).abs() < 1.0, "{name}: {r:?} under {prompt:?}");
+                assert!(r.left() >= left && r.right() <= prompt.right() + 8.5, "{name}: {r:?} from {left}");
+                left = r.right();
+            }
+            h.state_mut().agent.stop();
+        }
+    }
+
+    #[test]
+    fn images_chosen_with_attach_go_with_the_prompt() {
+        use crate::dock::PanelId;
+        use egui_kittest::kittest::Queryable;
+        let mut h = studio();
+        h.state_mut().agent.config = None;
+        h.state_mut().dock.reveal(PanelId::Agent);
+        h.state_mut().agent.start_fake_run();
+        h.run_steps(3);
+        let rev = h.state().ed.doc.rev();
+        let logo = std::env::temp_dir().join(format!("zigzag-attach-{}.png", std::process::id()));
+        let red = vectorcraft_trace::Raster::new(8, 8, [200, 30, 40, 255].repeat(64)).unwrap();
+        std::fs::write(&logo, red.encode_png()).unwrap();
+        h.state_mut().files_chosen(crate::file_dialog::Then::AttachToAgent, vec![logo.clone(), logo.clone()], None);
+        h.run_steps(3);
+        assert_eq!(h.state().agent.attach.len(), 2, "{}", h.state().ws.status);
+        assert_eq!(h.state().ed.doc.rev(), rev, "the design is as it was");
+        // Each with a × to take it off, over the prompt.
+        assert_eq!(h.query_all_by_label("Remove Image").count(), 2);
+        h.query_all_by_label("Remove Image").next().unwrap().click();
+        h.run_steps(3);
+        assert_eq!(h.state().agent.attach.len(), 1);
+        // More than fit side by side: in rows, within the panel.
+        h.state_mut().prefs.compact = true;
+        h.state_mut().files_chosen(crate::file_dialog::Then::AttachToAgent, vec![logo.clone(); 8], None);
+        h.run_steps(4);
+        let prompt = h.get_by_label("Prompt").rect();
+        let all: Vec<_> = h.query_all_by_label("Remove Image").map(|r| r.rect()).collect();
+        assert_eq!(all.len(), 9);
+        for r in &all {
+            assert!(r.right() <= prompt.right() + 8.0 && r.bottom() <= prompt.top(), "{r:?}, {prompt:?}");
+        }
+        assert!(all[8].top() > all[0].bottom(), "in rows: {all:?}");
+        for f in std::mem::take(&mut h.state_mut().agent.attach).into_iter().chain([logo]) {
+            let _ = std::fs::remove_file(f);
+        }
         h.state_mut().agent.stop();
     }
 

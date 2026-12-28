@@ -985,9 +985,18 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
         }
         Icon::Teach => {
             // The board from above, the cap under it, and its tassel.
-            closed(&[(0.5, 0.2), (0.96, 0.42), (0.5, 0.64), (0.04, 0.42)], None);
-            line(&[(0.24, 0.56), (0.24, 0.76), (0.5, 0.88), (0.76, 0.76), (0.76, 0.56)]);
-            line(&[(0.96, 0.42), (0.96, 0.7)]);
+            // (In the prompt's row, as heavy as the comment icon beside it:
+            // it's wide, so it's drawn smaller to leave room round it.)
+            let w = if side >= 13.0 { w.max(COMMENT_STROKE) } else { w };
+            let s = Stroke::new(w, c);
+            let line = |pts: &[(f32, f32)], round: bool| {
+                let mut v: Vec<Pos2> = pts.iter().map(|&(x, y)| at(x, y)).collect();
+                on_pixels(&mut v, round, w, ppp);
+                p.add(if round { Shape::closed_line(v, s) } else { Shape::line(v, s) });
+            };
+            line(&[(0.5, 0.2), (0.96, 0.42), (0.5, 0.64), (0.04, 0.42)], true);
+            line(&[(0.24, 0.56), (0.24, 0.76), (0.5, 0.88), (0.76, 0.76), (0.76, 0.56)], false);
+            line(&[(0.96, 0.42), (0.96, 0.7)], false);
         }
         Icon::Sparkle => {
             // A four-point star (two thin diamonds) and a small one beside it.

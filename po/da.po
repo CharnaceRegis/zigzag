@@ -657,6 +657,10 @@ msgstr "Zoom ud"
 msgid "Zoom to Fit"
 msgstr "Zoom så alt kan ses"
 
+#: src/studio/commands.rs src/studio/zoom.rs
+msgid "Zoom to Hoop"
+msgstr "Zoom så rammen kan ses"
+
 #: src/studio/commands.rs
 msgid "Actual Size"
 msgstr "Faktisk størrelse"
@@ -732,6 +736,10 @@ msgstr "Nålepunkter"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Springsting"
+
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
+msgid "Hoop"
+msgstr "Ramme"
 
 #: src/studio/commands.rs
 msgid "Sewing Area"
@@ -1545,10 +1553,6 @@ msgstr "Tykkeste tråd"
 msgid "More thread than this over a square millimetre piles up: about four layers of satin at 20."
 msgstr "Mere tråd end dette pr. kvadratmillimeter hober sig op: omkring fire lag satin ved 20."
 
-#: src/limits.rs src/studio/dock.rs src/studio/layout.rs src/studio/rehearse.rs
-msgid "Hoop"
-msgstr "Ramme"
-
 #: src/limits.rs
 msgid "Room at edge"
 msgstr "Plads ved kanten"
@@ -1942,46 +1946,6 @@ msgstr "Vrid"
 #: src/studio/distort.rs
 msgid "Zig Zag"
 msgstr "Zigzag"
-
-#: src/studio/app.rs
-msgid "1×2.5 in (20 × 60 mm)"
-msgstr "1×2,5 in (20 × 60 mm)"
-
-#: src/studio/app.rs
-msgid "70 × 70 mm · Skitch small frame"
-msgstr "70 × 70 mm · Skitch lille ramme"
-
-#: src/studio/app.rs
-msgid "4×4 in (100 × 100 mm) · Skitch / PE"
-msgstr "4×4 in (100 × 100 mm) · Skitch / PE"
-
-#: src/studio/app.rs
-msgid "110 × 110 mm · Janome A"
-msgstr "110 × 110 mm · Janome A"
-
-#: src/studio/app.rs
-msgid "5×7 in (130 × 180 mm) · PE800"
-msgstr "5×7 in (130 × 180 mm) · PE800"
-
-#: src/studio/app.rs
-msgid "140 × 200 mm · Janome B"
-msgstr "140 × 200 mm · Janome B"
-
-#: src/studio/app.rs
-msgid "6×10 in (160 × 260 mm)"
-msgstr "6×10 in (160 × 260 mm)"
-
-#: src/studio/app.rs
-msgid "8×8 in (200 × 200 mm)"
-msgstr "8×8 in (200 × 200 mm)"
-
-#: src/studio/app.rs
-msgid "8×12 in (200 × 300 mm)"
-msgstr "8×12 in (200 × 300 mm)"
-
-#: src/studio/app.rs
-msgid "9.5×14 in (240 × 360 mm)"
-msgstr "9,5×14 in (240 × 360 mm)"
 
 #: src/studio/kits.rs
 msgid "Brother 12 Colors"
@@ -4492,6 +4456,10 @@ msgid "Remove image"
 msgstr "Fjern billede"
 
 #: src/studio/agent.rs
+msgid "Describe a design, or drop an image…"
+msgstr "Beskriv et design, eller slip et billede …"
+
+#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Beskriv et design …"
 
@@ -4504,12 +4472,20 @@ msgid "Enter sends · Shift-Enter for a new line"
 msgstr "Enter sender · Shift-Enter giver ny linje"
 
 #: src/studio/agent.rs
+msgid "Attach an image (or drop one anywhere on this panel, or paste one)"
+msgstr "Vedhæft et billede (eller slip et hvor som helst på dette panel, eller indsæt et)"
+
+#: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
 msgstr "Undervisningstilstand viser hvert trin i dette design. Bed om at øve på en kopi for at bevare originalen uændret."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
 msgstr "Kommentér: klik på lærredet for at fastgøre en kommentar til agenten, eller træk en boks om et område (N)"
+
+#: src/studio/agent.rs src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
+msgid "Image"
+msgstr "Billede"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
@@ -5705,10 +5681,6 @@ msgstr "Grafik og maskinfiler"
 #: src/studio/commands.rs
 msgid "Artwork"
 msgstr "Grafik"
-
-#: src/studio/commands.rs src/studio/dock.rs src/studio/history.rs
-msgid "Image"
-msgstr "Billede"
 
 #: src/studio/commands.rs
 msgid "Stitch settings copied. Select other objects and Paste Stitch Settings."
@@ -10154,6 +10126,10 @@ msgstr "Agenter andre steder"
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Kommentér"
+
+#: src/studio/review.rs
+msgid "Attach Image"
+msgstr "Vedhæft billede"
 
 #: src/studio/review.rs
 msgid "Teaching Mode"
