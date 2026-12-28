@@ -195,7 +195,7 @@ impl Document {
         let current = self.settings.hoop();
         let mut parts = std::collections::BTreeMap::new();
         let mut kept = std::collections::HashSet::new();
-        for s in &self.shapes {
+        for (i, s) in self.shapes.iter().enumerate() {
             // (A Background is drawn again in each hoop: it's no part of
             // the design's size.)
             if s.params.kind == Some(Kind::Skip) || s.params.hidden() || s.background {
@@ -231,7 +231,13 @@ impl Document {
             if current.shape != HoopShape::Rect {
                 part.outline.extend(s.geometry.points().map(|p| (p.x, p.y)));
             }
-            if s.stitches.is_some() || s.params.kind == Some(Kind::Manual) {
+            // (A BX font's letters are laid again at the spacing they had.)
+            let laid_again = || {
+                self.lettering(i).is_some_and(|t| {
+                    crate::formats::bx::font(&t.font).is_some_and(|f| f.resizes(&t.text))
+                })
+            };
+            if s.stitches.is_some() && !laid_again() || s.params.kind == Some(Kind::Manual) {
                 kept.insert(s.id.as_str());
             }
         }

@@ -1590,7 +1590,7 @@ impl Workspace {
         // (Lettering in a BX font: its letters are stitches as digitized,
         // whatever its stitch type and settings say.)
         if ed.doc.lettering(i).is_some_and(|t| crate::formats::bx::is_stitch_font(&t.font)) {
-            out["bx_font"] = json!("letters sewn as the font's digitizer stitched them: stitch type and settings don't change them");
+            out["bx_font"] = json!("letters sewn as the font's digitizer stitched them: stitch type and settings don't change them. At another size, satin gets more or fewer stitches to keep its spacing");
         }
         // Where it starts and ends, when marked, as the points start and
         // end stand for.

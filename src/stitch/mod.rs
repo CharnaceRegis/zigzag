@@ -8,6 +8,7 @@ pub(crate) mod near;
 pub mod patterns;
 pub mod rays;
 pub mod redwork;
+pub mod respace;
 pub mod satin;
 mod skeleton;
 pub mod stroke;

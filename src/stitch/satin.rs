@@ -1552,7 +1552,7 @@ const SPLIT_ROOM: f64 = 5.0;
 /// `random` (0 to 1) varies where they fall: up to a quarter, it takes the
 /// place of the stagger, whose repeat can show as a moiré; and the pieces'
 /// lengths vary by that share, one from the next.
-fn split_top(pts: &[P], max: f64, random: f64) -> Polyline {
+pub(crate) fn split_top(pts: &[P], max: f64, random: f64) -> Polyline {
     if !max.is_finite() || max <= 0.0 {
         return pts.to_vec();
     }

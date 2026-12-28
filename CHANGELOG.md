@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Lettering in a BX font keeps its density when you resize it. Satin gets
+  more stitches as the letters grow and fewer as they shrink, at the
+  spacing, slant and sewing order the font was made with, so big letters no
+  longer show the fabric and small ones no longer crowd. At the size the
+  font was made, it sews stitch for stitch as before. Lettering in saved
+  designs gets this when you open them, so check the stitch count of any
+  you had resized. Letters with fills in them still stretch, and the panel
+  says so.
 - **Stitch › Add Basting Box** puts a rectangle of long, loose stitches
   around your design in one click. It's sewn first, to hold the fabric on
   its stabilizer, and you snip it and pull it out when the design is done.
