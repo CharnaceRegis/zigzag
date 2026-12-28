@@ -2,6 +2,7 @@
 
 ## 0.1.29 — unreleased
 
+- ZigZag is in Danish (Dansk).
 - The **Curvature** tool previews the curve a click will leave: it runs
   through the snapped point under the pointer, marks that pending point
   (round for smooth, square for a corner), and shows the real curvature
