@@ -113,6 +113,8 @@
   Shape** makes it an ordinary shape. **Fit to Hoop**, **Export Sizes** and
   the design's size in the status bar leave it out too. Agents:
   `add_background`, and `set_object`'s `background_margin_mm`.
+- On a Mac, a lesson video keeps its whole closing clip when the computer
+  is busy. It could stop a moment into it.
 
 ## 0.1.28 — 2026-12-24
 
