@@ -9,6 +9,8 @@
   and points — on the two newest stretches; they go once the point is
   placed. Pointing at the first point shows the closed shape, and going on
   from an open end previews the next point and closing too.
+- Agents can connect on Windows PCs where another program was damaging
+  ZigZag's replies on their way.
 - The **Brush** and **Pencil** now turn a hand-drawn line, rectangle,
   triangle, diamond, regular polygon, star or ellipse into a clean shape:
   hold the pointer still at the end of the stroke, drag to resize before
