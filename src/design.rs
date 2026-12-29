@@ -999,6 +999,10 @@ struct RowLinks {
     in_order: bool,
     /// The rings begin where they're to be joined already.
     lined_up: bool,
+    /// Each ring is begun beside where the one before it ends, unless that's
+    /// a long way from one of them (from the tip of one to the tip of the
+    /// next, say): then beside the one inside it.
+    beside_last: bool,
     /// Where to begin, whatever's nearer to where the thread is.
     begin: Option<P>,
     /// Rows that end at the outline are joined along the outline itself,
@@ -3654,6 +3658,7 @@ fn contour_fill(rings: &[Polyline], rule: FillRule, shape: &Shape, opt: &PlanOpt
         apart: open || (!spiral && p.contour_rings() == RingJoin::Cut),
         in_order: false,
         lined_up: false,
+        beside_last: false,
         begin: None,
         on_edge: p.contour_follow() != Follow::Shape,
         ends_inside: spiral && !p.contour_from_center(),
@@ -3675,6 +3680,11 @@ fn contour_fill(rings: &[Polyline], rule: FillRule, shape: &Shape, opt: &PlanOpt
     {
         links.round_within = if open { sp * 2.5 } else { f64::INFINITY };
         links.apart = false;
+        if p.contour_follow() == Follow::Shape && pieces.iter().all(|piece| piece.ring) {
+            links.in_order = true;
+            links.lined_up = join_at.is_some();
+            links.beside_last = true;
+        }
         let mut sr = ShapeRuns::new(vec![pieces], area);
         sr.links = Some(links);
         return sr;
@@ -3814,6 +3824,7 @@ fn ray_runs(rings: &[Polyline], rule: FillRule, shape: &Shape, opt: &PlanOptions
         apart: false,
         in_order: open,
         lined_up: false,
+        beside_last: false,
         begin: None,
         on_edge: true,
         ends_inside: false,
@@ -3832,7 +3843,7 @@ fn ray_runs(rings: &[Polyline], rule: FillRule, shape: &Shape, opt: &PlanOptions
 /// them (`apart`), only its outermost ring is left for last, and the thread
 /// cut to it.
 fn in_part_order(pieces: Vec<Piece>, links: RowLinks, here: Option<P>, starts: bool, end: Option<P>) -> Vec<Piece> {
-    let RowLinks { lined_up, apart, .. } = links;
+    let RowLinks { lined_up, beside_last, apart, .. } = links;
     let mut parts: Vec<Vec<Piece>> = Vec::new();
     for piece in pieces {
         match parts.last_mut() {
@@ -3849,9 +3860,19 @@ fn in_part_order(pieces: Vec<Piece>, links: RowLinks, here: Option<P>, starts: b
     // Its rings begun one beside the other, near `at`: from the innermost
     // out, since from a ring to the nearest point of the one round it is
     // always the short way between them.
-    let line_up = |part: &mut Vec<Piece>, mut at: P| {
-        for piece in part.iter_mut().rev().filter(|p| p.ring && !lined_up) {
-            at = begin_by(piece, at);
+    let longest = |part: &[Piece]| part.windows(2).map(|w| w[0].pts[0].dist(w[1].pts[0])).fold(0.0, f64::max);
+    let line_up = |part: &mut Vec<Piece>, from: P| {
+        if lined_up {
+            return;
+        }
+        let beside = beside_last.then(|| {
+            let mut part = part.clone();
+            part.iter_mut().filter(|p| p.ring).fold(from, |at, piece| begin_by(piece, at));
+            part
+        });
+        part.iter_mut().rev().filter(|p| p.ring).fold(from, |at, piece| begin_by(piece, at));
+        if let Some(beside) = beside.filter(|beside| longest(beside) <= longest(part) * 1.5) {
+            *part = beside;
         }
     };
     let finish = |part: &Vec<Piece>, e: P| {
@@ -12823,6 +12844,37 @@ mod tests {
     /// A rectangle of `w` by `h` with its corner at (x, y).
     fn rect(x: f64, y: f64, w: f64, h: f64) -> Polyline {
         vec![P::new(x, y), P::new(x + w, y), P::new(x + w, y + h), P::new(x, y + h)]
+    }
+
+    #[test]
+    fn rings_are_joined_beside_each_other_even_from_a_sharp_tip() {
+        let links = RowLinks {
+            rings: RingJoin::Sewn,
+            apart: false,
+            in_order: true,
+            lined_up: false,
+            beside_last: true,
+            begin: None,
+            on_edge: false,
+            ends_inside: false,
+            starts_under: false,
+            round_within: 0.0,
+        };
+        // Rows 1.25 mm apart, begun from beyond the shape's left end.
+        let joins = |outline: Polyline| {
+            let rows = (0..4).flat_map(|k| crate::boolean::offset(std::slice::from_ref(&outline), FillRule::NonZero, -12.5 * k as f64));
+            let pieces = rows.map(|r| Piece::ring(running(&r, true, 24.0, 1))).collect();
+            let sewn = in_part_order(pieces, links, Some(P::new(-40.0, 0.0)), false, None);
+            sewn.windows(2).map(|w| (w[0].pts[0], w[1].pts[0])).collect::<Vec<_>>()
+        };
+        // From tip to tip of this wedge is 7 rows' width.
+        let wedge = joins(vec![P::new(0.0, 0.0), P::new(400.0, -120.0), P::new(400.0, 0.0)]);
+        assert_eq!(wedge.len(), 3);
+        assert!(wedge.iter().all(|(a, b)| a.dist(*b) < 12.5 * 2.0), "{wedge:?}");
+        // Down a square's corners, where that's as near as anywhere.
+        let square = joins(vec![P::new(0.0, 0.0), P::new(200.0, 0.0), P::new(200.0, 200.0), P::new(0.0, 200.0)]);
+        assert_eq!(square.len(), 3);
+        assert!(square.iter().all(|(a, b)| (a.x - a.y).abs() < 0.5 && (b.x - b.y).abs() < 0.5), "{square:?}");
     }
 
     #[test]

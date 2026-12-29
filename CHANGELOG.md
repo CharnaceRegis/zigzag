@@ -6,6 +6,9 @@
   Click it to unlink that layer, and the Background is sewn under it. Point
   at the row and click the link again to restore its gap. A group's link is
   for everything in it, and with several layers selected it's for them all.
+- A **Contour** cut out round other objects joins its rings where they're
+  close together. The thread no longer runs alongside a ring to get from
+  the tip of one to the tip of the next.
 - Queued messages and **Send Now** keep your next draft and its pictures
   separate. Sending a canvas comment leaves panel attachments in place.
 - **Add Background** follows retyped letters, rounded hoop corners and
