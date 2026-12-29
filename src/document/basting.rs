@@ -70,6 +70,12 @@ impl Document {
             if Some(i) == itself || !sewn(s) {
                 continue;
             }
+            if let Some(edited) = &s.stitches {
+                for &p in edited.runs().iter().flatten() {
+                    all.add(p + s.origin);
+                }
+                continue;
+            }
             let b = crate::design::geometry_bounds(s);
             if !b.is_empty() {
                 all.add(b.min);

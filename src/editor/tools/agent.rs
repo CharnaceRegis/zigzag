@@ -152,7 +152,7 @@ pub fn gone_in_batch(why: &str, names_before: &[Vec<String>], steps: &[Value]) -
     let how = match tool {
         "delete_object" => " (deleting a shape takes its outline with it)",
         "trace_image" | "simplify_design" | "clean_up" | "break_into_columns"
-        | "break_apart_applique" | "create_outlines" | "make_redwork" => " (it replaces objects with new ones)",
+        | "break_apart_applique" | "create_outlines" | "make_redwork" | "make_filled_shape" => " (it replaces objects with new ones)",
         _ => "",
     };
     Some(format!(
@@ -3283,6 +3283,21 @@ impl Workspace {
         Ok(ToolResult::json(&json!({ "lines": lines, "objects": self.objects_json(ed, &uids) })))
     }
 
+    /// Object › Path › Make Filled Shape, with the same stop and link
+    /// handling as a conversion from the menu.
+    pub fn tool_make_filled_shape(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
+        let idx = self.resolve_many(ed, args.get("objects"))?;
+        let (mut made, mut left) = (Vec::new(), 0);
+        self.structural(ed, |d| {
+            (made, left) = d.make_filled_shape(&idx)?;
+            Ok(())
+        })
+        .map_err(|e| format!("{e:#}"))?;
+        let uids: Vec<usize> = made.iter().map(|&i| ed.doc.shapes[i].uid).collect();
+        self.replan_soon(ed);
+        Ok(ToolResult::json(&json!({ "lines_left": left, "objects": self.objects_json(ed, &uids) })))
+    }
+
     /// The objects with these uids, as they are now.
     pub fn objects_json(&self, ed: &Editor, uids: &[usize]) -> Vec<Value> {
         (0..ed.doc.shapes.len())
@@ -3915,11 +3930,7 @@ impl Workspace {
             }
             // (A blanket's prongs, or a couching's triangles, are a few times
             // as far apart as a fill's rows.)
-            let was = p.stitch_style();
-            if ![was, k].contains(&Kind::Skip) && was.spaced_as() != k.spaced_as() {
-                p.spacing = None;
-            }
-            p.kind = Some(k);
+            p.change_kind(k);
         }
         if let Some(v) = num("angle")? {
             p.angle = v.map(crate::editor::objects::normalize_angle);
@@ -7244,6 +7255,7 @@ impl Workspace {
             "edit_path" => self.tool_edit_path(ed, args),
             "narrow_to_satin" => self.tool_narrow_to_satin(ed, args),
             "make_redwork" => self.tool_make_redwork(ed, args),
+            "make_filled_shape" => self.tool_make_filled_shape(ed, args),
             "distort" => self.tool_distort(ed, args),
             "get_stitches" => self.tool_get_stitches(ed, args),
             "edit_stitches" => self.tool_edit_stitches(ed, args),

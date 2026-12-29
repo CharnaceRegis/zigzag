@@ -1563,9 +1563,7 @@ impl Studio {
             self.say_waiting();
             return;
         }
-        let typed = std::mem::take(&mut self.agent.prompt);
-        self.agent_send(ctx);
-        self.agent.prompt = typed;
+        self.send_separate(ctx, String::new(), true);
     }
 
     /// A note sent while the agent was busy, or the stitches were being

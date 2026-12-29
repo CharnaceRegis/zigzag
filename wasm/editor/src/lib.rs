@@ -654,16 +654,15 @@ impl Studio {
             for &i in &idx {
                 let s = &mut d.shapes[i];
                 let kind_now = default_kind(s);
+                // Resolve the new spacing family first, regardless of JSON field order.
+                if let Some(kind) = map.get("kind").and_then(Value::as_str).and_then(Kind::parse) {
+                    s.params.change_kind(kind);
+                }
                 for (k, val) in map {
                     let num = val.as_f64();
                     let flag = val.as_bool();
                     let p: &mut Params = &mut s.params;
                     match k.as_str() {
-                        "kind" => {
-                            if let Some(kind) = val.as_str().and_then(Kind::parse) {
-                                p.kind = Some(kind);
-                            }
-                        }
                         "color" => {
                             if let Some(c) = val.as_str().and_then(parse_hex) {
                                 s.color = c;
@@ -1041,6 +1040,22 @@ impl Studio {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn blanket_and_fill_spacing_are_independent() {
+        let mut s = Studio::new();
+        let idx = s.add_svg(r#"<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><rect width="20" height="20"/></svg>"#, 0., 0., 20.).unwrap();
+        let i = idx[0] as usize;
+        s.set_params(idx.clone(), r#"{"kind":"blanket","spacing":4}"#).unwrap();
+        assert_eq!(s.doc().shapes[i].params.spacing, Some(4.));
+        s.set_params(idx.clone(), r#"{"kind":"fill"}"#).unwrap();
+        assert_eq!(s.doc().shapes[i].params.spacing, None);
+        s.set_params(idx.clone(), r#"{"spacing":0.45}"#).unwrap();
+        s.set_params(idx.clone(), r#"{"kind":"blanket"}"#).unwrap();
+        assert_eq!(s.doc().shapes[i].params.spacing, None);
+        s.set_params(idx, r#"{"spacing":0.6,"kind":"fill"}"#).unwrap();
+        assert_eq!(s.doc().shapes[i].params.spacing, Some(0.6));
+    }
 
     #[test]
     fn clearing_preserves_the_resolved_hoop_and_resizing_replaces_it() {

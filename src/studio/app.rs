@@ -104,6 +104,7 @@ pub struct Studio {
     pub teach: crate::teach::Teach,
     /// When the menu bar's states were last brought up to date (egui time).
     pub(crate) menu_synced: f64,
+    pub(crate) around_menu: std::cell::RefCell<crate::layout::AroundMenu>,
     /// The stitches, tessellated (see `canvas::draw_design_cached`).
     pub(crate) stitch_mesh: std::cell::RefCell<Option<canvas::StitchMesh>>,
     /// The Shapes view's drawings (see `shapes_view`).
@@ -956,6 +957,7 @@ impl Studio {
             mcp_reading: None,
             teach: Default::default(),
             menu_synced: f64::NEG_INFINITY,
+            around_menu: Default::default(),
             stitch_mesh: Default::default(),
             shape_meshes: Default::default(),
             gpu: None,

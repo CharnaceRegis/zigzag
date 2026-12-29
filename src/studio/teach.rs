@@ -11773,14 +11773,13 @@ mod tests {
         let s = h.state_mut();
         s.teach_ask_send(&ctx);
         assert!(s.agent.held.is_some(), "held for the stitches");
-        assert_eq!(s.agent.prompt, "why satin?", "the question is what goes");
-        assert_eq!(s.agent.set_aside.as_deref(), Some("half a thought"));
+        assert_eq!(s.agent.held.as_ref().unwrap().1.text, "why satin?");
+        assert_eq!(s.agent.prompt, "half a thought");
         assert!(s.teach.ask.text.is_empty());
         assert!(s.teach.ask.waiting.is_some());
         s.teach_ask_tick();
         assert!(s.teach.ask.waiting.is_some(), "still waiting while it's held");
         s.agent.held = None;
-        s.agent.set_aside = None;
         s.agent.prompt.clear();
         s.ed.planner.pending = false;
         s.teach_end();

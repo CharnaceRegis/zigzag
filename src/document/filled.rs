@@ -131,16 +131,45 @@ impl Document {
         // (One at a time, a drawing of 500 took seconds.)
         let paint = "fill=\"#000\" fill-rule=\"nonzero\" stroke=\"none\"";
         let (mut drawn, mut looks) = (Vec::new(), Vec::new());
+        let mut stops = HashSet::new();
+        let keep_links = self.has_links();
+        let mut sources = Vec::new();
         for (path, of) in shapes_of(rounds) {
             let members: BTreeSet<usize> = of.iter().map(|&k| pieces[k].object).collect();
             let (Some(&first), Some(&last)) = (members.first(), members.last()) else {
                 continue;
             };
+            // One stop among adjacent pieces can follow the resulting fill.
+            // Crossing another object's stop, combining stops or duplicating
+            // one on a leftover line would change the machine sequence.
+            let mut stop = false;
+            for i in first..=last {
+                let s = &self.shapes[i];
+                if s.params.hidden() || s.params.kind == Some(Kind::Skip) {
+                    continue;
+                }
+                if super::merge::has_stop(s) {
+                    if stop || !members.contains(&i) || s.params.stop != Some(true)
+                        || s.params.stops_before() || left.contains_key(&i) || !stops.insert(i)
+                    {
+                        bail!("these lines have stops that can't be kept in one fill");
+                    }
+                    stop = true;
+                } else if stop && !members.contains(&i) {
+                    bail!("these lines cross a stop in the sewing order");
+                }
+            }
+            if keep_links {
+                sources.push(members.iter().map(|&i| self.shapes[i].id.clone()).collect::<Vec<_>>());
+            }
             let s = &self.shapes[first];
             looks.push((s.uid, s.color, self.filled_params(&members, first, last)));
             drawn.push((path, first, self.name_of(first)));
         }
         let ids = self.insert_shapes_painted(&drawn, paint, 3)?;
+        for (id, from) in ids.iter().zip(&sources) {
+            self.pass_keys(from, id)?;
+        }
         let map = self.uid_map(&HashMap::new());
         self.import(&map)?;
         let mut made = Vec::new();

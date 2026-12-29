@@ -466,6 +466,18 @@ pub(super) struct Pairs<'a> {
     within: HashMap<(usize, usize), bool>,
 }
 
+/// A stop within an object can separate two pieces just like a stop
+/// after it. Shared by line merging and converting outlines to fills.
+pub(super) fn has_stop(s: &svg::Shape) -> bool {
+    let p = &s.params;
+    p.stop == Some(true)
+        || p.stops_before()
+        || s.stitches.as_ref().map_or_else(
+            || p.kind == Some(Kind::Couching) || (p.kind == Some(Kind::Applique) && p.step.is_none()),
+            |edited| edited.stops().contains(&true),
+        )
+}
+
 impl<'a> Pairs<'a> {
     pub(super) fn new(doc: &'a Document, members: &'a [usize], form: Form) -> Self {
         let sewn = |s: &svg::Shape| !s.params.hidden() && s.params.kind != Some(Kind::Skip);
@@ -476,16 +488,7 @@ impl<'a> Pairs<'a> {
             .collect();
         let mut stops = vec![0usize; doc.shapes.len() + 1];
         for (i, s) in doc.shapes.iter().enumerate() {
-            // A stop inside a shape is just as much a barrier as an
-            // explicit stop after it. Only runs can be merge candidates.
-            let p = &s.params;
-            let paused = p.stop == Some(true)
-                || p.stops_before()
-                || s.stitches.as_ref().map_or_else(
-                    || p.kind == Some(Kind::Couching) || (p.kind == Some(Kind::Applique) && p.step.is_none()),
-                    |edited| edited.stops().contains(&true),
-                );
-            stops[i + 1] = stops[i] + usize::from(paused && sewn(s));
+            stops[i + 1] = stops[i] + usize::from(has_stop(s) && sewn(s));
         }
         let mut pairs = Pairs {
             doc,

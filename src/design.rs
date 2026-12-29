@@ -4662,7 +4662,9 @@ fn pattern_runs(
     };
     match kind {
         Kind::Meander => {
-            let seed = shape.uid as u64 + 1;
+            // The single Background is inserted ahead of existing shapes,
+            // so its session uid changes on reopening the same design.
+            let seed = if shape.background { 1 } else { shape.uid as u64 + 1 };
             let spacing = mm(p.meander_spacing()).max(10.0);
             let lines = patterns::meander(rings, rule, spacing, len, seed);
             ShapeRuns::new(vec![pieces(lines)], area)
@@ -7103,6 +7105,10 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
             shape.stitches.as_ref().map(|s| s.key()).hash(&mut h);
             shape.photo.as_ref().map(|p| p.key()).hash(&mut h);
             shape.linked.hash(&mut h);
+            shape.background.hash(&mut h);
+            // A Background follows even the parts of its holes clipped off
+            // at the hoop margin. They can move without changing its path.
+            shape.echo_holes.as_ref().map(|rings| area_key(rings, FillRule::NonZero)).hash(&mut h);
             // A tartan's default sett comes from the thread color, and a
             // meander's seed from the uid.
             shape.color.hash(&mut h);

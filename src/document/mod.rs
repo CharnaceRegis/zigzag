@@ -776,9 +776,7 @@ impl Document {
         d.import_xml(&HashMap::new())?;
         // (A Background is always the hoop's: it doesn't say where the
         // design is.)
-        let designed: Vec<Shape> = d.shapes.iter().filter(|s| !s.background).cloned().collect();
-        let mut b = svg::shapes_bounds(&designed);
-        drop(designed);
+        let mut b = svg::bounds_of(d.shapes.iter().filter(|s| !s.background));
         let mut on_hoop = false;
         if !d.traces.is_empty()
             || (b.is_empty() && !d.references.is_empty())
@@ -862,9 +860,14 @@ impl Document {
     }
 
     fn redraw_links(&mut self) -> Result<()> {
+        if !self.has_links() {
+            return Ok(());
+        }
         // (A shape around one that's around something else is drawn once
         // that one has been: again, as far as a chain of them goes.)
-        for _ in 0..around::DEEPEST {
+        // A Background depends on even the outermost allowed surround.
+        let passes = around::DEEPEST + usize::from(self.background().is_some());
+        for _ in 0..passes {
             if !self.refresh_links()? {
                 break;
             }
@@ -1273,7 +1276,7 @@ impl Document {
             self.plan_rev = self.rev;
         }
         if whole.is_empty() {
-            return Ok(());
+            return self.refresh_after_delete();
         }
         let doc = crate::svg::parse_xml(&self.xml).context("parsing document")?;
         let mut ranges = Vec::with_capacity(whole.len());
@@ -1304,6 +1307,18 @@ impl Document {
         }
         self.rev = next_rev();
         self.plan_rev = self.rev;
+        self.refresh_after_delete()
+    }
+
+    fn refresh_after_delete(&mut self) -> Result<()> {
+        // A Background alone already tracks membership via follow_background.
+        // Ordinary links also need a redraw when only some sources survive.
+        if self.shapes.iter().any(|s| s.linked && !s.background) {
+            // Keep any settings still on the surviving objects before a
+            // redraw reads them back from their elements.
+            self.sync()?;
+            self.refresh_all_links()?;
+        }
         Ok(())
     }
 

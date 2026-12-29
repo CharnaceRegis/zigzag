@@ -131,6 +131,7 @@ const BY_HAND: &[(&str, &str)] = &[
     ("get_path", "**Direct Selection**: click the object to see its points and handles."),
     ("edit_path", "**Direct Selection** drags points, handles and segments; **Add Anchor Point** and **Delete Anchor Point** click a point in or out. A satin column's rails and rungs are moved the same way. There's no way yet to add a rung to a column that's already drawn by hand: draw it again with the **Satin Column** tool."),
     ("narrow_to_satin", "**Object › Path › Narrow to Satin Width**."),
+    ("make_filled_shape", "Select the lines and arcs, then choose **Object › Path › Make Filled Shape**."),
     ("make_redwork", "**Object › Path › Make Redwork**, with the lines selected."),
     ("distort", "**Object › Distort & Transform**, then the effect; **Object › Distort & Transform › Remove Effect** takes it off."),
     ("get_stitches", "**Stitch › Edit Stitches**, or a double-click on the object with **Direct Selection**: its needle points are shown, the rest of the design dimmed."),

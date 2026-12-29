@@ -343,6 +343,18 @@ impl Document {
         // so the side it keeps is the other number. (A closed line's is
         // inside or out, which a mirror doesn't change.)
         let mirrored = m[0] * m[3] - m[1] * m[2] < 0.0;
+        // An open blanket stitch also keeps its side when reflected.
+        // A closed outline's inside and outside stay where they are.
+        let flip_prongs: HashSet<usize> = if mirrored {
+            self.shapes.iter()
+                .filter(|s| affected.contains(s.id.as_str()) && s.params.kind == Some(Kind::Blanket))
+                .filter(|s| matches!(&s.geometry, Geometry::Stroke { lines, .. }
+                    if lines.iter().all(|(line, c)| !crate::design::goes_round(line, *c))))
+                .map(|s| s.uid)
+                .collect()
+        } else {
+            HashSet::new()
+        };
         let flipped: HashSet<usize> = if mirrored {
             self.shapes
                 .iter()
@@ -430,6 +442,13 @@ impl Document {
                     p.h_in = mm(turn, p.h_in);
                     p.h_out = mm(turn, p.h_out);
                 }
+            }
+            if flip_prongs.contains(&s.uid) {
+                use crate::params::ProngSide;
+                s.params.prong_side = Some(match s.params.prong_side {
+                    Some(ProngSide::Outside) => ProngSide::Inside,
+                    _ => ProngSide::Outside,
+                });
             }
             if flipped.contains(&s.uid) {
                 s.params.satin_position = s.params.satin_position.map(|v| 100.0 - v);

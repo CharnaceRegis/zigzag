@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.1.29
+
+- Queued messages and **Send Now** keep your next draft and its pictures
+  separate. Sending a canvas comment leaves panel attachments in place.
+- **Add Background** follows retyped letters, rounded hoop corners and
+  nested shapes. It refuses a gap or margin that would leave nothing to
+  sew. An Echo updates even when its source moves outside the margin.
+- **Make Filled Shape** preserves links to the lines it replaces and
+  refuses conversions that would lose a machine stop. Agents can use
+  `make_filled_shape`. A linked surround shrinks when you delete one
+  of the objects inside it.
+- **Add Basting Box** includes needle points moved by hand. **Clear
+  Thread Route** works after a change in fill spacing. Flipping an open
+  Blanket line mirrors its prongs with it.
+- Large selections are faster, and the Mac menu names the shape that
+  will surround the other selected objects.
 
 - Lettering in a BX font keeps its density when you resize it. Satin gets
   more stitches as the letters grow and fewer as they shrink, at the
@@ -112,10 +127,6 @@
   stops with an error while ZigZag is in the background: with the app icon
   or a silent banner.
   It's off until you turn it on.
-- A message queued for the agent, or a comment sent from the canvas, no
-  longer takes what you're still writing with it while the stitches are
-  being planned. It goes on its own once they're in, and your draft stays
-  in the prompt box.
 
 - **Object › Add Shape Around** puts a filled shape around the selected
   objects, 3 mm out, as an appliqué piece is; or cut out, with a gap round

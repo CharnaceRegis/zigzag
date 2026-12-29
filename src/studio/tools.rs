@@ -267,6 +267,7 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "edit_path"
             | "narrow_to_satin"
             | "make_redwork"
+            | "make_filled_shape"
             | "distort"
             | "edit_stitches"
             | "round_corners"
@@ -1118,6 +1119,17 @@ pub fn tool_specs() -> Value {
                 "type": "object",
                 "properties": {
                     "objects": { "description": "The shapes to narrow: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
+                },
+                "required": ["objects"]
+            }
+        }),
+        json!({
+            "name": "make_filled_shape",
+            "description": "Object › Path › Make Filled Shape joins loose lines and arcs, closes their outlines and replaces them with filled objects. Gaps up to 3 mm are bridged. Nested outlines of the same thread make holes. Returns the new objects and lines_left. Separate pieces at machine stops first.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "objects": { "description": "One line or a list of lines by index or name.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
                 },
                 "required": ["objects"]
             }
@@ -5915,7 +5927,11 @@ mod tests {
         };
         let read = names(&remote_specs(&all, Scope::Read));
         let edit = names(&remote_specs(&all, Scope::Edit));
-        assert_eq!((read.len(), edit.len()), (16, 63), "{read:?} {edit:?}");
+        assert_eq!((read.len(), edit.len()), (16, 64), "{read:?} {edit:?}");
+        assert!(!read.iter().any(|t| t == "make_filled_shape"));
+        assert!(edit.iter().any(|t| t == "make_filled_shape"));
+        assert!(remote_refuses(Scope::Read, "make_filled_shape").is_some());
+        assert!(remote_refuses(Scope::Edit, "make_filled_shape").is_none());
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
             "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",
@@ -6947,6 +6963,21 @@ mod tests {
         }
         let r = s.run_tool("set_object", &json!({ "object": "leaf", "direction_mm": [[0, 0]] }));
         assert!(r.is_error);
+    }
+
+    #[test]
+    fn agents_make_filled_shapes_from_selected_lines() {
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60">
+            <path id="first" d="M10 10 H50 V50" stroke="blue" fill="none"/>
+            <path id="second" d="M50 50 H10 V10" stroke="blue" fill="none"/></svg>"#;
+        let mut s = Studio::with_file(None, None);
+        ok(s.run_tool("add_svg", &json!({ "svg": svg, "replace": true })));
+        let r = ok(s.run_tool("make_filled_shape", &json!({ "objects": ["first", "second"] })));
+        assert_eq!(r["lines_left"], 0);
+        assert_eq!(r["objects"].as_array().unwrap().len(), 1);
+        assert_eq!(s.ed.doc.shapes.len(), 1);
+        assert_eq!(s.ed.doc.shapes[0].params.kind, Some(zigzag::params::Kind::Fill));
+        assert!(s.run_tool("make_filled_shape", &json!({ "objects": [0] })).is_error);
     }
 
     #[test]

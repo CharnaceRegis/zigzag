@@ -323,6 +323,15 @@ pub use zigzag::editor::selection::one_thing;
 #[allow(unused_imports)]
 pub use zigzag::editor::tools::layout::*;
 
+/// Native menus ask about the same selection on every sync. Cache misses
+/// as well as matches, including the case of many disjoint objects.
+#[derive(Default)]
+pub(crate) struct AroundMenu {
+    rev: u64,
+    selection: Vec<usize>,
+    edge: Option<usize>,
+}
+
 impl Studio {
     /// Open the groups that a document just opened would show in Layers as
     /// one closed row: a level's only group starts open, and so on down
@@ -1375,15 +1384,19 @@ impl Studio {
         }
     }
 
-    /// Object › Use as Shape Around: of the selected objects, the shape
-    /// that holds the others, and the others (see `Document::edge_for`).
-    pub fn shape_around_edge(&self) -> Option<(usize, Vec<usize>)> {
-        let idx = self.subjects();
+    pub(crate) fn shape_around_edge(&self, idx: &[usize]) -> Option<usize> {
         if idx.len() < 2 {
             return None;
         }
-        let e = self.ed.doc.edge_for(&idx)?;
-        Some((e, idx.into_iter().filter(|&i| i != e).collect()))
+        let mut cached = self.around_menu.borrow_mut();
+        let rev = self.ed.doc.rev();
+        if cached.rev != rev || cached.selection != idx {
+            cached.edge = self.ed.doc.edge_for(idx);
+            cached.selection.clear();
+            cached.selection.extend_from_slice(idx);
+            cached.rev = rev;
+        }
+        cached.edge
     }
 
     /// The names of the objects the first of shapes `idx` that's linked
@@ -1407,7 +1420,7 @@ impl Studio {
     pub fn menu_label(&self, a: crate::commands::Action) -> Option<String> {
         match a {
             crate::commands::Action::UseAsShapeAround => {
-                let (e, _) = self.shape_around_edge()?;
+                let e = self.shape_around_edge(&self.subjects())?;
                 let name = self.ed.names.get(e).cloned().unwrap_or_default();
                 let name = name.strip_suffix(" (outline)").unwrap_or(&name).to_string();
                 (!name.is_empty()).then(|| tr!("Use “{shape}” as Shape Around", shape = name))

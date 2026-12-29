@@ -1795,6 +1795,10 @@ pub fn flatten_bez(path: &crate::bezier::BezPath) -> Vec<(Polyline, bool)> {
 
 /// Bounds of all shape geometry, units.
 pub fn shapes_bounds(shapes: &[Shape]) -> crate::geom::Bounds {
+    bounds_of(shapes)
+}
+
+pub(crate) fn bounds_of<'a>(shapes: impl IntoIterator<Item = &'a Shape>) -> crate::geom::Bounds {
     let mut b = crate::geom::Bounds::empty();
     for s in shapes {
         s.geometry.points().for_each(|&p| b.add(p));

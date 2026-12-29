@@ -536,7 +536,8 @@ impl Document {
         let what = if kind == Some(Kind::Applique) { "an appliqué" } else { "a shape" };
         // (Around a shape that's around something, it follows that one;
         // but not past the deepest chain that's drawn again.)
-        if self.chain_depth(indices) >= DEEPEST {
+        let indices = self.but_background(indices)?;
+        if self.chain_depth(&indices) >= DEEPEST {
             bail!("too many shapes around shapes: unlink one of them first");
         }
         let indices: Vec<usize> = indices.iter().copied().filter(|&i| i < self.shapes.len()).collect();
@@ -594,23 +595,44 @@ impl Document {
     /// does. None if none does, or there's nothing else.
     pub fn edge_for(&self, indices: &[usize]) -> Option<usize> {
         let picked: Vec<usize> = indices.iter().copied().filter(|&i| i < self.shapes.len()).collect();
-        let bounds = |i: usize| svg::shapes_bounds(std::slice::from_ref(&self.shapes[i]));
+        if picked.len() < 2 || picked.iter().any(|&i| self.shapes[i].background) {
+            return None;
+        }
+        // A candidate must contain the whole selection except its own
+        // other parts. Measure once, before collecting any polygons.
+        let mut all = crate::geom::Bounds::empty();
+        let mut seen = HashSet::new();
+        let mut repeated = HashSet::new();
+        let bounds: Vec<_> = picked.iter().map(|&i| {
+            let s = &self.shapes[i];
+            if !seen.insert(s.id.as_str()) {
+                repeated.insert(s.id.as_str());
+            }
+            let b = svg::shapes_bounds(std::slice::from_ref(s));
+            if !b.is_empty() {
+                all.add(b.min);
+                all.add(b.max);
+            }
+            b
+        }).collect();
         let mut best: Option<(usize, f64)> = None;
-        for &e in &picked {
+        for (&e, b) in picked.iter().zip(&bounds) {
             let s = &self.shapes[e];
             if s.part != svg::Part::Fill || s.id.is_empty() || !matches!(s.geometry, svg::Geometry::Fill { .. }) {
                 continue;
             }
-            let others: Vec<usize> = picked.iter().copied().filter(|&i| self.shapes[i].id != s.id).collect();
-            if others.is_empty() || self.lettering(e).is_some() || self.trace_id(e).is_some() {
-                continue;
-            }
-            let b = bounds(e);
-            let within = |i: usize| {
-                let o = bounds(i);
+            let within = |o: &crate::geom::Bounds| {
                 o.min.x >= b.min.x - 1.0 && o.min.y >= b.min.y - 1.0 && o.max.x <= b.max.x + 1.0 && o.max.y <= b.max.y + 1.0
             };
-            if !others.iter().all(|&i| within(i)) {
+            if !within(&all) && !(repeated.contains(s.id.as_str()) && picked.iter().zip(&bounds)
+                .all(|(&i, o)| self.shapes[i].id == s.id || within(o))) {
+                continue;
+            }
+            if self.is_lettering(e) || self.trace_id(e).is_some() {
+                continue;
+            }
+            let others: Vec<usize> = picked.iter().copied().filter(|&i| self.shapes[i].id != s.id).collect();
+            if others.is_empty() {
                 continue;
             }
             // (Its holes filled: it goes round what's in them too.)
@@ -861,6 +883,9 @@ impl Document {
         let hoop = self.settings.hoop();
         [hoop.w, hoop.h, margin, gap.unwrap_or(-1.0)].map(f64::to_bits).hash(&mut h);
         std::mem::discriminant(&hoop.shape).hash(&mut h);
+        if let crate::hoop::HoopShape::Rounded { radius } = hoop.shape {
+            radius.to_bits().hash(&mut h);
+        }
         for &i in sources {
             let s = &self.shapes[i];
             crate::design::geometry_key(&s.geometry).hash(&mut h);
@@ -1145,13 +1170,9 @@ impl Document {
             };
             let path = match (&link.edge, link.background) {
                 (_, Some(margin)) => {
+                    self.bg_made = self.background_made(&sources, margin, link.gap);
                     self.bg_from = Some(self.background_from());
-                    let Some(made) = self.background_made(&sources, margin, link.gap) else {
-                        continue;
-                    };
-                    let path = made.path.clone();
-                    self.bg_made = Some(made);
-                    path
+                    self.bg_made.as_ref().map(|made| made.path.clone()).unwrap_or_default()
                 }
                 (Some(edge), _) => {
                     let edge = bezier::transform(&bezier::from_svg_d(edge), m);
@@ -1160,10 +1181,21 @@ impl Document {
                 (None, _) => around_path(&self.outline_of(&sources), link.by, link.gap),
             };
             if path.is_empty() {
+                // A smaller hoop or a larger design can leave no area.
+                // Keep the element and its link for the next edit, but
+                // never plan stitches from its previous, now invalid path.
+                for s in self.shapes.iter_mut().filter(|s| s.id == id) {
+                    match &mut s.geometry {
+                        svg::Geometry::Fill { rings, .. } => rings.clear(),
+                        svg::Geometry::Stroke { lines, .. } => lines.clear(),
+                    }
+                }
                 continue;
             }
             let path = bezier::transform(&path, back);
-            if same_path(d, &path) {
+            // An area suppressed for lack of room can come back with
+            // exactly the same path the element kept for it.
+            if same_path(d, &path) && self.shapes[index].geometry.points().next().is_some() {
                 continue;
             }
             if let Some(a) = n.attributes().find(|a| a.name() == "d") {
@@ -1292,6 +1324,13 @@ impl Document {
                     continue;
                 }
                 f(&mut link);
+                if let Some(margin) = link.background {
+                    let made = self.background_made(&self.on_background(), margin, link.gap);
+                    if made.as_ref().is_none_or(|m| m.path.is_empty()) {
+                        bail!("there's no room left on the hoop for a background");
+                    }
+                    self.bg_made = made;
+                }
                 writes.push((a.range_value(), xml_escape(&link.text())));
             }
         }

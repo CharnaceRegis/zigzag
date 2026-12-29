@@ -564,6 +564,34 @@ impl Role {
 /// The most turns of one agent's that are passed on to the other.
 const NEWS_KEPT: usize = 3;
 
+/// The contents of a send, independent of the next draft. These move
+/// together on Send Now, Stop, removing a queue row and switching tabs.
+#[derive(Debug, Default, PartialEq)]
+pub(crate) struct Submitted {
+    pub(crate) text: String,
+    images: Vec<PathBuf>,
+    notes: bool,
+}
+
+impl From<&str> for Submitted {
+    fn from(text: &str) -> Self {
+        Self { text: text.into(), notes: true, ..Default::default() }
+    }
+}
+
+impl Submitted {
+    fn append(&mut self, next: Self) {
+        if !next.text.is_empty() {
+            if !self.text.is_empty() {
+                self.text.push_str("\n\n");
+            }
+            self.text.push_str(&next.text);
+        }
+        self.images.extend(next.images);
+        self.notes |= next.notes;
+    }
+}
+
 #[derive(Default)]
 pub struct AgentState {
     pub kind: AgentKind,
@@ -636,7 +664,7 @@ pub struct AgentState {
     pub stopped: bool,
     /// Messages written while it worked, sent together when its turn ends
     /// (or put back in the prompt box, if it's stopped).
-    pub queued: Vec<String>,
+    pub(crate) queued: Vec<Submitted>,
     /// It was working last frame (this chat's), to tell when a turn ends.
     was_running: bool,
     /// The turn that's ending ran out of time (this chat's): told by this,
@@ -702,14 +730,8 @@ pub struct AgentState {
     pub drop_icons: Vec<Rect>,
     /// The one of them an image is held over.
     pub drop_icon: Option<Rect>,
-    /// A message sent while the stitches were still being planned on the
-    /// worker: it goes when they're in (the document it's for, and whether
-    /// the canvas's notes go with it). Sending needs the plan, and making it
-    /// here instead held the window still for as long as that takes.
-    pub(crate) held: Option<(u32, bool)>,
-    /// What the person had begun to write when they answered a Teach me /
-    /// Do it card whose answer is held: back in the box once it's sent.
-    pub(crate) set_aside: Option<String>,
+    /// A send waiting on this document's stitch plan.
+    pub(crate) held: Option<(u32, Submitted)>,
     /// The Issues list's Fix, pressed then: likewise, for that document.
     fix_held: Option<u32>,
     /// The design (its tab) whose sure fixes were just made off the
@@ -755,7 +777,9 @@ pub struct Chat {
     earlier: Option<crate::history::Meta>,
     show_earlier: bool,
     attach: Vec<PathBuf>,
-    queued: Vec<String>,
+    queued: Vec<Submitted>,
+    held: Option<(u32, Submitted)>,
+    chose: Option<bool>,
     was_running: bool,
     out_of_time: bool,
 }
@@ -1783,6 +1807,8 @@ impl AgentState {
         swap(&mut self.show_earlier, &mut c.show_earlier);
         swap(&mut self.attach, &mut c.attach);
         swap(&mut self.queued, &mut c.queued);
+        swap(&mut self.held, &mut c.held);
+        swap(&mut self.chose, &mut c.chose);
         swap(&mut self.was_running, &mut c.was_running);
         swap(&mut self.out_of_time, &mut c.out_of_time);
     }
@@ -1796,27 +1822,41 @@ impl AgentState {
         self.work = Default::default();
     }
 
-    /// Queue what's in the prompt box, if anything is.
-    fn queue_prompt(&mut self) {
-        let text = self.prompt.trim().to_string();
-        if !text.is_empty() {
-            self.queued.push(text);
-            self.prompt.clear();
+    fn take_message(&mut self, notes: bool) -> Submitted {
+        Submitted {
+            text: std::mem::take(&mut self.prompt),
+            images: std::mem::take(&mut self.attach),
+            notes,
         }
     }
 
-    /// Put what was queued back in the prompt box, before anything being
-    /// written there now: it isn't sent.
+    fn queue_prompt(&mut self, notes: bool) {
+        if !self.prompt.trim().is_empty() || !self.attach.is_empty() {
+            let mut msg = self.take_message(notes);
+            msg.text = msg.text.trim().to_string();
+            self.queued.push(msg);
+        }
+    }
+
+    fn take_queue(&mut self) -> Submitted {
+        let mut message = Submitted::default();
+        for q in self.queued.drain(..) {
+            message.append(q);
+        }
+        message
+    }
+
+    fn restore_message(&mut self, mut message: Submitted) {
+        message.append(self.take_message(false));
+        self.prompt = message.text;
+        self.attach = message.images;
+    }
+
+    /// Put submitted messages back ahead of the current draft on Stop.
     pub fn unqueue(&mut self) {
-        if self.queued.is_empty() {
-            return;
-        }
-        let mut text = std::mem::take(&mut self.queued).join("\n\n");
-        if !self.prompt.trim().is_empty() {
-            text.push_str("\n\n");
-            text.push_str(&self.prompt);
-        }
-        self.prompt = text;
+        let mut message = self.held.take().map(|(_, m)| m).unwrap_or_default();
+        message.append(self.take_queue());
+        self.restore_message(message);
     }
 
     /// History was cleared: see [`Chat::forget_kept`].
@@ -1910,14 +1950,14 @@ impl AgentState {
     /// chat says so when it comes forward).
     pub fn stop_parked(&mut self, c: &mut Chat) {
         let stopped = self.stopped;
-        let (held, fix_held) = (self.held.take(), self.fix_held.take());
+        let fix_held = self.fix_held.take();
         self.swap_chat(c);
         self.stop();
         self.swap_chat(c);
         // (Not the chat in front's Stop: nor does what's waiting to be
         // sent in it go.)
         self.stopped = stopped;
-        (self.held, self.fix_held) = (held, fix_held);
+        self.fix_held = fix_held;
     }
 
     /// As if a prompt were running (a process that waits; `stop` ends it):
@@ -2011,7 +2051,7 @@ impl AgentState {
 
     pub fn stop(&mut self) {
         self.unqueue();
-        self.held = None;
+        self.chose = None;
         self.fix_held = None;
         if self.deferred.take().is_some() {
             self.log.push(Entry::Error(tr("Stopped.").into()));
@@ -3382,7 +3422,7 @@ pub fn activity(tool: &str) -> &'static str {
         "break_into_columns" | "create_outlines" => tr("Breaking into parts"),
         "convert_trace" => tr("Convert to Stitches"),
         "get_path" | "get_stitches" => tr("Reading"),
-        "edit_path" | "narrow_to_satin" | "distort" | "make_redwork" => tr("Reshaping"),
+        "edit_path" | "narrow_to_satin" | "distort" | "make_redwork" | "make_filled_shape" => tr("Reshaping"),
         "edit_stitches" => tr("Edit Stitches"),
         "add_outline" => tr("Outlining"),
         "simplify_design" => tr("Simplifying"),
@@ -3462,30 +3502,15 @@ impl Studio {
         if !self.ed.planner.pending && !self.ed.dirty {
             let here = self.session.rec;
             if let Some(rec) = self.agent.fix_held.take() {
-                self.agent.held = None;
                 if rec == here && !self.ed.planner.failed {
                     self.fix_issues_with_agent(ctx);
                 }
-            } else if let Some((rec, notes)) = self.agent.held.take() {
-                let written = self.agent.set_aside.take();
+            } else if !self.agent.running() && let Some((rec, message)) = self.agent.held.take() {
                 if rec == here {
-                    self.agent_send_with(ctx, notes);
-                    if let Some(w) = written
-                        && self.agent.prompt.is_empty()
-                    {
-                        self.agent.prompt = w;
-                    }
+                    self.send_submitted(ctx, message, true);
                 } else {
-                    // (Held for a document that's no longer in front:
-                    // not sent, and restore any Agent panel draft set aside
-                    // on that tab so it isn't lost.)
-                    if let Some(w) = written
-                        && let Some(tab_i) = self.tab_of(rec)
-                        && let Some(tab) = self.tabs.list.get_mut(tab_i)
-                    {
-                        tab.chat.prompt = w;
-                    }
                     self.agent.chose = None;
+                    self.agent.restore_message(message);
                 }
             }
         }
@@ -3589,7 +3614,7 @@ impl Studio {
     /// its stitches, to go when they're in: the agent isn't done yet.
     pub(crate) fn follow_up_waits(&self) -> bool {
         let here = self.session.rec;
-        self.agent.held.is_some_and(|(rec, _)| rec == here)
+        self.agent.held.as_ref().is_some_and(|(rec, _)| *rec == here)
             || self.agent.fix_held == Some(here)
             || ((!self.agent.queued.is_empty() || self.review.queued == Some(here)) && !self.agent.running())
     }
@@ -3655,27 +3680,37 @@ impl Studio {
         }
     }
 
-    /// Its turn is over: what was written meanwhile goes now, as one
-    /// message (with the notes pinned for it, as a send would take them),
-    /// and anything being written in the box stays there. With the stitches
-    /// still being planned it stays queued until they're in: held in the box
-    /// instead (see `AgentState::held`), it would take in what's being typed.
+    /// Send a captured message while leaving the composer, including any
+    /// later attachments, entirely with the next draft.
+    fn send_submitted(&mut self, ctx: &egui::Context, message: Submitted, retry: bool) -> bool {
+        let draft = self.agent.take_message(false);
+        self.agent.prompt = message.text;
+        self.agent.attach = message.images;
+        self.agent_send_with(ctx, message.notes);
+        let sent = self.agent.running() || self.agent.held.is_some();
+        if sent || !retry {
+            self.agent.prompt = draft.text;
+            self.agent.attach = draft.images;
+        } else {
+            let mut failed = self.agent.take_message(false);
+            failed.append(draft);
+            self.agent.prompt = failed.text;
+            self.agent.attach = failed.images;
+        }
+        sent
+    }
+
+    /// A command, lesson question or canvas note has no panel attachments.
+    pub(crate) fn send_separate(&mut self, ctx: &egui::Context, text: String, notes: bool) -> bool {
+        self.send_submitted(ctx, Submitted { text, notes, ..Default::default() }, false)
+    }
+
     fn send_queued(&mut self, ctx: &egui::Context) {
-        if self.agent.queued.is_empty() || self.agent.running() || self.ed.planner.pending {
+        if self.agent.queued.is_empty() || self.agent.running() || self.ed.planner.pending || self.agent.held.is_some() {
             return;
         }
-        let draft = std::mem::take(&mut self.agent.prompt);
-        self.agent.prompt = std::mem::take(&mut self.agent.queued).join("\n\n");
-        self.agent_send(ctx);
-        if self.agent.running() {
-            self.agent.prompt = draft;
-        } else {
-            // (It couldn't go: it's in the box to send again.)
-            if !draft.trim().is_empty() {
-                self.agent.prompt.push_str("\n\n");
-                self.agent.prompt.push_str(&draft);
-            }
-        }
+        let message = self.agent.take_queue();
+        self.send_submitted(ctx, message, true);
     }
 
     /// A queued message's Send Now: the turn running ends, and that
@@ -3691,10 +3726,11 @@ impl Studio {
         if k >= self.agent.queued.len() {
             return;
         }
-        let text = self.agent.queued.remove(k);
+        let mut message = self.agent.queued.remove(k);
+        message.notes &= notes;
         // (Waiting to start, not started: it just goes first.)
         if self.agent.deferred.is_some() {
-            self.agent.queued.insert(0, text);
+            self.agent.queued.insert(0, message);
             return;
         }
         let rest = std::mem::take(&mut self.agent.queued);
@@ -3702,19 +3738,10 @@ impl Studio {
             self.agent.interrupt();
             self.end_turn();
         }
-        let draft = std::mem::replace(&mut self.agent.prompt, text);
-        self.agent_send_with(ctx, notes);
-        if self.agent.running() {
-            self.agent.prompt = draft;
-        } else if self.agent.held.is_some() {
-            // Waiting for stitches: keep the panel's draft separate instead
-            // of concatenating it onto the held prompt.
-            self.agent.set_aside = Some(draft);
-        } else if !draft.trim().is_empty() {
-            // (It couldn't go: it's in the box to send again.)
-            self.agent.prompt.push_str("\n\n");
-            self.agent.prompt.push_str(&draft);
+        if let Some((_, waiting)) = self.agent.held.take() {
+            self.agent.queued.push(waiting);
         }
+        self.send_submitted(ctx, message, true);
         self.agent.queued.extend(rest);
     }
 
@@ -4031,14 +4058,8 @@ impl Studio {
         if !objects.is_empty() {
             self.set_selection(&objects);
         }
-        let draft = std::mem::replace(&mut self.agent.prompt, prompt);
         self.ask_agent();
-        // (On their own: notes pinned on the canvas wait for a message of
-        // the user's.)
-        self.agent_send_with(ctx, false);
-        // What was being written goes back in the box, sent or not (an
-        // agent that didn't start says so in the chat).
-        self.agent.prompt = draft;
+        self.send_separate(ctx, prompt, false);
     }
 
     /// Whether the agent can be asked about an issue: one is set up, and
@@ -4065,10 +4086,8 @@ impl Studio {
             "Fix this problem the studio found in the design (in its Issues list):\n\n{what}: {}\n\nChange only what it needs, and keep the design looking as it does. If it can't be fixed without making something else worse, leave it and say why.",
             issue.message
         );
-        let draft = std::mem::replace(&mut self.agent.prompt, prompt);
         self.ask_agent();
-        self.agent_send_with(ctx, false);
-        self.agent.prompt = draft;
+        self.send_separate(ctx, prompt, false);
     }
 
     /// Whether the Agent panel is out where you can use it.
@@ -4736,7 +4755,11 @@ impl Studio {
                         annotate = true;
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let ok = !a.prompt.trim().is_empty() || has_notes || !a.attach.is_empty();
+                        let loading = a.attaching.iter().any(|(rec, _)| *rec == self.session.rec);
+                        let ok = !loading && (!a.prompt.trim().is_empty() || has_notes || !a.attach.is_empty());
+                        if loading {
+                            ui.spinner();
+                        }
                         let running = a.running();
                         if crate::review::send_button(ui, ok, running).clicked() {
                             // (A Stop in the first moment of a run is the second
@@ -4839,8 +4862,11 @@ impl Studio {
     pub fn agent_send(&mut self, ctx: &egui::Context) {
         // What's queued is waiting for the stitches (see `send_queued`):
         // this goes with it, not ahead of it.
-        if self.ed.planner.pending && !self.agent.queued.is_empty() && !self.prompt_is_slash() {
-            self.agent.queue_prompt();
+        if self.agent.attaching.iter().any(|(rec, _)| *rec == self.session.rec) && !self.prompt_is_slash() {
+            return;
+        }
+        if (self.agent.held.is_some() || (self.ed.planner.pending && !self.agent.queued.is_empty())) && !self.prompt_is_slash() {
+            self.agent.queue_prompt(true);
             return;
         }
         self.agent_send_with(ctx, true);
@@ -4876,19 +4902,7 @@ impl Studio {
         }
         self.agent.chose = Some(teach);
         let answer = if teach { tr("Teach me") } else { tr("Do it") };
-        let written = std::mem::replace(&mut self.agent.prompt, answer.to_string());
-        self.agent_send_with(ctx, false);
-        if self.agent.prompt.is_empty() {
-            // Sent.
-            self.agent.prompt = written;
-        } else if self.agent.held.is_some() {
-            // Waiting for the stitches: what they'd written waits too.
-            self.agent.set_aside = Some(written);
-        } else {
-            // Not sent (the agent is at work on another document): the
-            // card is still to answer, the box as they left it, and the
-            // next message is no one's choice.
-            self.agent.prompt = written;
+        if !self.send_separate(ctx, answer.to_string(), false) {
             self.agent.chose = None;
             if let Some(Entry::TeachOrDo { asked, .. }) = self.agent.log.get_mut(k) {
                 *asked = Asked::Open;
@@ -4932,16 +4946,20 @@ impl Studio {
         }
         // Written while it works: it goes when the turn is done.
         if self.agent.running() {
-            self.agent.queue_prompt();
+            self.agent.queue_prompt(notes);
             return;
         }
         if self.agent.prompt.trim().is_empty() && !has_notes && self.agent.attach.is_empty() {
             return;
         }
-        // The stitches are still with the worker: the message stays in the
-        // box and goes when they're in (see `AgentState::held`).
+        // Capture the send before another keystroke or file can join it.
         if self.ed.planner.pending {
-            self.agent.held = Some((here, notes));
+            let message = self.agent.take_message(notes);
+            if self.agent.held.is_some() {
+                self.agent.queued.push(message);
+            } else {
+                self.agent.held = Some((here, message));
+            }
             self.say_waiting();
             return;
         }
@@ -5078,7 +5096,7 @@ const QUEUED_SHOWN: usize = 3;
 /// back on the one under the pointer), divided by hairlines; the first
 /// few, then how many more. Beside the ×, a send arrow (Send Now): the
 /// row it's clicked on, if it is.
-fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<String>, p: &crate::theme::Pal) -> Option<usize> {
+fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::Pal) -> Option<usize> {
     const ROW_H: f32 = 30.0;
     const MORE_H: f32 = 26.0;
     const X: f32 = 16.0;
@@ -5109,7 +5127,12 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<String>, p: &crate::theme::Pal
     let mut gone = None;
     let mut now = None;
     let mut y = r.top() + space::XS;
-    for (k, text) in queued.iter().enumerate().take(shown) {
+    for (k, message) in queued.iter().enumerate().take(shown) {
+        let text = if message.images.is_empty() {
+            message.text.clone()
+        } else {
+            format!("📎 {}  {}", message.images.len(), message.text)
+        };
         let row = Rect::from_min_max(egui::pos2(left, y), egui::pos2(right, y + ROW_H));
         // A hairline between each and the one above it.
         if k > 0 {
@@ -7416,26 +7439,28 @@ mod tests {
         h.state_mut().agent_send(&ctx);
         h.run_steps(2);
         assert!(!h.state().agent.running(), "not yet");
-        assert_eq!(h.state().agent.prompt, "make a badge", "still in the box");
+        assert_eq!(h.state().agent.held.as_ref().unwrap().1.text, "make a badge");
+        assert!(h.state().agent.prompt.is_empty());
+        h.state_mut().agent.prompt = "new draft".into();
         assert_eq!(h.state().ed.replans, replans, "nothing planned here meanwhile");
         // The plan's in.
         h.state_mut().ed.planner.pending = false;
         h.run_steps(2);
         assert!(h.state().agent.running(), "sent");
-        assert!(h.state().agent.prompt.is_empty());
+        assert_eq!(h.state().agent.prompt, "new draft");
         h.state_mut().agent.stop();
         unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
     }
 
     #[test]
     fn what_waits_for_the_stitches_goes_with_its_own_chats_stop_only() {
-        let mut a = AgentState { held: Some((1, true)), fix_held: Some(1), ..Default::default() };
+        let mut a = AgentState { held: Some((1, "held".into())), fix_held: Some(1), ..Default::default() };
         // Another document's chat stopped: this one's message still waits.
         a.stop_parked(&mut Chat::default());
-        assert_eq!((a.held, a.fix_held), (Some((1, true)), Some(1)));
+        assert_eq!((&a.held, a.fix_held), (&Some((1, "held".into())), Some(1)));
         a.stop();
-        assert_eq!((a.held, a.fix_held), (None, None));
-        a.held = Some((1, false));
+        assert_eq!((&a.held, a.fix_held), (&None, None));
+        a.held = Some((1, "held".into()));
         a.new_chat();
         assert_eq!(a.held, None);
     }
@@ -7476,7 +7501,7 @@ mod tests {
         assert!(h.state().agent.running());
         send(&mut h, "in blue");
         send(&mut h, "and bigger");
-        assert_eq!(h.state().agent.queued, ["in blue", "and bigger"]);
+        assert_eq!(h.state().agent.queued.iter().map(|q| q.text.as_str()).collect::<Vec<_>>(), ["in blue", "and bigger"]);
         assert!(h.state().agent.prompt.is_empty());
         h.state_mut().agent.prompt = "half wri".into();
         let said = |h: &egui_kittest::Harness<'static, Studio>| -> Vec<String> {
@@ -7527,7 +7552,7 @@ mod tests {
         s.agent.kind = AgentKind::Claude;
         s.agent.config = None;
         s.mcp = Some(crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap());
-        s.agent.queued = queued.iter().map(|q| q.to_string()).collect();
+        s.agent.queued = queued.iter().map(|&q| q.into()).collect();
         s.agent.prompt = draft.into();
         s.agent.was_running = true;
         s.ed.planner.pending = true;
@@ -7551,6 +7576,68 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
         said(h)
+    }
+
+    #[test]
+    fn stopping_a_queued_image_restores_it_to_its_document() {
+        let mut a = AgentState::default();
+        a.prompt = "queued".into();
+        a.attach.push("first.png".into());
+        a.queue_prompt(true);
+        assert!(a.attach.is_empty());
+        let mut tab = Chat::default();
+        a.swap_chat(&mut tab);
+        a.attach.push("other.png".into());
+        a.swap_chat(&mut tab);
+        a.prompt = "draft".into();
+        a.attach.push("next.png".into());
+        a.stop();
+        assert_eq!(a.prompt, "queued\n\ndraft");
+        assert_eq!(a.attach, [PathBuf::from("first.png"), PathBuf::from("next.png")]);
+        assert_eq!(tab.attach, [PathBuf::from("other.png")]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn review029_queue_leaves_the_next_drafts_image_alone() {
+        let (env, mut h) = turn_ends_while_planning(&["message A"], "draft B");
+        let image = std::env::temp_dir().join(format!("review029-draft-{}.png", std::process::id()));
+        let red = vectorcraft_trace::Raster::new(8, 8, [200, 30, 40, 255].repeat(64)).unwrap();
+        std::fs::write(&image, red.encode_png()).unwrap();
+        h.state_mut().files_chosen(crate::file_dialog::Then::AttachToAgent, vec![image.clone()], None);
+        let attachments = h.state().agent.attach.clone();
+        assert_eq!(attachments.len(), 1);
+        h.state_mut().ed.planner.pending = false;
+        let actual = sent(&mut h, 1);
+        let logged = h.state().agent.log.iter()
+            .any(|e| matches!(e, Entry::Images(paths) if paths == &attachments));
+        let kept = h.state().agent.attach.clone();
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        for f in attachments.iter().chain([&image]) {
+            let _ = std::fs::remove_file(f);
+        }
+        drop(env);
+        assert_eq!(actual, ["message A"]);
+        assert_eq!(h.state().agent.prompt, "draft B");
+        assert!(!logged, "message A included draft B's image, {} attachments left", kept.len());
+        assert_eq!(kept, attachments);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn review029_send_now_leaves_subsequent_keystrokes_in_the_draft() {
+        let (env, mut h) = turn_ends_while_planning(&["message A"], "draft B");
+        let ctx = h.ctx.clone();
+        h.state_mut().send_queued_now(0, &ctx);
+        h.state_mut().agent.prompt.push_str("extra draft");
+        h.state_mut().ed.planner.pending = false;
+        let actual = sent(&mut h, 1);
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        drop(env);
+        assert_eq!(actual, ["message A"]);
+        assert!(h.state().agent.prompt.contains("extra draft"));
     }
 
     /// Its turn over while the stitches are still being planned, what was
@@ -7601,11 +7688,11 @@ mod tests {
         h.run_steps(3);
         h.state_mut().ed.planner.pending = false;
         assert_eq!(sent(&mut h, 1), ["in blue"]);
-        assert_eq!(h.state().agent.queued, ["now a moon"]);
+        assert_eq!(h.state().agent.queued.iter().map(|q| q.text.as_str()).collect::<Vec<_>>(), ["now a moon"]);
         assert_eq!(h.state().agent.prompt, "half a thought");
         assert_eq!(sent(&mut h, 2), ["in blue", "now a moon"]);
         assert_eq!(h.state().agent.prompt, "half a thought");
-        assert_eq!(h.state().agent.set_aside, None);
+        assert!(h.state().agent.held.is_none());
         h.state_mut().agent.stop();
         unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
     }
@@ -7644,6 +7731,7 @@ mod tests {
             let ctx = h.ctx.clone();
             let s = h.state_mut();
             pin(s, "rounder here");
+            s.agent.attach.push("next-draft.png".into());
             s.send_notes(&ctx);
             s.agent.prompt.push_str(more);
             h.run_steps(2);
@@ -7668,6 +7756,7 @@ mod tests {
             assert!(!s.agent.log.iter().any(|e| matches!(e, Entry::You(_))), "only the comment: {:?}", s.agent.log);
             assert_eq!(s.agent.prompt, format!("{draft}{more}"), "the draft stays");
             assert_eq!(s.review.queued, None);
+            assert_eq!(h.state().agent.attach, [PathBuf::from("next-draft.png")]);
             h.state_mut().agent.stop();
             unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
         }
@@ -7790,7 +7879,7 @@ mod tests {
             h.state_mut().agent.prompt = text.into();
             h.state_mut().agent_send(&ctx);
         }
-        assert_eq!(h.state().agent.queued, ["in blue", "and bigger"]);
+        assert_eq!(h.state().agent.queued.iter().map(|q| q.text.as_str()).collect::<Vec<_>>(), ["in blue", "and bigger"]);
         h.state_mut().agent.prompt = "half wri".into();
         h.run_steps(3);
         // The first row's arrow, under the pointer.
@@ -7814,7 +7903,7 @@ mod tests {
         };
         assert_eq!(said(&h), ["make a badge", "in blue"]);
         assert!(h.state().agent.running());
-        assert_eq!(h.state().agent.queued, ["and bigger"]);
+        assert_eq!(h.state().agent.queued.iter().map(|q| q.text.as_str()).collect::<Vec<_>>(), ["and bigger"]);
         assert_eq!(h.state().agent.prompt, "half wri", "the draft stays");
         assert!(
             h.state().agent.log.iter().any(|e| matches!(e, Entry::Info(t) if t.starts_with("Stopped to send"))),

@@ -339,6 +339,7 @@ pub const MACHINE_LABEL: &str = "Your Machine…";
 
 /// The Open Recent submenu's title, and the item that empties it.
 pub const RECENT_TITLE: &str = "Open Recent";
+pub const USE_AS_SHAPE_AROUND: &str = "Use as Shape Around";
 pub const CLEAR_RECENT: &str = "Clear Menu";
 pub const SHOW_MORE_RECENT: &str = "Show More…";
 
@@ -532,7 +533,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::CreatePattern, "Create Pattern…", None),
                 Sep,
                 Item(Action::AddShapeAround, "Add Shape Around", None),
-                Item(Action::UseAsShapeAround, "Use as Shape Around", None),
+                Item(Action::UseAsShapeAround, USE_AS_SHAPE_AROUND, None),
                 Item(Action::AddBackground, "Add Background", None),
                 Item(Action::UnlinkShape, "Unlink Shape", None),
             ],
@@ -1000,6 +1001,7 @@ pub struct MenuState {
     can_ripple: bool,
     can_redwork: bool,
     can_fill_lines: bool,
+    can_surround: bool,
     has_route_pair: bool,
     can_create_pattern: bool,
     has_sel_fill: bool,
@@ -1101,6 +1103,7 @@ impl Studio {
             can_ripple: self.ed.doc.can_make_ripple(&subjects),
             can_redwork: self.ed.doc.can_make_redwork(&subjects),
             can_fill_lines: self.ed.doc.can_make_filled_shape(&subjects),
+            can_surround: self.shape_around_edge(&subjects).is_some(),
             has_route_pair,
             can_create_pattern,
             has_sel_fill,
@@ -1181,7 +1184,7 @@ impl Studio {
             Action::BreakApartApplique => self.can_break_apart_applique(),
             Action::AddAppliqueAround | Action::AddShapeAround => has_objects,
             Action::UnlinkShape => self.can_unlink(),
-            Action::UseAsShapeAround => self.shape_around_edge().is_some(),
+            Action::UseAsShapeAround => ms.can_surround,
             Action::AddBackground => self.ed.doc.background().is_none(),
             Action::AddBastingBox => !self.ed.doc.shapes.is_empty(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
@@ -1338,7 +1341,7 @@ impl Studio {
             Action::BreakApartApplique => self.can_break_apart_applique(),
             Action::AddAppliqueAround | Action::AddShapeAround => has_objects,
             Action::UnlinkShape => self.can_unlink(),
-            Action::UseAsShapeAround => self.shape_around_edge().is_some(),
+            Action::UseAsShapeAround => self.shape_around_edge(&self.subjects()).is_some(),
             Action::AddBackground => self.ed.doc.background().is_none(),
             Action::AddBastingBox => !self.ed.doc.shapes.is_empty(),
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
@@ -2383,6 +2386,27 @@ mod tests {
         s.run_tool("redo", &serde_json::json!({}));
         assert_eq!(s.ed.doc.shapes.len(), 2);
         assert!(s.ed.doc.shapes[0].params.is_redwork());
+    }
+
+    #[test]
+    fn the_surround_menu_follows_selection_and_geometry_changes() {
+        let mut s = crate::app::Studio::with_file(None, None);
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">
+            <rect id="frame" x="10" y="10" width="80" height="80"/>
+            <rect id="inside" x="40" y="40" width="10" height="10"/>
+            <rect id="outside" width="5" height="5"/></svg>"#;
+        s.set_document(zigzag::document::Document::from_svg(svg, "surround", None).unwrap());
+        let a = Action::UseAsShapeAround;
+        s.set_selection(&[0, 1]);
+        assert!(s.action_enabled_with(a, &s.menu_state()));
+        let name = s.ed.names[0].clone();
+        assert!(s.menu_label(a).unwrap().contains(&name));
+        s.set_selection(&[0, 2]);
+        assert!(!s.action_enabled_with(a, &s.menu_state()));
+        assert!(s.menu_label(a).is_none());
+        s.ed.doc.transform(&[2], [1., 0., 0., 1., 200., 200.]).unwrap();
+        assert!(s.action_enabled_with(a, &s.menu_state()));
+        assert!(s.menu_label(a).unwrap().contains(&name));
     }
 
     #[test]

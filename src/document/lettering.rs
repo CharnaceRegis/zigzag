@@ -1438,7 +1438,7 @@ impl Document {
                 return Ok(false);
             }
             // (A shape put around it is drawn again with it: see `around`.)
-            if n.attribute(super::around::KEY).is_some() && self.has_links() {
+            if self.background().is_some() || (n.attribute(super::around::KEY).is_some() && self.has_links()) {
                 return Ok(false);
             }
             let mut ancestors: Vec<(&str, &str)> = Vec::new();
@@ -1837,14 +1837,16 @@ impl Document {
         let map = self.uid_map(&HashMap::new());
         self.import(&map)?;
         // (In the text's place, wherever it's sewn.)
-        self.sew_before(&id, uid_old)?;
+        let at = self.sew_before(&id, uid_old)?;
+        // Removing the text can redraw linked shapes and write new IDs.
+        let uid = self.shapes[at].uid;
         if let Some(old) = self.shapes.iter().position(|s| s.uid == uid_old) {
             self.delete(old)?;
         }
         let i = self
             .shapes
             .iter()
-            .position(|s| s.id == id)
+            .position(|s| s.uid == uid)
             .ok_or_else(|| anyhow!("outlines vanished"))?;
         self.shapes[i].params = params;
         self.shapes[i].color = color;

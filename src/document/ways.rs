@@ -137,9 +137,21 @@ impl Document {
     }
 }
 
-/// Take the ways that go between `from` and `to` themselves out of `s`'s.
-/// (Not one for another two places near them.)
+/// Clear or replace exactly the route the planner used. Its endpoints
+/// can drift with fill spacing. Hand-edited points stay fixed, and two
+/// neighboring connections among them can be closer than WAY_NEAR.
 fn drop_ways(s: &mut Shape, from: P, to: P) {
+    if s.stitches.is_none() {
+        if let Some((k, _)) = way_between(s, from, to)
+            && let Some(ways) = &mut s.params.ways
+        {
+            ways.remove(k);
+            if ways.is_empty() {
+                s.params.ways = None;
+            }
+        }
+        return;
+    }
     let origin = s.origin;
     let at = |q: &crate::params::LinePoint| origin + P::new(q.x * 10.0, q.y * 10.0);
     let Some(ways) = &mut s.params.ways else { return };
