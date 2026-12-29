@@ -16,7 +16,6 @@
   Blanket line mirrors its prongs with it.
 - Large selections are faster, and the Mac menu names the shape that
   will surround the other selected objects.
-
 - Lettering in a BX font keeps its density when you resize it. Satin gets
   more stitches as the letters grow and fewer as they shrink, at the
   spacing, slant and sewing order the font was made with, so big letters no
@@ -137,7 +136,6 @@
   stops with an error while ZigZag is in the background: with the app icon
   or a silent banner.
   It's off until you turn it on.
-
 - **Object › Add Shape Around** puts a filled shape around the selected
   objects, 3 mm out, as an appliqué piece is; or cut out, with a gap round
   them. Give it any stitch type, as a patch, a frame or for echo quilting. It's linked to
@@ -251,6 +249,12 @@
   inches so **View › Actual Size** (`100%`) matches real dimensions, and
   Linux now reads your monitor's size automatically on both Wayland and
   X11.
+- On a Mac, ZigZag's icon is the same size as other apps' icons. It was a
+  little too big.
+- ZigZag opens when its record of a design sent to your machine is damaged.
+  It used to close as it started; now it skips that record.
+- On Linux, an unusual message from another program can no longer cut screen
+  readers off from ZigZag.
 
 ## 0.1.28 — 2026-12-24
 
