@@ -101,6 +101,10 @@
   now they fill in as you drag.
 - A warning you've ignored stays ignored when changing how its part is
   stitched gives that part a new name in the file.
+- The worksheet gives the design's size and the hoop's in the unit you've
+  chosen in **View › Units**: inches, centimeters or millimeters. The size
+  was in millimeters whatever you chose. A standard hoop keeps the name
+  it's sold by, with its real size after it.
 - Agents can set the order yarn fills a couching shape in: a spiral or
   zigzag, where it starts and where it ends.
 - **Notify When Done** in the Agent panel's ≡ menu (or **Settings › Agent**)

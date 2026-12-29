@@ -1550,10 +1550,10 @@ impl Studio {
         self.ed.doc.settings.hoop
     }
 
-    /// The hoop's name (see `Workspace::hoop_label`): in English, as it's
-    /// written into the worksheet.
+    /// The hoop's name as it's written into the worksheet: in English, its
+    /// size in the unit chosen (see `Workspace::worksheet_hoop`).
     pub fn hoop_label(&self) -> String {
-        self.ws.hoop_label(&self.ed, false)
+        self.ws.worksheet_hoop(&self.ed, self.dock.units.on_worksheet())
     }
 
     /// The hoop's name on the canvas, in the interface's language.

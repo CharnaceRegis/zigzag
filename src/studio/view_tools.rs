@@ -116,7 +116,7 @@ impl Studio {
     }
 
     /// What the worksheet says besides the stitches: the title, fabric,
-    /// hoop and thread chart.
+    /// hoop, thread chart and the unit (View › Units) sizes are given in.
     pub(crate) fn worksheet_info(&self) -> zigzag::formats::worksheet::WorksheetInfo {
         let (hw, hh) = self.hoop_dims();
         zigzag::formats::worksheet::WorksheetInfo {
@@ -126,6 +126,7 @@ impl Studio {
                 self.ed.doc.name.clone()
             },
             fabric: self.ed.doc.settings.fabric().name.to_string(),
+            unit: self.dock.units.on_worksheet(),
             hoop: Some((self.hoop_label(), hw, hh)),
             background: self.ed.doc.settings.cloth,
             names: self.ed.names.clone(),
@@ -357,6 +358,46 @@ mod tests {
         let (minor, major) = grid_steps(&view);
         assert!((minor - 254.0 / 16.0).abs() < 1e-9 && (major - 127.0).abs() < 1e-9);
         crate::units::set_current(crate::units::Unit::Mm);
+    }
+
+    /// Size and Hoop are both in the unit chosen, whatever kind of hoop
+    /// it is; points and pixels are millimetres there.
+    #[test]
+    fn the_worksheets_size_and_hoop_follow_the_unit() {
+        use crate::units::Unit;
+        use zigzag::hoop::{Hoop, HoopShape};
+        let mut h = studio(Some("mosaic.svg"));
+        h.run_steps(3);
+        let s = h.state_mut();
+        s.choose_machine(None);
+        let b = s.ed.design.bounds();
+        let (w, t) = (b.width() / 10.0, b.height() / 10.0);
+        let mm = format!("{w:.1} × {t:.1} mm");
+        let mighty = zigzag::machine::accessory::find("mighty-115x115").unwrap().1.on(None);
+        assert_eq!(mighty.size(), (115.0, 115.0));
+        let hoops = [
+            (Hoop::rect(100.0, 100.0), None, "4×4 in (100 × 100 mm)", "4×4 in (10 × 10 cm)", "4×4 in (3.937 × 3.937 in)"),
+            (Hoop::rect(70.0, 70.0), None, "70 × 70 mm", "7 × 7 cm", "2.756 × 2.756 in"),
+            (Hoop::rect(160.0, 155.5), None, "Custom · 160 × 155.5 mm", "Custom · 16 × 15.55 cm", "Custom · 6.299 × 6.122 in"),
+            (Hoop::new(100.0, 100.0, HoopShape::Round), None, "100 × 100 mm · round", "10 × 10 cm · round", "3.937 × 3.937 in · round"),
+            (mighty, Some("mighty-115x115"), "115 × 115 mm · Mighty Hoop 5.5″", "11.5 × 11.5 cm · Mighty Hoop 5.5″", "4.528 × 4.528 in · Mighty Hoop 5.5″"),
+        ];
+        for (hoop, preset, in_mm, in_cm, in_inches) in hoops {
+            s.ed.doc.settings.set_hoop(hoop, preset);
+            for (unit, size, hoop) in [
+                (Unit::Mm, mm.clone(), in_mm),
+                (Unit::Cm, Unit::Cm.fmt(b.width()).replace(" cm", "") + " × " + &Unit::Cm.fmt(b.height()), in_cm),
+                (Unit::In, Unit::In.fmt(b.width()).replace(" in", "") + " × " + &Unit::In.fmt(b.height()), in_inches),
+                (Unit::Pt, mm.clone(), in_mm),
+                (Unit::Px, mm.clone(), in_mm),
+            ] {
+                s.set_units(unit);
+                let html = s.worksheet_html().unwrap();
+                assert_eq!(html.matches(&format!("<dt>Size</dt><dd>{size}</dd>")).count(), 2, "{unit:?}: {size}");
+                assert!(html.contains(&format!("<dt>Hoop</dt><dd>{hoop}</dd>")), "{unit:?}: {hoop}, not {}", s.hoop_label());
+            }
+        }
+        s.set_units(Unit::Mm);
     }
 
     #[test]

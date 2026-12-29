@@ -4,6 +4,7 @@
 
 use crate::document::{DEFAULT_MIN_STITCH_MM, Settings};
 use crate::formats::Lock;
+use crate::formats::worksheet::LengthUnit;
 use crate::limits::{self, Limits};
 use crate::hoop::{Hoop, HoopShape};
 use crate::machine::accessory;
@@ -555,27 +556,49 @@ impl Workspace {
 
     /// The hoop's name: another maker's, a round or oval one's, a standard hoop's,
     /// one of the machine's by its size and the machine, or a custom one's
-    /// size. In English (it's written into the worksheet), or `shown`: in
-    /// the interface's language, for the canvas.
+    /// size. In English (for agents), or `shown`: in the interface's
+    /// language, for the canvas.
     pub fn hoop_label(&self, ed: &Editor, shown: bool) -> String {
         let (w, h) = ed.doc.settings.hoop;
-        let size = || super::units::fmt_size(w * 10.0, h * 10.0);
+        let size = super::units::fmt_size(w * 10.0, h * 10.0);
+        if shown {
+            return self.hoop_named(ed, true, &size, &size, |label| display_hoop(label, w, h));
+        }
+        let mm = LengthUnit::Mm.size(w, h);
+        self.hoop_named(ed, false, &size, &mm, str::to_string)
+    }
+
+    /// The hoop's name as the worksheet has it: in English, its size in
+    /// `unit`. A standard hoop keeps the name it's sold by, with the size
+    /// it really is after it: `4×4 in (3.937 × 3.937 in)`.
+    pub fn worksheet_hoop(&self, ed: &Editor, unit: LengthUnit) -> String {
+        let (w, h) = ed.doc.settings.hoop;
+        let size = unit.size(w, h);
+        self.hoop_named(ed, false, &size, &size, |label| match label.split_once(" (") {
+            Some((name, _)) => format!("{name} ({size})"),
+            None => size.clone(),
+        })
+    }
+
+    /// The hoop's name round its size, already written out: `made` for
+    /// another maker's hoop, `size` for the rest. `standard` turns a
+    /// standard hoop's label (see `HOOPS`) into its name.
+    fn hoop_named(&self, ed: &Editor, shown: bool, size: &str, made: &str, standard: impl Fn(&str) -> String) -> String {
+        let (w, h) = ed.doc.settings.hoop;
         if let Some((brand, x)) = accessory_hoop(&ed.doc.settings) {
-            let size = if shown { size() } else { format!("{} × {} mm", crate::params::fmt_num(w), crate::params::fmt_num(h)) };
-            return format!("{size} · {} {}", brand.name, x.name);
+            return format!("{made} · {} {}", brand.name, x.name);
         }
         if let Some(word) = shape_word(ed.doc.settings.hoop().shape, shown) {
-            let named = format!("{} · {}", size(), word);
+            let named = format!("{size} · {word}");
             return match self.machine(ed) {
                 Some(p) if p.shaped_hoops.contains(&ed.doc.settings.hoop()) => format!("{named} · {}", p.name),
                 _ => named,
             };
         }
         match (standard_hoop((w, h)), self.machine(ed)) {
-            (Some(x), _) if shown => display_hoop(x.1, w, h),
-            (Some(x), _) => x.1.to_string(),
-            (None, Some(p)) if p.has_hoop((w, h)) => format!("{} · {}", size(), p.name),
-            _ => format!("{} · {}", if shown { tr("Custom") } else { "Custom" }, size()),
+            (Some(x), _) => standard(x.1),
+            (None, Some(p)) if p.has_hoop((w, h)) => format!("{size} · {}", p.name),
+            _ => format!("{} · {size}", if shown { tr("Custom") } else { "Custom" }),
         }
     }
 }
