@@ -122,6 +122,7 @@ mod snap;
 mod stitch_bar;
 mod swatches;
 mod sync;
+mod tablet;
 mod tabs;
 mod taskbar;
 mod teach;
@@ -419,6 +420,7 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |cc| {
             up.store(true, std::sync::atomic::Ordering::SeqCst);
+            tablet::listen();
             Ok(Box::new(app::Studio::new(
                 cc, paths, select, mcp_port, inbox,
             )))

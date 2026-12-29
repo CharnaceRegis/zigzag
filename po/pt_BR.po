@@ -2986,6 +2986,11 @@ msgid "Tapered"
 msgstr "Afilado"
 
 #: src/editor/tools/brush.rs
+msgctxt "brush"
+msgid "Pressure"
+msgstr "Pressão"
+
+#: src/editor/tools/brush.rs
 msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
 msgstr "Desenhe uma forma à mão livre: ela é suavizada e preenchida, e fechada se você não a fechar · segure no final para reconhecer uma forma · Alt para uma linha reta"
 

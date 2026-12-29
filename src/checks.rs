@@ -2208,6 +2208,7 @@ fn satin_facts_key(tag: u8, s: &Shape, opt: &PlanOptions) -> u64 {
     s.joined.hash(&mut h);
     s.params.hash_pieces(&mut h);
     s.satin_guides.hash(&mut h);
+    s.pressure.hash(&mut h);
     let ns = if narrow_satin == 0.0 { 0.0f64.to_bits() } else { narrow_satin.to_bits() };
     ns.hash(&mut h);
     widest.to_bits().hash(&mut h);
@@ -2786,6 +2787,7 @@ mod tests {
             background: false,
             echo_holes: None,
             satin_guides: None,
+            pressure: None,
             layered: Vec::new(),
         }
     }

@@ -25,7 +25,7 @@
 //!   redgap=MM  redwork: lines no further apart than this are joined by a stitch
 //!              (0 to 5; the stock 1, for letters 0.5, if not said)
 //!   w=MM       satin width (overrides stroke width)
-//!   nib=NAME   satin brush profile (round, flat, oval or tapered)
+//!   nib=NAME   satin brush profile (round, flat, oval, tapered or pressure)
 //!   nibturn=A  how far a flat or an oval brush is turned from the way it's held
 //!              (flat: its edge at 45 degrees, oval: lying flat), degrees: with its
 //!              line as that's turned, or by the Angle it's given

@@ -575,6 +575,7 @@ fn satin_sews(rings: &[crate::geom::Polyline], width: f64, length_mm: f64) -> bo
         background: false,
         echo_holes: None,
         satin_guides: None,
+        pressure: None,
         layered: Vec::new(),
     };
     let rails = crate::design::satin_rails(&shape);

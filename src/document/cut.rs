@@ -50,6 +50,7 @@ const OUTLINE_ATTRS: &[&str] = &[
     "id", "d", "x", "y", "width", "height", "rx", "ry", "cx", "cy", "r", "x1", "y1", "x2", "y2",
     "points", "pathLength", "data-tl-corners", "data-tl-effect", "data-tl-around",
     "data-tl-path", "data-tl-basting",
+    crate::stitch::pressure::ATTR,
 ];
 
 /// The settings of the first piece of something cut in two: where along
@@ -469,6 +470,8 @@ impl Document {
             return Ok(self.uid_indices(&[uid]));
         }
         path[0] = left;
+        let pressed = self.pressure_of(&[i]);
+        let rest = Self::pressure_along(&vec![right.clone()], &pressed);
         self.set_path(i, &path)?;
         // (Stitches edited by hand were the whole line's: each piece is
         // sewn from its own outline.)
@@ -478,7 +481,11 @@ impl Document {
                 self.set_stitches(k, None);
             }
         }
-        self.add_after(uid, vec![right])
+        let made = self.add_after(uid, vec![right])?;
+        if let Some(&second) = made.last().filter(|_| rest.is_some()) {
+            self.keep_pressure(self.shapes[second].uid, rest);
+        }
+        Ok(made)
     }
 
     /// Change the settings of every part of the element object `uid` is.

@@ -2968,6 +2968,11 @@ msgid "Tapered"
 msgstr "両端を細く"
 
 #: src/editor/tools/brush.rs
+msgctxt "brush"
+msgid "Pressure"
+msgstr "筆圧"
+
+#: src/editor/tools/brush.rs
 msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
 msgstr "フリーハンドで形を描く：滑らかにして塗りつぶします。閉じなくても閉じます · 終点で静止すると形を認識します · Alt で直線"
 

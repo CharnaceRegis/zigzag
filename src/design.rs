@@ -1973,15 +1973,44 @@ fn cornered(
     closed: bool,
     width: f64,
     at: f64,
-    brush: satin::SatinBrush,
-    turn: f64,
+    nib: satin::Nib,
     corner: satin::SatinCorner,
 ) -> Vec<Sewn> {
-    if let Some(columns) = satin::cornered_rails(line, closed, width, at, brush, turn, corner) {
+    if let Some(columns) = satin::cornered_rails(line, closed, width, at, nib, corner) {
         return lapped_among(columns);
     }
-    let r = satin::brush_rails(line, closed, width, at, brush, turn);
+    let r = satin::brush_rails(line, closed, width, at, nib);
     if r.a.len() > 1 { vec![(r, satin::NO_LAPS)] } else { Vec::new() }
+}
+
+/// The brush line `k` of `shape` is sewn with.
+fn nib_of(shape: &Shape, k: usize) -> satin::Nib<'_> {
+    let p = &shape.params;
+    let pressure = shape.pressure.as_deref().and_then(|kept| kept.line(k));
+    satin::Nib::new(p.satin_brush.unwrap_or_default(), p.satin_brush_turn.unwrap_or(0.0), pressure)
+}
+
+/// The pen pressure along `ring`, sewn as `shape`'s border: one of its
+/// `rings` as it is, or the outline of ones that cross, which goes along
+/// now one of them and now another.
+fn ring_pressure<'a>(
+    shape: &'a Shape,
+    rings: &[Polyline],
+    ring: &Polyline,
+) -> Option<std::borrow::Cow<'a, crate::stitch::pressure::Recording>> {
+    use crate::bezier::{Anchor, SubPath};
+    use std::borrow::Cow;
+    let kept = shape.pressure.as_deref()?;
+    if shape.params.satin_brush != Some(satin::SatinBrush::Pressure) {
+        return None;
+    }
+    if let Some(k) = rings.iter().position(|r| r == ring) {
+        return kept.line(k).map(Cow::Borrowed);
+    }
+    let line = |r: &Polyline| SubPath { anchors: r.iter().copied().map(Anchor::corner).collect(), closed: true };
+    let was: Vec<SubPath> = rings.iter().map(line).collect();
+    let carried = crate::stitch::pressure::Pressure::carried(&[(&was, Some(kept))], &[line(ring)])?;
+    carried.line(0).cloned().map(Cow::Owned)
 }
 
 /// Whether `shape` is a satin line or border sewn round its sharp corners
@@ -2002,11 +2031,10 @@ fn cornered_line(shape: &Shape) -> bool {
 fn columns_of_lines(shape: &Shape) -> Vec<(usize, bool)> {
     let p = &shape.params;
     let at = p.satin_position_pct() / 100.0;
-    let turn = p.satin_brush_turn.unwrap_or(0.0);
-    let (brush, corner) = (p.satin_brush.unwrap_or_default(), p.satin_corner.unwrap_or_default());
-    let count = |line: &[P], closed: bool, width: f64, at: f64| {
-        satin::cornered_rails(line, closed, width, at, brush, turn, corner).map_or_else(
-            || usize::from(satin::brush_rails(line, closed, width, at, brush, turn).a.len() > 1),
+    let corner = p.satin_corner.unwrap_or_default();
+    let count = |line: &[P], closed: bool, width: f64, at: f64, nib: satin::Nib| {
+        satin::cornered_rails(line, closed, width, at, nib, corner).map_or_else(
+            || usize::from(satin::brush_rails(line, closed, width, at, nib).a.len() > 1),
             |columns| columns.len(),
         )
     };
@@ -2016,7 +2044,11 @@ fn columns_of_lines(shape: &Shape) -> Vec<(usize, bool)> {
             let closed: Vec<&Polyline> = lines.iter().filter(|(_, c)| *c).map(|(l, _)| l).collect();
             lines
                 .iter()
-                .map(|(l, c)| (count(l, *c, w, if *c { ring_position(&closed, l, at) } else { at }), *c))
+                .enumerate()
+                .map(|(k, (l, c))| {
+                    let at = if *c { ring_position(&closed, l, at) } else { at };
+                    (count(l, *c, w, at, nib_of(shape, k)), *c)
+                })
                 .collect()
         }
         Geometry::Fill { rings, rule } => {
@@ -2024,7 +2056,13 @@ fn columns_of_lines(shape: &Shape) -> Vec<(usize, bool)> {
             let w = p.width.map(mm).unwrap_or(mm(defaults::OUTLINE_SATIN_WIDTH));
             let all: Vec<&Polyline> =
                 plain.iter().chain(tangles.iter().flat_map(|(_, whole)| whole)).collect();
-            all.iter().map(|r| (count(r, true, w, ring_position(&all, r, at)), true)).collect()
+            all.iter()
+                .map(|r| {
+                    let pressure = ring_pressure(shape, rings, r);
+                    let nib = satin::Nib { pressure: pressure.as_deref(), ..nib_of(shape, usize::MAX) };
+                    (count(r, true, w, ring_position(&all, r, at), nib), true)
+                })
+                .collect()
         }
     }
 }
@@ -2059,7 +2097,6 @@ fn automatic_satin_rails(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, Stri
     let alone = |r: Rails| Ok((r, satin::NO_LAPS));
     let p = &shape.params;
     let at = p.satin_position_pct() / 100.0;
-    let turn = p.satin_brush_turn.unwrap_or(0.0);
     match &shape.geometry {
         Geometry::Stroke { lines, width } => {
             // (Satin columns sewn as one satin: each its own subpaths',
@@ -2089,13 +2126,13 @@ fn automatic_satin_rails(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, Stri
             // (A subpath without length, a dot drawn as `M p L p`, has no
             // column to sew.)
             let closed: Vec<&Polyline> = lines.iter().filter(|(_, c)| *c).map(|(l, _)| l).collect();
-            let brush = p.satin_brush.unwrap_or_default();
             let corner = p.satin_corner.unwrap_or_default();
             lines
                 .iter()
-                .flat_map(|(l, c)| {
+                .enumerate()
+                .flat_map(|(k, (l, c))| {
                     let at = if *c { ring_position(&closed, l, at) } else { at };
-                    cornered(l, *c, w, at, brush, turn, corner)
+                    cornered(l, *c, w, at, nib_of(shape, k), corner)
                 })
                 .map(Ok)
                 .collect()
@@ -2106,12 +2143,13 @@ fn automatic_satin_rails(shape: &Shape) -> Vec<Result<Sewn, (Vec<Polyline>, Stri
                 let w = p.width.map(mm).unwrap_or(mm(defaults::OUTLINE_SATIN_WIDTH));
                 let all: Vec<&Polyline> =
                     plain.iter().chain(tangles.iter().flat_map(|(_, whole)| whole)).collect();
-                let (brush, corner) =
-                    (p.satin_brush.unwrap_or_default(), p.satin_corner.unwrap_or_default());
+                let corner = p.satin_corner.unwrap_or_default();
                 return all
                     .iter()
                     .flat_map(|r| {
-                        cornered(r, true, w, ring_position(&all, r, at), brush, turn, corner)
+                        let pressure = ring_pressure(shape, rings, r);
+                        let nib = satin::Nib { pressure: pressure.as_deref(), ..nib_of(shape, usize::MAX) };
+                        cornered(r, true, w, ring_position(&all, r, at), nib, corner)
                     })
                     .map(Ok)
                     .collect();
@@ -5553,6 +5591,7 @@ fn satin_key(shape: &Shape) -> u64 {
     shape.outline.hash(&mut h);
     shape.joined.hash(&mut h);
     shape.satin_guides.hash(&mut h);
+    shape.pressure.hash(&mut h);
     h.finish()
 }
 
@@ -5777,14 +5816,14 @@ fn corner_reach(s: &Shape, lines: Vec<(&Polyline, bool)>, w: f64) -> f64 {
     if let Some(r) = REACH.with(|cache| cache.borrow().get(&key).copied()) {
         return r;
     }
-    let (brush, turn) = (p.satin_brush.unwrap_or_default(), p.satin_brush_turn.unwrap_or(0.0));
     let at = p.satin_position_pct() / 100.0;
     // A closed line's inside depends on nesting. Measure both directions
     // only for off-center closed lines.
-    let reach = lines.into_iter().flat_map(|(l, closed)| {
+    let reach = lines.into_iter().enumerate().flat_map(|(k, (l, closed))| {
+        let nib = nib_of(s, k);
         let positions = [Some(at), (closed && at != 0.5).then_some(1.0 - at)];
         positions.into_iter().flatten().filter_map(move |pos| {
-            satin::cornered_reach(l, closed, w, pos, brush, turn, corner)
+            satin::cornered_reach(l, closed, w, pos, nib, corner)
         })
     }).fold(0.0, f64::max);
     REACH.with(|cache| {
@@ -6745,6 +6784,7 @@ fn effective_geometry_for(
                 s.params.hash_pieces(&mut h);
                 (s.outline, s.part, &s.joined, s.is_stitched_area()).hash(&mut h);
                 s.satin_guides.hash(&mut h);
+                s.pressure.hash(&mut h);
             }
             h.finish()
         })
@@ -7039,6 +7079,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 s.params.hash_pieces(&mut h);
                 (s.outline, s.part, &s.joined, s.is_stitched_area()).hash(&mut h);
                 s.satin_guides.hash(&mut h);
+                s.pressure.hash(&mut h);
             }
         }
         h.finish()
@@ -7139,6 +7180,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 .hash(&mut h);
             shape.joined.hash(&mut h);
             shape.satin_guides.hash(&mut h);
+            shape.pressure.hash(&mut h);
             shape.outline.hash(&mut h);
             shape.origin.x.to_bits().hash(&mut h);
             shape.origin.y.to_bits().hash(&mut h);
@@ -12757,6 +12799,7 @@ mod tests {
             background: false,
             echo_holes: None,
             satin_guides: None,
+            pressure: None,
             layered: Vec::new(),
         }
     }
@@ -12953,6 +12996,7 @@ mod tests {
             background: false,
             echo_holes: None,
             satin_guides: None,
+            pressure: None,
             layered: Vec::new(),
         };
         let shapes = [sq(0.0), sq(105.0), sq(210.0)];
@@ -19795,6 +19839,7 @@ mod concave_fill_tests {
                 background: false,
                 echo_holes: None,
                 satin_guides: None,
+                pressure: None,
                 layered: Vec::new(),
             };
             let d = plan("t", &[s], &PlanOptions::default());
@@ -19876,6 +19921,7 @@ mod concave_fill_tests {
             background: false,
             echo_holes: None,
             satin_guides: None,
+            pressure: None,
             layered: Vec::new(),
         };
         let shapes = vec![sq(0.0, 0), sq(80.0, 1)];
@@ -19970,6 +20016,7 @@ mod concave_fill_tests {
                     background: false,
                     echo_holes: None,
                     satin_guides: None,
+                    pressure: None,
                     layered: Vec::new(),
                 }
             })
@@ -20034,6 +20081,7 @@ mod concave_fill_tests {
             background: false,
             echo_holes: None,
             satin_guides: None,
+            pressure: None,
             layered: Vec::new(),
         };
         let box_shape = |uid: usize, x: f64| Shape {
@@ -20063,6 +20111,7 @@ mod concave_fill_tests {
             background: false,
             echo_holes: None,
             satin_guides: None,
+            pressure: None,
             layered: Vec::new(),
         };
         let d = plan("t", &[empty, box_shape(2, 0.0), box_shape(3, 120.0)], &PlanOptions::default());

@@ -32,6 +32,7 @@ pub mod lettering;
 mod merge;
 mod pathfinder;
 mod paths;
+mod pressure;
 mod redwork;
 pub mod patterns;
 mod guides;
@@ -1800,6 +1801,29 @@ impl Document {
                             + n.tag_name().name().len()
                             + root_prefix_len(&self.xml, n.range().start);
                         edits.push((at..at, format!(" {attr}=\"{}\"", xml_escape(&text))));
+                    }
+                    _ => {}
+                }
+            }
+            // The pen pressure along a painted line (its element's: a fill
+            // and its outline are one path).
+            {
+                let attr = crate::stitch::pressure::ATTR;
+                let had = n.attributes().find(|a| a.name() == attr);
+                let kept = [fill, stroke].into_iter().flatten().find_map(|i| self.shapes[i].pressure.as_deref());
+                match (had, kept.map(|p| p.text())) {
+                    (Some(a), Some(text)) if a.value() != text => edits.push((a.range_value(), text)),
+                    (Some(a), None) => {
+                        let r = a.range();
+                        let space = self.xml[..r.start].ends_with(|c: char| c.is_ascii_whitespace());
+                        edits.push((r.start - usize::from(space)..r.end, String::new()));
+                    }
+                    (None, Some(text)) => {
+                        let at = n.range().start
+                            + 1
+                            + n.tag_name().name().len()
+                            + root_prefix_len(&self.xml, n.range().start);
+                        edits.push((at..at, format!(" {attr}=\"{text}\"")));
                     }
                     _ => {}
                 }

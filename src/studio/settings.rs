@@ -257,6 +257,9 @@ pub struct Prefs {
     /// Snap to the grid for the Pen and Curvature tools (Settings ›
     /// General): kept the same way.
     pub pen_grid: bool,
+    /// A pen that says how hard it's pressed has painted here, so the Brush
+    /// offers Pressure (see `tablet`). This computer's, so not synced.
+    pub pen_pressure: bool,
     /// Whether the pointer takes hold of the connections the thread is
     /// carried between objects by (View › Editable Connections) and of a
     /// selected fill's direction line or arrow (View › Editable Stitch
@@ -342,6 +345,7 @@ impl Default for Prefs {
             smart_guides: true,
             pen_smart_guides: true,
             pen_grid: true,
+            pen_pressure: false,
             edit_connections: true,
             edit_direction: true,
             view: KeptView::default(),
@@ -584,6 +588,9 @@ impl Prefs {
         if let Some(on) = v["pen_grid"].as_bool() {
             p.pen_grid = on;
         }
+        if let Some(on) = v["pen_pressure"].as_bool() {
+            p.pen_pressure = on;
+        }
         if let Some(on) = v["edit_connections"].as_bool() {
             p.edit_connections = on;
         }
@@ -792,6 +799,7 @@ impl Prefs {
                 .map(|(k, inches)| (k.clone(), serde_json::json!(inches)))
                 .collect(),
         );
+        v["pen_pressure"] = self.pen_pressure.into();
         v["view"] = self.view.to_json();
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
@@ -1538,6 +1546,7 @@ impl Studio {
         self.apply_my_charts();
         self.apply_limits();
         self.ws.view_tools.gpu_stitches = self.prefs.gpu;
+        self.ws.brush.pen |= self.prefs.pen_pressure;
         // (An appearance forced from outside, for screenshots, stays.)
         let forced = std::env::var_os("ZIGZAG_THEME").is_some()
             || std::env::var_os("THREADLINE_THEME").is_some();
@@ -3767,6 +3776,8 @@ mod tests {
         p.display_inches
             .insert("edid:DEL-41d2-ABC1234".to_string(), 27.0);
         p.display_inches.insert("default".to_string(), 15.6);
+        assert!(!p.pen_pressure, "no pen until one has painted");
+        p.pen_pressure = true;
         assert!(p.edit_connections && p.edit_direction, "editable unless they're turned off");
         p.edit_connections = false;
         p.edit_direction = false;

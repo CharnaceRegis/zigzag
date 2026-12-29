@@ -7076,6 +7076,7 @@ impl Studio {
         let mut narrow = false;
         let mut satin = SatinControls {
             on_line: on_its_line && !mixed.has(Setting::Border),
+            pen: self.ed.doc.has_pressure(&subjects),
             ..Default::default()
         };
         if current == Kind::Satin && (mixed.has(Setting::EdgeA) || mixed.has(Setting::EdgeB)) {
@@ -7319,7 +7320,7 @@ impl Studio {
                             &mixed,
                             satin_id.with("shape"),
                             default_width,
-                            (satin.show_brushes, guided_satin),
+                            (satin.show_brushes, guided_satin, satin.pen),
                         );
                     }
                     if directs {
@@ -7359,7 +7360,7 @@ impl Studio {
                 // pen's thick and thin. A filled shape's border has it
                 // among its Shape details.)
                 if satin.on_line && (!filled || guided_satin) && fm.basic() {
-                    satin_brush_rows(fm, pr, &mixed, satin.show_brushes);
+                    satin_brush_rows(fm, pr, &mixed, satin.show_brushes, satin.pen);
                 }
                 satin_stitch_rows(fm, pr, &mixed, satin_id.with("stitch"), &mut satin);
                 if fm.advanced(pr.colors.is_some() || mixed.has(Setting::Colors)) {
@@ -9694,7 +9695,7 @@ fn satin_shape_rows(
     mixed: &Mixed,
     id: egui::Id,
     default_width: f64,
-    (show_brushes, fixed): (bool, bool),
+    (show_brushes, fixed, pen): (bool, bool, bool),
 ) {
     let overlap = !pr.is_border()
         && !mixed.has(Setting::Border)
@@ -9759,12 +9760,14 @@ fn satin_shape_rows(
         });
     }
     if open {
-        fm.details(id, |fm| satin_shape_controls(fm, pr, mixed, default_width, (show_brushes, fixed)));
+        fm.details(id, |fm| satin_shape_controls(fm, pr, mixed, default_width, (show_brushes, fixed, pen)));
     }
 }
 
 /// A satin line's brush, and the angle a flat or an oval one is held at.
-fn satin_brush_rows(fm: &mut Form, pr: &mut Params, mixed: &Mixed, show_menu: bool) {
+/// (`pen`: it was painted with a pen that said how hard it was pressed, so
+/// Pressure is among the brushes.)
+fn satin_brush_rows(fm: &mut Form, pr: &mut Params, mixed: &Mixed, show_menu: bool, pen: bool) {
     fm.row(trc("tool", "Brush"), |ui, lid| {
         use zigzag::editor::tools::brush::brush_name;
         use zigzag::stitch::satin::SatinBrush;
@@ -9778,7 +9781,8 @@ fn satin_brush_rows(fm: &mut Form, pr: &mut Params, mixed: &Mixed, show_menu: bo
         });
         let items = |ui: &mut egui::Ui| {
             ui.spacing_mut().item_spacing.y = 0.;
-            for brush in SatinBrush::ALL {
+            let pen = pen || nib == SatinBrush::Pressure;
+            for brush in SatinBrush::ALL.into_iter().filter(|&b| b != SatinBrush::Pressure || pen) {
                 let icon = crate::flyout::RowIcon::Brush(brush);
                 if crate::flyout::menu_row(
                     ui,
@@ -9848,10 +9852,10 @@ fn satin_shape_controls(
     pr: &mut Params,
     mixed: &Mixed,
     default_width: f64,
-    (show_brushes, fixed): (bool, bool),
+    (show_brushes, fixed, pen): (bool, bool, bool),
 ) {
     if pr.is_border() {
-        satin_brush_rows(fm, pr, mixed, show_brushes);
+        satin_brush_rows(fm, pr, mixed, show_brushes, pen);
         satin_dimensions(fm, pr, mixed, default_width, true);
         return;
     }
@@ -9994,6 +9998,8 @@ struct SatinControls {
     chosen_edge: Option<bool>,
     preview: Option<Setting>,
     show_brushes: bool,
+    /// Painted with a pen that says how hard it's pressed.
+    pen: bool,
     show_styles: bool,
     show_corners: bool,
 }

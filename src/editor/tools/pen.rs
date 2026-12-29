@@ -837,7 +837,12 @@ impl Workspace {
                         }
                         d.set_path(ci, &cpath)?;
                     } else {
+                        // (A painted line's pen pressure, from both.)
+                        let was = d.pressure_of(&[ci, ti]);
                         d.set_path(ci, &cpath)?;
+                        if !was.is_empty() {
+                            d.keep_pressure(cu, crate::document::Document::pressure_along(&cpath, &was));
+                        }
                         let Some(ti) = d.shapes.iter().position(|x| x.uid == e.uid) else {
                             anyhow::bail!("the target path is gone");
                         };

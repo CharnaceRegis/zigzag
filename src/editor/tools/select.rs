@@ -943,6 +943,7 @@ impl Workspace {
             let mut h = std::collections::hash_map::DefaultHasher::new();
             (s.uid, rev, self.view_tools.pad_rows).hash(&mut h);
             s.satin_guides.hash(&mut h);
+            s.pressure.hash(&mut h);
             s.params.hash_canonical(&mut h);
             // Moved without the SVG changing (a drag): the first point says so.
             let first = match &s.geometry {

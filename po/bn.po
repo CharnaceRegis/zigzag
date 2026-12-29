@@ -2986,6 +2986,11 @@ msgid "Tapered"
 msgstr "সরু প্রান্ত"
 
 #: src/editor/tools/brush.rs
+msgctxt "brush"
+msgid "Pressure"
+msgstr "চাপ"
+
+#: src/editor/tools/brush.rs
 msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
 msgstr "হাতে একটি শেপ আঁকুন: মসৃণ হয়ে ফিল হবে, আপনি বন্ধ না করলে নিজেই বন্ধ হবে · শেষে ধরে অপেক্ষা করলে শেপ চেনা যায় · সোজা লাইনের জন্য Alt"
 

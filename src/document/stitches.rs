@@ -107,7 +107,9 @@ impl Document {
                 old.stitches.as_ref().is_some_and(|then| **then == **now)
                     && (sewing_settings(&s.params, &old.params) != sewing_settings(&old.params, &s.params)
                         || !same_outline(s, old)
-                        || !same_guides(s, old))
+                        || !same_guides(s, old)
+                        || (s.params.satin_brush == Some(crate::stitch::satin::SatinBrush::Pressure)
+                            && s.pressure != old.pressure))
             })
             .map(|(i, _)| i)
             .collect();

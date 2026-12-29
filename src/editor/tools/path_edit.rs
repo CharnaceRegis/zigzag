@@ -5,6 +5,7 @@ use crate::bezier::{self, AnchorRef, BezPath, LiveCorners, SubPath};
 use crate::tr;
 use crate::editor::tool::Tool;
 use crate::geom::P;
+use crate::stitch::pressure::Pressure;
 use crate::svg::Geometry;
 use epaint::emath::{Pos2, Rect, Vec2};
 use std::sync::Arc;
@@ -124,7 +125,11 @@ pub struct Corners {
 }
 
 /// Geometry and authorial controls restored together after a live preview.
-pub type CornerPreview = (u64, Vec<(usize, Geometry, Option<crate::stitch::satin_guides::SatinGuides>)>);
+pub type CornerPreview = (u64, Vec<CornerShape>);
+
+/// One of them: its uid, geometry, satin guides and pen pressure.
+type CornerShape =
+    (usize, Geometry, Option<crate::stitch::satin_guides::SatinGuides>, Option<Arc<Pressure>>);
 
 /// A point, handle or segment drag in progress.
 pub struct PointDrag {
@@ -1412,7 +1417,7 @@ impl Workspace {
         let done = self.edit(ed, |d| {
             match (&live, &outline) {
                 (Some((live, _)), _) => d.set_live_corners(i, live)?,
-                (None, Some(p)) => d.set_path(i, p)?,
+                (None, Some(p)) => d.set_moved_path(i, p)?,
                 (None, None) => {}
             }
             if let Some(line) = &line {
@@ -1836,14 +1841,26 @@ impl Workspace {
                 .iter()
                 .enumerate()
                 .filter(|(i, s)| *i == d.index || (!id.is_empty() && s.id == id))
-                .map(|(_, s)| (s.uid, s.geometry.clone(), s.satin_guides.clone()))
+                .map(|(_, s)| (s.uid, s.geometry.clone(), s.satin_guides.clone(), s.pressure.clone()))
                 .collect();
             d.shown = Some((ed.doc.rev(), was));
         }
         if let Some((_, was)) = &d.shown {
-            for (uid, _, guides) in was {
+            for (uid, geometry, guides, pressure) in was {
                 if let Some(s) = ed.doc.shapes.iter_mut().find(|s| s.uid == *uid) {
                     s.satin_guides = guides.clone();
+                    if pressure.is_some() {
+                        // (From how it was, not the last frame's.)
+                        let line = |pts: &Vec<P>, closed| bezier::SubPath {
+                            anchors: pts.iter().copied().map(bezier::Anchor::corner).collect(),
+                            closed,
+                        };
+                        let lines: BezPath = match geometry {
+                            Geometry::Fill { rings, .. } => rings.iter().map(|r| line(r, true)).collect(),
+                            Geometry::Stroke { lines, .. } => lines.iter().map(|(l, c)| line(l, *c)).collect(),
+                        };
+                        s.pressure = Pressure::carried(&[(&lines, pressure.as_deref())], &d.path).map(Arc::new);
+                    }
                 }
             }
         }
@@ -1861,10 +1878,11 @@ impl Workspace {
         if ed.doc.rev() != rev {
             return;
         }
-        for (uid, geometry, guides) in was {
+        for (uid, geometry, guides, pressure) in was {
             if let Some(s) = ed.doc.shapes.iter_mut().find(|s| s.uid == uid) {
                 s.geometry = geometry;
                 s.satin_guides = guides;
+                s.pressure = pressure;
             }
         }
         ed.dirty = true;

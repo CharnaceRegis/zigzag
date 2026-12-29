@@ -461,9 +461,14 @@ impl Document {
             before[i] = if gone_set.contains(&i) { before[i + 1] } else { Some(self.shapes[i].uid) };
         }
         let slots: Vec<_> = made.iter().map(|m| before.get(m.beside).copied().flatten()).collect();
-        let mut looks: Vec<(String, [u8; 3], Params)> = Vec::with_capacity(made.len());
+        let mut looks: Vec<(String, [u8; 3], Params, _)> = Vec::with_capacity(made.len());
         if !made.is_empty() {
             let base_m = self.mm_to_user()?;
+            // The pen pressure of the painted lines pieces are cut from.
+            let mut pressed = HashMap::new();
+            for m in &made {
+                pressed.entry(m.beside).or_insert_with(|| self.pressure_of(&[m.beside]));
+            }
             let mut edits: Vec<(std::ops::Range<usize>, String)> = Vec::with_capacity(made.len());
             {
                 let doc = crate::svg::parse_xml(&self.xml).context("parsing document")?;
@@ -561,7 +566,10 @@ impl Document {
                         super::xml_escape(&id)
                     );
                     edits.push((at..at, el));
-                    looks.push((id, m.color, m.params));
+                    let pressure = pressed
+                        .get(&m.beside)
+                        .and_then(|of| Self::pressure_along(&m.path, of));
+                    looks.push((id, m.color, m.params, pressure));
                 }
             }
             self.xml = super::apply_edits(&self.xml, edits);
@@ -576,14 +584,15 @@ impl Document {
             id_to_idx.entry(s.id.as_str()).or_insert(i);
         }
         let mut assigns = Vec::with_capacity(looks.len());
-        for (id, color, params) in looks {
-            assigns.push((id_to_idx.get(id.as_str()).copied(), color, params));
+        for (id, color, params, pressure) in looks {
+            assigns.push((id_to_idx.get(id.as_str()).copied(), color, params, pressure));
         }
         let mut uids = Vec::with_capacity(assigns.len());
-        for (idx, color, params) in assigns {
+        for (idx, color, params, pressure) in assigns {
             match idx {
                 Some(i) => {
                     Self::give_look(&mut self.shapes[i], color, params);
+                    self.shapes[i].pressure = pressure;
                     uids.push(Some(self.shapes[i].uid));
                 }
                 None => uids.push(None),

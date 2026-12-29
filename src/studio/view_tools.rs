@@ -54,6 +54,7 @@ impl Studio {
         let busy = self.ws.drawing_tools(&mut self.ed, input, &mut overlay, rect);
         crate::canvas::paint_overlay(painter, overlay);
         self.after_ws();
+        self.keep_pen();
         self.apply_ws_cursor(ui.ctx());
         if !busy {
             return;

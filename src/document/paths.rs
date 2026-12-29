@@ -527,6 +527,11 @@ impl Document {
                     g.reproject(path.clone());
                 }
             }
+            // (A painted line's pen pressure, taken over to the new path.)
+            let was = self.pressure_of(&[index]);
+            if !was.is_empty() {
+                self.keep_pressure(uid, Self::pressure_along(path, &was));
+            }
             wanted.push((uid, path, *live));
         }
         self.sync()?;
@@ -2131,11 +2136,15 @@ impl Document {
             if n.tag_name().name() != "path" {
                 continue;
             }
-            // Everything but the id and the path data goes onto each piece.
-            // (And what it's linked to: each would be drawn as all of it.)
+            // Everything but the id and the path data goes onto each piece,
+            // and of a pen's pressure what was along its own lines.
+            // (And not what it's linked to: each would be drawn as all of it.)
+            let attr = crate::stitch::pressure::ATTR;
+            let kept = id_shapes.iter().find_map(|&k| self.shapes[k].pressure.clone());
+            let pressed = vec![(path.clone(), kept)];
             let mut attrs = String::new();
             for a in n.attributes() {
-                if a.namespace().is_none() && (matches!(a.name(), "id" | "d") || a.name() == super::around::LINK) {
+                if a.namespace().is_none() && ["id", "d", attr, super::around::LINK].contains(&a.name()) {
                     continue;
                 }
                 attrs.push(' ');
@@ -2148,8 +2157,11 @@ impl Document {
             for (k, piece) in pieces.iter().enumerate() {
                 let pid = unique(&format!("{name}_{}", k + 1));
                 let d = bezier::to_svg_d(&bezier::transform(piece, inv));
+                let pressure = Self::pressure_along(piece, &pressed)
+                    .map(|p| format!(" {attr}=\"{}\"", p.text()))
+                    .unwrap_or_default();
                 el.push_str(&format!(
-                    "<path id=\"{}\"{attrs} d=\"{}\"/>",
+                    "<path id=\"{}\"{attrs}{pressure} d=\"{}\"/>",
                     xml_escape(&pid),
                     xml_escape(&d)
                 ));

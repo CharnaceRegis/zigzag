@@ -120,6 +120,13 @@
   letting go, then use the selection box in Direct Selection to resize or
   rotate it. Click away from it, or undo it, to go back to the Brush or
   Pencil. Strokes that aren't close to a standard shape stay smoothed.
+- Paint satin with a drawing tablet's pen: press harder for a wider line. On
+  Mac and Windows, paint a line with the **Brush**, then choose **Pressure**
+  where you choose Round or Flat. How hard you pressed is saved with the line,
+  so you can go back to an even one, or change its width, at any time. A line
+  you hold into a clean shape keeps it too. Agents can set `satin_brush` to
+  `pressure` on a line painted with a pen. On Windows, keep Windows Ink turned
+  on in the tablet's own settings.
 - Dragging an object starts right away in a design with a lot of lettering.
   ZigZag used to wait while it worked out the stitches uncovered underneath;
   now they fill in as you drag.

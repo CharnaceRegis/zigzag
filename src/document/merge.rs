@@ -259,6 +259,14 @@ pub(super) struct Joined {
 impl Document {
     /// Returns the made objects' indices.
     pub(super) fn become_one(&mut self, jobs: Vec<Joined>) -> Result<Vec<usize>> {
+        // (The pen pressure of the painted lines each is made of.)
+        let pressures: Vec<_> = jobs
+            .iter()
+            .map(|job| {
+                let of = self.pressure_of(&job.members);
+                (!of.is_empty()).then(|| Self::pressure_along(&job.path, &of))
+            })
+            .collect();
         let keeper_uids: Vec<usize> = jobs.iter().map(|job| self.shapes[job.members[0]].uid).collect();
         let mut doomed_uids: Vec<usize> = Vec::new();
         for job in &jobs {
@@ -289,6 +297,11 @@ impl Document {
             .map(|s| s.id.clone())
             .collect();
         self.set_paths(&edits)?;
+        for (&uid, pressure) in keeper_uids.iter().zip(pressures) {
+            if let Some(pressure) = pressure {
+                self.keep_pressure(uid, pressure);
+            }
+        }
         self.leave_unfilled(&plain)?;
         if !doomed_uids.is_empty() {
             let doomed = self.uid_indices(&doomed_uids);

@@ -873,7 +873,7 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "underlay_inset_mm": { "type": ["number", "null"], "description": "How far inside the shape's edge the underlay runs, 0 to 3 mm (0: on the edge; null: the stock 0.4). Satin: the contour and zigzag underlay (the center walk is on the middle), held to a quarter of the column's width so the two sides never cross. Fill: the underlay rows and edge walk. A tighter inset keeps the underlay from showing through at the edge; a looser one, from pushing the edge out." },
         "underlay_length_mm": { "type": ["number", "null"], "description": "One length in mm (1 to 7) for all active fill passes or satin center and contour. Null restores each default (2 mm edge walk, 3 mm rows, 2.5 mm satin). When the two fill lengths differ, settings reports null and lists both in underlay_lengths_mm." },
         "underlay_angle_deg": { "type": ["number", "null"], "description": "Fill underlay row angle relative to the top fill direction in degrees (-90 to 90; null restores 90, perpendicular to the top fill)." },
-        "satin_brush": { "type": ["string", "null"], "enum": ["round", "flat", "oval", "tapered", null], "description": "The brush a satin stroke or border is drawn with; width_mm is its widest. Round (the default; null puts it back): one width all along. Flat: a nib held at 45 degrees, as in calligraphy, wide one way and half as wide the other. Oval: the same, softer, widest on upright lines. Tapered: thin at both ends. The nib turns with the object. A satin between two rails, and the columns of a filled shape, aren't changed by it." },
+        "satin_brush": { "type": ["string", "null"], "enum": ["round", "flat", "oval", "tapered", "pressure", null], "description": "The brush a satin stroke or border is drawn with; width_mm is its widest. Round (the default; null puts it back): one width all along. Flat: a nib held at 45 degrees, as in calligraphy, wide one way and half as wide the other. Oval: the same, softer, widest on upright lines. Tapered: thin at both ends. Pressure: as wide as the pen was pressed when the line was painted, only for one that was painted with a pen (get_design says pen_pressure: true). The nib turns with the object. A satin between two rails, and the columns of a filled shape, aren't changed by it." },
         "blanket_stitch": { "type": ["string", "null"], "enum": ["e", "v", null], "description": "A blanket stitch's prongs. E (the default; null puts it back): E stitch, straight prongs from the line. V: V stitch, a V every so often, open at the line and its point into the shape. Unless they're set, spacing_mm and width_mm (how far in they reach) are 2.5 and 2.5 for E, 4 and 3 for V." },
         "prong_side": { "type": ["string", "null"], "enum": ["inside", "outside", null], "description": "The side of the line a blanket stitch's prongs are on (PE-Design's Arrange): inside a shape or outside it. On an open line, inside is its right and outside its left, going the way it's drawn. Null: inside a shape, and on the right of a line of its own." },
         "blanket_passes": { "type": ["integer", "null"], "enum": [1, 3, 5, null], "description": "Times each stitch of a blanket stitch's line is sewn before the next, forward and back (PE-Design's Run times): 1 (the default), 3 or 5, so it's bolder. A V stitch's Vs are too; an E stitch's prongs aren't (see prong_strokes)." },
@@ -1297,6 +1297,9 @@ impl Workspace {
                 settings.insert("satin_position_pct".into(), json!(p.satin_position_pct()));
                 if let Some(brush) = p.satin_brush {
                     settings.insert("satin_brush".into(), json!(brush.name()));
+                }
+                if s.pressure.is_some() {
+                    settings.insert("pen_pressure".into(), json!(true));
                 }
                 if let Some(corner) = p.satin_corner {
                     settings.insert("satin_corner".into(), json!(corner.name()));
@@ -3239,8 +3242,14 @@ impl Workspace {
             }
         }
         let uid = ed.doc.shapes[i].uid;
+        // (Points only moved: a painted line's pen pressure goes with them.)
+        let moved = edits.iter().all(|e| matches!(e.get("op").and_then(Value::as_str), Some("move" | "handles")));
         self.structural(ed, |d| {
-            d.set_path(i, &path)?;
+            if moved {
+                d.set_moved_path(i, &path)?;
+            } else {
+                d.set_path(i, &path)?;
+            }
             if let Some(j) = d.shapes.iter().position(|s| s.uid == uid)
                 && d.shapes[j].params.rails != rails
             {
@@ -4018,8 +4027,11 @@ impl Workspace {
             p.set_satin_brush(match v {
                 Value::Null => None,
                 _ => Some(v.as_str().and_then(crate::stitch::satin::SatinBrush::parse)
-                    .ok_or("`satin_brush` must be round, flat, oval or tapered")?),
+                    .ok_or("`satin_brush` must be round, flat, oval, tapered or pressure")?),
             });
+            if p.satin_brush == Some(crate::stitch::satin::SatinBrush::Pressure) && shape.pressure.is_none() {
+                return Err("`satin_brush` pressure is for a line painted with a pen: this one has no pen pressure to follow".into());
+            }
         }
         if let Some(v) = args.get("blanket_stitch") {
             use crate::params::BlanketStitch;

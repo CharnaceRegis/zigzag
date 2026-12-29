@@ -163,7 +163,7 @@ const SETTINGS: &[(&str, &str)] = &[
     ("satin_breaks_mm", "The **Fill Angle** tool, with one satin on a filled shape selected and its mode set to Virtual Divisions: drag right across the shape. [[Clear All]] in the **Stitch** panel's [[Direction]] row takes them off, with the directions."),
     ("satin_style", "**Stitch** panel, [[Stitch]] row of a satin: Satin, S-stitch or Zig-zag."),
     ("satin_threads", "**Stitch** panel, a satin's [[Threads]] row, under More: a thread for each strip across the column."),
-    ("satin_brush", "**Stitch** panel, [[Brush]] row (a satin stroke or border): Round, Flat, Oval or Tapered. For new strokes, the **Brush** tool's bar."),
+    ("satin_brush", "**Stitch** panel, [[Brush]] row (a satin stroke or border): Round, Flat, Oval or Tapered, and Pressure for one painted with a pen. For new strokes, the **Brush** tool's bar."),
     ("satin_corner", "For a satin stroke or border, click … ([[Options]]) beside [[Stitch]] and choose Auto, Hand sewn, Mitred or Capped under [[Corner]]."),
     ("couching_sequence", "**Stitch** panel, [[Sequence]] row of a couching shape filled with yarn: Spiral or Zigzag."),
     ("couching_start", "**Stitch** panel, [[Start]] row of a couching shape filled with yarn: from the edge or the center for a spiral, a corner for a zigzag."),

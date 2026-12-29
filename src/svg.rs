@@ -89,6 +89,9 @@ pub struct Shape {
     pub joined: Vec<usize>,
     /// Outline-based satin, distinct from automatic and explicit two-rail satin.
     pub satin_guides: Option<crate::stitch::satin_guides::SatinGuides>,
+    /// How hard the pen was pressed along each of its lines, for one
+    /// painted with a pen that says (see [`crate::stitch::pressure`]).
+    pub pressure: Option<std::sync::Arc<crate::stitch::pressure::Pressure>>,
     /// Its stitches as edited by hand, sewn instead of the ones its
     /// outline and settings would be given (see [`crate::edited`]).
     pub stitches: Option<std::sync::Arc<crate::edited::Stitches>>,
@@ -1220,6 +1223,21 @@ pub fn load_with_tree_and<T>(
             }
         }
     }
+    if let Some(doc) = &parsed
+        && doc.input_text().contains(crate::stitch::pressure::ATTR)
+    {
+        let kept: std::collections::HashMap<&str, _> = doc
+            .descendants()
+            .filter_map(|n| {
+                let text = n.attribute(crate::stitch::pressure::ATTR)?;
+                let pressure = crate::stitch::pressure::Pressure::parse(text)?;
+                Some((n.attribute("id")?, std::sync::Arc::new(pressure)))
+            })
+            .collect();
+        for s in &mut shapes {
+            s.pressure = kept.get(s.id.as_str()).cloned();
+        }
+    }
     // Saved sewing order (`o=N`) wins over document order.
     if shapes.iter().any(|s| s.params.order.is_some()) {
         shapes.sort_by_key(|s| s.params.order.unwrap_or(u32::MAX));
@@ -1699,6 +1717,7 @@ fn push<'a>(
         background: false,
         echo_holes: None,
         satin_guides: None,
+        pressure: None,
     });
     out.last_mut()
 }

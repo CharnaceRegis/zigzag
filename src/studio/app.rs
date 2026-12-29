@@ -44,6 +44,8 @@ pub struct Studio {
     /// The fingers on a touch screen, and whether two of them are moving
     /// the view (see `touch`).
     pub(crate) fingers: crate::touch::Fingers,
+    /// The pen of a drawing tablet, pressed on the canvas.
+    pub(crate) tablet: crate::tablet::Tablet,
     pub(crate) fit_pending: bool,
     /// The fit asked for takes in the hoop as well as the design.
     fit_hoop: bool,
@@ -928,6 +930,7 @@ impl Studio {
                 ed
             },
             fingers: Default::default(),
+            tablet: Default::default(),
             fit_pending: true,
             fit_hoop: false,
             wheel: false,
@@ -3873,6 +3876,7 @@ impl Studio {
         self.touch_navigate(ui.ctx(), &mut resp);
         // What the tools go by: the pointer on the canvas this frame.
         let mut input = crate::canvas_input::read(&resp, ui.ctx());
+        self.tablet.frame(ui.ctx(), &mut input);
         // (The stitch-out bar, clicked, has the arrows alone: Space still
         // pans and plays.)
         input.keyboard_taken = crate::stitch_bar::typing(ui.ctx());
