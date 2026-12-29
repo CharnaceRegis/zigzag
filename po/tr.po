@@ -6828,9 +6828,9 @@ msgstr "Zikzaklar arası mesafe (ayarlanmadıkça genişliğe göre otomatik)"
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Her yana ek genişlik; satenler çizildiğinden daha dar çekilir"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "İzle"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Yerleşim"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7865,10 +7865,6 @@ msgstr "Boyutu veya tekrar aralığını iki yönde de en az {size} değerine ç
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Motifin büyüklüğü (uzun kenarı)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Yerleşim"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

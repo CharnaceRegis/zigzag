@@ -6738,9 +6738,9 @@ msgstr "ジグザグの間隔（設定しない限り幅に合わせて自動調
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "片側ごとの追加幅。サテンは描いたより細く縮みます"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "沿う形"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "レイアウト"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7772,10 +7772,6 @@ msgstr "「サイズ」または「繰り返し間隔」を縦横ともに{size}
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "モチーフの大きさ（長い辺）"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "レイアウト"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

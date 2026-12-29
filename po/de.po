@@ -6826,9 +6826,9 @@ msgstr "Abstand zwischen den Zickzackstichen (automatisch an die Breite angepass
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Zusätzliche Breite pro Seite; Satinstiche ziehen sich schmaler zusammen als gezeichnet"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Folgen"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Anordnung"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7863,10 +7863,6 @@ msgstr "Größe oder Rapport in beiden Richtungen auf mindestens {size} erhöhen
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Wie groß das Motiv ist (seine längere Seite)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Anordnung"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

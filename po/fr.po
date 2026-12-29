@@ -6828,9 +6828,9 @@ msgstr "Distance entre les zigzags (ajustée automatiquement selon la largeur, s
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Largeur ajoutée de chaque côté ; les satins se resserrent par rapport au dessin"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Suivre"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Disposition"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7865,10 +7865,6 @@ msgstr "Augmentez la taille ou le pas du motif à au moins {size} dans les deux 
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Taille du motif (son côté le plus long)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Disposition"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

@@ -6825,8 +6825,8 @@ msgstr ""
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr ""
 
-#: src/studio/dock.rs
-msgid "Follow"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
 msgstr ""
 
 #: src/studio/dock.rs src/studio/template_ui.rs
@@ -7861,10 +7861,6 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
-msgstr ""
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
 msgstr ""
 
 #: src/studio/dock.rs

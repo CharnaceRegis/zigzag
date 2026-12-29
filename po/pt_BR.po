@@ -6828,9 +6828,9 @@ msgstr "Distância entre os zigue-zagues (ajustada automaticamente à largura, s
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Largura extra por lado; os cetins encolhem mais do que o desenhado"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Seguir"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Disposição"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7865,10 +7865,6 @@ msgstr "Aumente o tamanho ou o espaçamento da repetição para pelo menos {size
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "O tamanho do motivo (seu lado maior)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Disposição"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

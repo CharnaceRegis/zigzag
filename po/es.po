@@ -6828,9 +6828,9 @@ msgstr "Distancia entre zigzags (se ajusta a la anchura salvo que se fije)"
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Anchura extra por lado; los satenes encogen y quedan más estrechos que lo dibujado"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Seguir"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Disposición"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7865,10 +7865,6 @@ msgstr "Aumenta Tamaño o Repetición hasta al menos {size} en ambas direcciones
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Tamaño del motivo (su lado más largo)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Disposición"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

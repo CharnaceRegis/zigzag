@@ -7558,7 +7558,7 @@ impl Studio {
                 use zigzag::editor::icon::Contour as Picture;
                 use zigzag::stitch::contour::Follow;
                 if fm.basic() {
-                    fm.row(tr("Follow"), |ui, _| {
+                    fm.row(tr("Layout"), |ui, _| {
                         let mut follow = pr.contour_follow();
                         if mixed_choice(&mixed, Setting::Follow, |many| theme::segmented_pictures_of(
                             ui,

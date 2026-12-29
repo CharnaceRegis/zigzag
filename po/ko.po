@@ -6738,9 +6738,9 @@ msgstr "지그재그 사이의 거리(설정하지 않으면 폭에 따라 자�
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "한쪽당 추가 폭. 새틴은 그린 것보다 좁게 당겨집니다"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "따라가기"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "배치"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7772,10 +7772,6 @@ msgstr "크기 또는 반복 간격을 가로와 세로 모두 {size} 이상으�
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "모티프 크기(긴 쪽 기준)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "배치"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

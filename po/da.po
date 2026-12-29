@@ -6826,9 +6826,9 @@ msgstr "Afstand mellem zigzaggene (justeres efter bredden, medmindre den er angi
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Ekstra bredde pr. side; satin trækker sig smallere end tegnet"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Følg"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Layout"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7863,10 +7863,6 @@ msgstr "Øg Størrelse eller Gentagelsesafstand til mindst {size} i begge retnin
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Hvor stort motivet er (dets længste side)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Layout"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

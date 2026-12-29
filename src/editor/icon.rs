@@ -367,7 +367,7 @@ pub enum Rows {
 }
 
 /// What a contour's rows go round, and how they're joined, for the Stitch
-/// panel's Follow and Style.
+/// panel's Layout and Style.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Contour {
     /// Along the outline, inward: a corner in a corner.

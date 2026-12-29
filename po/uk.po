@@ -7163,9 +7163,9 @@ msgstr "Відстань між зигзагами (автоматично за�
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Додаткова ширина з кожного боку; сатин стягується й стає вужчим, ніж намальовано"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Форма"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Компонування"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -8206,10 +8206,6 @@ msgstr "Збільште «Розмір» або «Крок повтору» щ�
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Розмір мотиву (довша сторона)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Компонування"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

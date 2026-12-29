@@ -443,9 +443,9 @@ fn a_contours_rows_are_what_the_panel_says() {
     for advanced in [false, true] {
         h.state_mut().prefs.advanced = advanced;
         h.run_steps(3);
-        assert!(["Follow", "Spacing", "Length", "Style"].iter().all(|l| there(&h, l)), "{advanced}");
+        assert!(["Layout", "Spacing", "Length", "Style"].iter().all(|l| there(&h, l)), "{advanced}");
         let top = |l: &str| h.query_all_by_label(l).map(|n| n.rect().top()).fold(f32::MAX, f32::min);
-        assert!(top("Follow") < top("Spacing") && top("Spacing") < top("Length") && top("Length") < top("Style"));
+        assert!(top("Layout") < top("Spacing") && top("Spacing") < top("Length") && top("Length") < top("Style"));
         assert!(rest.iter().all(|l| !there(&h, l)), "{advanced}");
     }
     pick(&mut h, "Options");

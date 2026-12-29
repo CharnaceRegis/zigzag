@@ -6918,9 +6918,9 @@ msgstr "Odstęp między zygzakami (dopasowywany do szerokości, chyba że ustawi
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Dodatkowa szerokość z każdej strony; satyna ściąga się węziej, niż narysowano"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Podążaj"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Układ"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7958,10 +7958,6 @@ msgstr "Zwiększ rozmiar lub rozstaw do co najmniej {size} w obu kierunkach."
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Jak duży jest motyw (jego dłuższy bok)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Układ"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

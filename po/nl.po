@@ -6828,9 +6828,9 @@ msgstr "Afstand tussen zigzags (automatisch aangepast aan de breedte, tenzij ing
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Extra breedte per kant; satijnsteken trekken smaller in dan getekend"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Volg"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Indeling"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7865,10 +7865,6 @@ msgstr "Vergroot de grootte of herhaalafstand tot minstens {size} in beide richt
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Hoe groot het motief is (de langste kant)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Indeling"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

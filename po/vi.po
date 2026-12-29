@@ -6738,9 +6738,9 @@ msgstr "Khoảng cách giữa các mũi zích zắc (tự chỉnh theo bề rộ
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Phần rộng thêm mỗi bên; satin thêu ra hẹp hơn hình vẽ"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "Theo"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "Cách xếp"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7772,10 +7772,6 @@ msgstr "Tăng kích thước hoặc khoảng lặp lên ít nhất {size} theo c
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Họa tiết lớn cỡ nào (cạnh dài)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "Cách xếp"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

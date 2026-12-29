@@ -6828,9 +6828,9 @@ msgstr "ज़िगज़ैग के बीच की दूरी (सेट
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "हर तरफ़ अतिरिक्त चौड़ाई; साटन सिलने पर ड्रॉइंग से पतला हो जाता है"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "अनुसरण"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "लेआउट"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7865,10 +7865,6 @@ msgstr "साइज़ या दोहराव की दूरी को द
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "मोटिफ़ कितना बड़ा हो (उसकी लंबी साइड)"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "लेआउट"
 
 #: src/studio/dock.rs
 msgid "Pattern only"

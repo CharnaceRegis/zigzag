@@ -6738,9 +6738,9 @@ msgstr "之字之间的距离（未设定时随宽度自动调整）"
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "每侧额外的宽度；缎纹绣出来会比绘制的窄"
 
-#: src/studio/dock.rs
-msgid "Follow"
-msgstr "跟随"
+#: src/studio/dock.rs src/studio/settings.rs
+msgid "Layout"
+msgstr "布局"
 
 #: src/studio/dock.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7772,10 +7772,6 @@ msgstr "将大小或重复间距在两个方向上都增至至少 {size}。"
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "花纹的大小（较长的一边）"
-
-#: src/studio/dock.rs src/studio/settings.rs
-msgid "Layout"
-msgstr "布局"
 
 #: src/studio/dock.rs
 msgid "Pattern only"
