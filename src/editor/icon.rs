@@ -2107,10 +2107,11 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
         Icon::Contour(rows) => {
             use std::f32::consts::FRAC_PI_2;
             // (Drawn on a 22 by 18 grid, centered in the square, as rows'
-            // shapes are, in lines as heavy as those of the panels' smaller
-            // icons: heavier ones run together at this size.)
+            // shapes are. They fill more of it than the panels' other icons
+            // do of theirs, so they're given less room, and their lines
+            // come out as heavy as those.)
             let to = |x: f32, y: f32| at(x / 22.0, (y + 2.0) / 22.0);
-            let s = Stroke::new(line_width(side * 16.0 / 22.0, ppp), c);
+            let s = Stroke::new(line_width(side * 0.82, ppp), c);
             let crisp = |x: f32, y: f32| {
                 let q = to(x, y);
                 Pos2::new(on_pixel(q.x, s.width, ppp), on_pixel(q.y, s.width, ppp))
@@ -2135,14 +2136,18 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
             let (corner, unit) = (crisp(3.7, 16.6), side / 22.0);
             match rows {
                 Contour::Shape => {
-                    for (x, r) in [(3.5, 4.0), (8.0, 2.0), (12.5, 0.0)] {
+                    for (x, r) in [(3.5, 4.0), (8.4, 2.0), (13.3, 0.0)] {
                         bent(&[(x, 16.6), (x, x - 2.0), (18.6, x - 2.0)], r);
                     }
                 }
                 Contour::Echo => {
                     // The hole, and rows out from it.
-                    p.rect_filled(Rect::from_min_max(to(3.0, 11.7), to(8.3, 17.0)), unit, c);
-                    for (x, y, r) in [(13.3, 6.7, 2.0), (18.6, 1.7, 4.0)] {
+                    // (On whole pixels, as wide as it's tall.)
+                    let whole = |v: f32| if ppp > 0.0 { (v * ppp).round() / ppp } else { v };
+                    let (foot, wide) = (to(2.6, 17.1), whole(5.6 * unit));
+                    let hole = Pos2::new(whole(foot.x), whole(foot.y) - wide);
+                    p.rect_filled(Rect::from_min_size(hole, Vec2::splat(wide)), unit, c);
+                    for (x, y, r) in [(13.6, 6.4, 2.0), (18.5, 1.5, 4.0)] {
                         bent(&[(3.0, y), (x, y), (x, 17.0)], r);
                     }
                 }

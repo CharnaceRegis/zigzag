@@ -2518,8 +2518,9 @@ pub fn segmented_tips_of<T: PartialEq + Copy>(
 /// What draws a segment's icon: in a square [`SEGMENT_ICON`] wide.
 pub type SegmentIcon<'a, T> = &'a dyn Fn(&egui::Painter, Rect, T, Color32);
 pub const SEGMENT_ICON: f32 = 16.0;
-/// How wide one is that stands for its option's name.
-const PICTURE: f32 = 22.0;
+/// How wide one is that stands for its option's name: drawn as big as the
+/// panels' icon buttons are, 14 points or so.
+const PICTURE: f32 = 18.0;
 
 /// [`segmented_tips_of`], each option's label after an icon that `icon` draws.
 pub fn segmented_icons_of<T: PartialEq + Copy>(
@@ -2534,12 +2535,7 @@ pub fn segmented_icons_of<T: PartialEq + Copy>(
     segments(ui, id, value, options, tips, icon, true, mixed)
 }
 
-/// How wide [`segmented_pictures_of`] is with `options` options.
-pub fn pictures_width(ui: &egui::Ui, options: usize) -> f32 {
-    options as f32 * (PICTURE + picture_pad(ui, options)) + 4.0
-}
-
-/// The room round each of its icons.
+/// The room round each of [`segmented_pictures_of`]'s icons.
 fn picture_pad(ui: &egui::Ui, options: usize) -> f32 {
     if !panel_w(ui).is_finite() || options == 0 {
         return 22.0;

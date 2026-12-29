@@ -10605,35 +10605,32 @@ fn contour_style_rows(
 ) {
     use zigzag::editor::icon::Contour as Picture;
     use zigzag::stitch::contour::{Follow, RingJoin};
-    // (Rays are neither rings nor a spiral. They've their middle to place,
-    // one object's, and the "…" for it stays where it was.)
-    let rays = pr.contour_follow() == Follow::Rays;
-    let mut spiral = !rays && pr.contour_spiral();
+    // (Rays are neither rings nor a spiral, and where they start is all
+    // there is to set: a row of its own, with nothing to open.)
+    if pr.contour_follow() == Follow::Rays {
+        contour_center_row(fm, pr, points, place);
+        if points.joining && place.is_none() {
+            *place = Some((crate::view_tools::Marker::Join, false));
+        }
+        return;
+    }
+    let mut spiral = pr.contour_spiral();
     // (Whether anything under "…" isn't as it'd be unset: the dots say so.)
     let usual = Params { rings: None, ..pr.clone() };
     let changed = pr.contour_flexible()
         || (pr.contour_round_edges() && pr.bends.is_some())
         || (pr.contour_has_middle() && pr.middle.is_some())
-        || match spiral {
-            true => !pr.contour_from_center(),
-            false => !rays && (pr.join_at.is_some() || pr.contour_rings() != usual.contour_rings()),
+        || if spiral {
+            !pr.contour_from_center()
+        } else {
+            pr.join_at.is_some() || pr.contour_rings() != usual.contour_rings()
         }
-        || (!rays && [Setting::Rows, Setting::Bends, Setting::Rings, Setting::From].iter().any(|&s| mixed.has(s)));
-    let details = (!rays || points.placed).then_some(changed);
-    if rays && details.is_none() {
-        return;
-    }
-    let label = if rays { "" } else { tr("Style") };
-    let (picked, open) = fm.disclosure_row(label, id, details, Some(tr("Options")), |ui, _| {
+        || [Setting::Rows, Setting::Bends, Setting::Rings, Setting::From].iter().any(|&s| mixed.has(s));
+    let (picked, open) = fm.disclosure_row(tr("Style"), id, Some(changed), Some(tr("Options")), |ui, _| {
         // (Both icons and the "…" fit in a narrow panel.)
         let room = ui.available_width() - theme::DISCLOSURE_WIDTH - ui.spacing().item_spacing.x;
         ui.scope(|ui| {
             ui.set_max_width(room);
-            if rays {
-                let w = theme::pictures_width(ui, 2);
-                ui.allocate_space(Vec2::new(w, 24.0));
-                return false;
-            }
             mixed_choice(mixed, Setting::Spiral, |many| theme::segmented_pictures_of(
                 ui,
                 "contour-style",
@@ -10658,7 +10655,7 @@ fn contour_style_rows(
             }
             if spiral {
                 contour_start_row(fm, pr, mixed);
-            } else if !rays {
+            } else {
                 contour_join_row(fm, pr, mixed, points, place);
             }
             if pr.contour_has_middle() {
@@ -10667,7 +10664,7 @@ fn contour_style_rows(
         });
     }
     // (Cut apart, there's nowhere to click for.)
-    if points.joining && (rays || spiral || pr.contour_rings() == RingJoin::Cut) && place.is_none() {
+    if points.joining && (spiral || pr.contour_rings() == RingJoin::Cut) && place.is_none() {
         *place = Some((crate::view_tools::Marker::Join, false));
     }
 }

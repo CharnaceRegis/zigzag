@@ -204,7 +204,7 @@ const SETTINGS: &[(&str, &str)] = &[
     ("contour_corners", "**Stitch** panel, … ([[Options]]) beside [[Style]], then [[Corners]]: [[Round]] or [[Sharp]] (contour fills with [[Follow]] set to [[Shape]] or [[Echo]] and [[Rows]] to [[Even]])."),
     ("contour_rings", "**Stitch** panel, … ([[Options]]) beside [[Style]], then [[Join]]: [[Stitch]] or [[Cut]] (contour fills with [[Style]] set to [[Rings]])."),
     ("contour_start", "**Stitch** panel, … ([[Options]]) beside [[Style]], then [[Start]]: [[Center]] (with [[Follow]] set to [[Echo]], [[Holes]]) or [[Edge]] (contour fills with [[Style]] set to [[Spiral]])."),
-    ("contour_center_mm", "**Stitch** panel, … ([[Options]]) under [[Length]], then [[Center]]: [[Place it]], then drag the marker (contour fills with [[Follow]] set to [[Circle]] or [[Rays]])."),
+    ("contour_center_mm", "**Stitch** panel, [[Center]] row: [[Place it]], then drag the marker (contour fills with [[Follow]] set to [[Rays]]; for [[Circle]], the row is under … ([[Options]]) beside [[Style]])."),
     ("contour_join_mm", "**Stitch** panel, … ([[Options]]) beside [[Style]], then [[Join]]: [[At a point]], then click the outline (contour fills with [[Style]] set to [[Rings]])."),
     ("underlay", "**Stitch** panel, [[Underlay]]."),
     ("fill_underlay", "**Stitch** panel, [[Underlay]], and its passes: [[Edge walk]] and [[Rows]]."),

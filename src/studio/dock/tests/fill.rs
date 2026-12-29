@@ -481,13 +481,12 @@ fn a_contours_rows_are_what_the_panel_says() {
     assert!(h.query_by_label("Flexible").is_none());
     assert_eq!(of(&h, 0).spacing, Some(3.0));
     // Rays are neither rings nor a spiral, and leave which it was. Where
-    // they start is under the same "…", which hasn't moved.
-    let dots = h.get_by_label("Options").rect();
+    // they start is a row of its own, with no "…" beside nothing.
     pick(&mut h, "Rays");
     assert_eq!((of(&h, 0).follow, of(&h, 0).spiral), (Some(Follow::Rays), Some(true)));
     assert!(["Rings", "Spiral", "Edge", "At a point"].iter().all(|l| h.query_by_label(l).is_none()));
-    assert!((h.get_by_label("Options").rect().min - dots.min).length() < 1.0);
-    assert!(there(&h, "Place it"));
+    assert!(!there(&h, "Options") && !there(&h, "Style"));
+    assert!(there(&h, "Center") && there(&h, "Place it"));
     pick(&mut h, "Circle");
     assert!(lit(&h, "Spiral"));
     // Echo rows have the same choices, a spiral of them beginning at
