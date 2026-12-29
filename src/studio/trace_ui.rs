@@ -227,11 +227,9 @@ pub struct TraceUi {
     crop_drag: Option<controls::CropDrag>,
     /// Where the picture being cropped is drawn.
     crop_img: egui::Rect,
-    /// The swatch's color, kept while the fabric's isn't being left out
-    /// (`opts.fabric` is it when it is).
+    /// The color the fabric's swatch opens at (`opts.fabric`, while there
+    /// is one).
     fabric_color: [u8; 3],
-    /// As `background_open`, for the fabric's color.
-    fabric_open: Option<bool>,
     /// While the eyedropper's out, the view to go back to on cancel.
     picking: Option<View>,
     view: View,
@@ -684,7 +682,6 @@ impl Studio {
             crop_drag: None,
             crop_img: egui::Rect::NOTHING,
             fabric_color: cloth,
-            fabric_open: None,
             picking: None,
             view: View::Result,
             zoom: Default::default(),
@@ -1470,9 +1467,9 @@ mod tests {
                 "{code:?} {mode:?}: {tabs:?}, panel ends at {right}");
             let at = last.left() - right;
             if mode == Mode::Shapes {
-                let fabric = h.get_by_label(tr("Remove fabric color")).rect();
+                let fabric = h.get_by_label(&format!("{}: #000000", tr("Fabric"))).rect();
                 let bar = h.get_by_role_and_label(egui::accesskit::Role::Slider, tr("Tolerance")).rect();
-                assert!((fabric.left() - last.left()).abs() < 1., "{code:?}: {fabric:?}, the others at {last:?}");
+                assert!((fabric.left() - bar.left()).abs() < 1.5 && last.top() > bar.bottom(), "{code:?}: {fabric:?}, {bar:?}, {last:?}");
                 assert!(fabric.right() <= right && bar.top() > fabric.bottom() && bar.left() > last.left() && bar.right() + 64. <= right,
                     "{code:?}: {fabric:?}, {bar:?}, panel ends at {right}");
                 h.get_by_label(tr("Adjust image")).click();
@@ -2380,14 +2377,6 @@ mod tests {
     #[test]
     fn the_fabrics_color_is_picked_from_the_picture_and_left_unsewn() {
         let mut h = dark_ring(Target::Open);
-        let cloth = h.state().ed.doc.settings.cloth;
-        assert!(h.query_by_label("Pick from picture").is_none());
-        h.get_by_label("Remove fabric color").click();
-        h.run_steps(3);
-        // The swatch starts as the design's: nothing here is in it.
-        assert_eq!(h.state().trace.as_ref().unwrap().opts.fabric, Some(cloth));
-        wait_for_trace(&mut h);
-        assert_eq!(traced(&h).colors.len(), 2);
         // Escape puts the eyedropper away, and the window stays.
         let hint = "Click the fabric color in the picture.";
         h.get_by_label("Pick from picture").click();
@@ -2397,7 +2386,7 @@ mod tests {
         h.key_press(Key::Escape);
         h.run_steps(3);
         let t = h.state().trace.as_ref().expect("the window's still open");
-        assert!(t.picking.is_none() && t.view == View::Result && t.opts.fabric == Some(cloth));
+        assert!(t.picking.is_none() && t.view == View::Result && t.opts.fabric.is_none());
         assert!(h.query_all_by_label(hint).next().is_none());
         // Picked, from the middle of the ring.
         h.get_by_label("Pick from picture").click();
@@ -2420,67 +2409,62 @@ mod tests {
         let on = Color32::from_rgb(12, 12, 14);
         assert!(h.output().shapes.iter().any(|s| matches!(&s.shape,
             egui::Shape::Rect(r) if r.fill == on && r.rect.width() > 300.)));
-        // Unticked, it's all sewn again; ticked, the swatch is as it was.
-        for (n, fabric) in [(2, None), (1, Some([12, 12, 14]))] {
-            h.get_by_label("Remove fabric color").click();
-            h.run_steps(3);
-            wait_for_trace(&mut h);
-            assert_eq!((traced(&h).colors.len(), h.state().trace.as_ref().unwrap().opts.fabric), (n, fabric));
-        }
         h.get_by_label("Open").click();
         h.run_steps(3);
         assert_eq!(h.state().ed.doc.settings.cloth, [12, 12, 14]);
     }
 
     #[test]
-    fn the_fabrics_settings_fold_away_under_its_checkbox() {
+    fn the_fabric_starts_at_none_and_goes_back_to_it() {
+        use egui::accesskit::Role;
         let mut h = dark_ring(Target::Open);
+        // (The picker's copy button, which the tests' fonts can't draw.)
+        h.ctx.set_missing_glyph_policy(egui::epaint::text::MissingGlyphPolicy::Tofu);
+        let cloth = h.state().ed.doc.settings.cloth;
+        let fabric = |h: &Harness<'_, Studio>| h.state().trace.as_ref().unwrap().opts.fabric;
         let asked = |h: &Harness<'_, Studio>| h.state().trace.as_ref().unwrap().asked;
-        let shown = |h: &Harness<'_, Studio>| {
-            // (The Document panel has a Fabric of its own.)
-            let tolerance = h.query_by_role_and_label(egui::accesskit::Role::Slider, "Tolerance");
-            h.query_by_label("Pick from picture").is_some() && tolerance.is_some()
-        };
+        let tolerance = |h: &Harness<'_, Studio>| h.query_by_role_and_label(Role::Slider, "Tolerance").is_some();
         let first = asked(&h);
-        // Beside the checkbox, as the background's is.
-        let row = h.get_by_label("Remove fabric color").rect();
-        let more = h.get_by_label("Expand · Remove fabric color").rect();
-        assert!((0.0..=space::S).contains(&(more.left() - row.right())) && (more.center().y - row.center().y).abs() < 2.);
-        assert!(!shown(&h));
-        // Opened by itself, it neither ticks the box nor traces again, nor
-        // does a color chosen there.
-        h.get_by_label("Expand · Remove fabric color").click();
+        assert_eq!(fabric(&h), None);
+        assert!(!tolerance(&h));
+        // Near the top, over how wide it is and what's ticked.
+        let at = h.get_by_label("Fabric: None").rect();
+        assert!(at.bottom() < h.get_by_label("Remove background").rect().top());
+        // Opened and closed, nothing's chosen, nor traced again.
+        h.get_by_label("Fabric: None").click();
+        h.run_steps(4);
+        let none = h.get_by_role_and_label(Role::Button, "None").rect();
+        assert_eq!((fabric(&h), asked(&h)), (None, first));
+        // The color it opened at is chosen by a click on it: here the
+        // design's own, and nothing in this picture is that.
+        let colors = none.left_bottom() + Vec2::new(60., 14.);
+        h.hover_at(colors);
+        h.run_steps(2);
+        h.drag_at(colors);
+        h.drop_at(colors);
         h.run_steps(3);
-        assert!(shown(&h));
-        assert_eq!(h.get_by_label("Remove fabric color").rect(), row);
-        let t = h.state_mut().trace.as_mut().unwrap();
-        (t.fabric_color, t.opts.fabric_tolerance) = ([200, 0, 0], 5.);
-        h.run_steps(3);
-        assert_eq!((h.state().trace.as_ref().unwrap().opts.fabric, asked(&h)), (None, first));
-        // Folded away while it's on, it's still left out, and the
-        // eyedropper goes with its button.
-        h.get_by_label("Pick from picture").click();
-        h.run_steps(3);
-        assert!(h.state().trace.as_ref().unwrap().picking.is_some());
-        h.get_by_label("Remove fabric color").click();
-        h.run_steps(3);
+        assert_eq!(fabric(&h), Some(cloth));
+        assert!(tolerance(&h));
+        assert_eq!(h.get_by_label(&format!("Fabric: #{:02x}{:02x}{:02x}", cloth[0], cloth[1], cloth[2])).rect(), at);
         wait_for_trace(&mut h);
-        let on = asked(&h);
-        h.get_by_label("Pick from picture").click();
+        assert_eq!(traced(&h).colors.len(), 2);
+        // None again, and it's all sewn.
+        h.state_mut().trace.as_mut().unwrap().opts.fabric = Some([12, 12, 14]);
+        wait_for_trace(&mut h);
+        assert_eq!(traced(&h).colors.len(), 1);
+        h.get_by_role_and_label(Role::Button, "None").click();
+        h.run_steps(4);
+        assert_eq!(fabric(&h), None);
+        assert!(!tolerance(&h) && h.query_by_role_and_label(Role::Button, "None").is_none());
+        wait_for_trace(&mut h);
+        assert_eq!(traced(&h).colors.len(), 2);
+        // Reset to Defaults takes it away too.
+        h.state_mut().trace.as_mut().unwrap().opts.fabric = Some([12, 12, 14]);
         h.run_steps(3);
-        h.get_by_label("Collapse · Remove fabric color").click();
-        h.run_steps(3);
-        let t = h.state().trace.as_ref().unwrap();
-        assert!(t.picking.is_none() && t.view == View::Result);
-        assert_eq!((t.opts.fabric, t.opts.fabric_tolerance, t.asked), (Some([200, 0, 0]), 5., on));
-        assert!(!shown(&h));
-        // Reset, it follows the checkbox again: ticked, it opens.
         h.get_by_label("Reset to Defaults").click();
         h.run_steps(3);
-        assert!(!shown(&h));
-        h.get_by_label("Remove fabric color").click();
-        h.run_steps(3);
-        assert!(shown(&h));
+        assert_eq!(fabric(&h), None);
+        assert!(h.query_by_label("Fabric: None").is_some());
     }
 
     #[test]

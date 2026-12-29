@@ -7489,7 +7489,7 @@ msgstr "लेयर के विकल्प"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "इस धागे का आखिरी ऑब्जेक्ट: धागा वैसे भी यहीं खत्म होता है"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs
+#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
 msgid "None"
 msgstr "कोई नहीं"
 
@@ -13139,6 +13139,10 @@ msgstr[0] "{n} ऑब्जेक्ट को {name} से मिलाया 
 msgstr[1] "{n} ऑब्जेक्ट को {name} से मिलाया गया।"
 
 #: src/studio/trace_ui/controls.rs
+msgid "Areas in this color are left unsewn"
+msgstr "इस रंग के हिस्से बिना कढ़ाई छोड़ दिए जाते हैं"
+
+#: src/studio/trace_ui/controls.rs
 msgid "Photo"
 msgstr "फ़ोटो"
 
@@ -13165,10 +13169,6 @@ msgstr "कोई अलग बैकग्राउंड नहीं मि�
 #: src/studio/trace_ui/controls.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
 msgstr "पूरी फ़ोटो पर लाइनों में चलता एक ही धागा: गहरी जगह चौड़ा, हल्की जगह एक पतली लाइन। इसका साइज़ या स्टिच पैनल में ये सेटिंग बदलें तो यह फिर से बनता है।"
-
-#: src/studio/trace_ui/controls.rs
-msgid "Remove fabric color"
-msgstr "कपड़े का रंग हटाएँ"
 
 #: src/studio/trace_ui/controls.rs
 msgid "Pick from picture"

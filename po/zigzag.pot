@@ -7486,7 +7486,7 @@ msgstr ""
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr ""
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs
+#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
 msgid "None"
 msgstr ""
 
@@ -13135,6 +13135,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/studio/trace_ui/controls.rs
+msgid "Areas in this color are left unsewn"
+msgstr ""
+
+#: src/studio/trace_ui/controls.rs
 msgid "Photo"
 msgstr ""
 
@@ -13160,10 +13164,6 @@ msgstr ""
 
 #: src/studio/trace_ui/controls.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
-msgstr ""
-
-#: src/studio/trace_ui/controls.rs
-msgid "Remove fabric color"
 msgstr ""
 
 #: src/studio/trace_ui/controls.rs

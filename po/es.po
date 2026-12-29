@@ -7489,7 +7489,7 @@ msgstr "Opciones de capa"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "El último objeto de este hilo: el hilo termina aquí de todos modos"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs
+#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
 msgid "None"
 msgstr "Ninguno"
 
@@ -13139,6 +13139,10 @@ msgstr[0] "{n} objeto ajustado a {name}."
 msgstr[1] "{n} objetos ajustados a {name}."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Areas in this color are left unsewn"
+msgstr "Las zonas de este color se dejan sin bordar"
+
+#: src/studio/trace_ui/controls.rs
 msgid "Photo"
 msgstr "Foto"
 
@@ -13165,10 +13169,6 @@ msgstr "No se encontró un fondo separado. Se conserva la imagen completa."
 #: src/studio/trace_ui/controls.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
 msgstr "Un solo hilo en filas a lo ancho de la foto: ancho donde es oscura, una sola línea donde es clara. Cambia su tamaño o estos ajustes en el panel Puntada y se vuelve a bordar."
-
-#: src/studio/trace_ui/controls.rs
-msgid "Remove fabric color"
-msgstr "Quitar color de la tela"
 
 #: src/studio/trace_ui/controls.rs
 msgid "Pick from picture"

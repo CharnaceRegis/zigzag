@@ -7396,7 +7396,7 @@ msgstr "Tùy chọn lớp"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "Đối tượng cuối dùng chỉ này: dù sao chỉ cũng kết thúc ở đây"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs
+#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
 msgid "None"
 msgstr "Không"
 
@@ -12986,6 +12986,10 @@ msgid_plural "Matched {n} objects to {name}."
 msgstr[0] "Đã khớp {n} đối tượng với {name}."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Areas in this color are left unsewn"
+msgstr "Các vùng có màu này không được thêu"
+
+#: src/studio/trace_ui/controls.rs
 msgid "Photo"
 msgstr "Ảnh chụp"
 
@@ -13012,10 +13016,6 @@ msgstr "Không tìm thấy nền riêng. Toàn bộ ảnh được giữ lại."
 #: src/studio/trace_ui/controls.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
 msgstr "Một màu chỉ chạy thành hàng qua ảnh: rộng ở chỗ tối, một đường đơn ở chỗ sáng. Đổi kích thước hoặc chỉnh trong bảng Mũi thì ảnh được tạo mũi lại."
-
-#: src/studio/trace_ui/controls.rs
-msgid "Remove fabric color"
-msgstr "Bỏ màu vải"
 
 #: src/studio/trace_ui/controls.rs
 msgid "Pick from picture"

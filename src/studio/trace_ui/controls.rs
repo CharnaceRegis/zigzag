@@ -44,6 +44,56 @@ pub(super) fn slider(
     })
 }
 
+/// The fabric's color, or the slash of the threads' None while there isn't
+/// one. It opens to None and the colors, which start at `last`.
+fn fabric_swatch(ui: &mut egui::Ui, fabric: &mut Option<[u8; 3]>, last: &mut [u8; 3]) {
+    let (r, button) = ui.allocate_exact_size(ui.spacing().interact_size, egui::Sense::click());
+    let now = match fabric {
+        Some([r, g, b]) => format!("#{r:02x}{g:02x}{b:02x}"),
+        None => tr("None").to_string(),
+    };
+    button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{}: {now}", tr("Fabric"))));
+    match *fabric {
+        Some(c) => {
+            let painter = ui.painter();
+            painter.rect_filled(r, 3., Color32::from_rgb(c[0], c[1], c[2]));
+            painter.rect_stroke(r, 3., egui::Stroke::new(1., Color32::from_black_alpha(45)), egui::StrokeKind::Inside);
+        }
+        None => crate::thread_parts::paint_slash(ui, r, false),
+    }
+    if button.hovered() || button.has_focus() {
+        let line = egui::Stroke::new(1.5, theme::pal_ui(ui).text);
+        ui.painter().rect_stroke(r.expand(1.), 4., line, egui::StrokeKind::Outside);
+    }
+    egui::Popup::menu(&button).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.spacing_mut().item_spacing.y = space::S;
+        ui.horizontal(|ui| {
+            let (r, none) = ui.allocate_exact_size(Vec2::splat(22.), egui::Sense::click());
+            none.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, fabric.is_none(), tr("None")));
+            crate::thread_parts::paint_slash(ui, r, fabric.is_none());
+            // (Its name is part of it.)
+            if none.clicked() | ui.add(egui::Label::new(tr("None")).selectable(false).sense(egui::Sense::click())).clicked() {
+                *fabric = None;
+                ui.close();
+            }
+        });
+        ui.spacing_mut().slider_width = 275.;
+        let mut color = Color32::from_rgb(last[0], last[1], last[2]);
+        let colors = ui.scope(|ui| {
+            egui::color_picker::color_picker_color32(ui, &mut color, egui::color_picker::Alpha::Opaque);
+        });
+        // (Not by its word for whether it changed, which rounding can set
+        // off as it opens. A click on the color it opened at chooses that.)
+        let color = [color.r(), color.g(), color.b()];
+        let pressed = colors.response.contains_pointer() && ui.input(|i| i.pointer.primary_pressed());
+        if color != *last || pressed {
+            *last = color;
+            *fabric = Some(color);
+        }
+    });
+    button.on_hover_text(tr("Areas in this color are left unsewn"));
+}
+
 fn disclosure(ui: &mut egui::Ui, label: &str, open: &mut bool, changed: bool) -> bool {
     let tip = if *open { tr("Collapse") } else { tr("Expand") };
     let name = format!("{tip} · {label}");
@@ -124,9 +174,6 @@ impl TraceUi {
                 tr("No separate background found. The whole picture is kept."),
             );
         }
-        if self.mode == Mode::Shapes && !self.drawing {
-            self.fabric_options(ui, left);
-        }
         if self.mode == Mode::Photo {
             ui.add_space(space::S);
             theme::caption(
@@ -162,47 +209,26 @@ impl TraceUi {
         open
     }
 
-    /// Leave the fabric's own color unsewn. Folded away under it: which it
-    /// is, by its swatch or picked out of the picture, and how near it counts.
-    fn fabric_options(&mut self, ui: &mut egui::Ui, left: i8) {
-        let mut on = self.opts.fabric.is_some();
-        let label = tr("Remove fabric color");
-        let row = |ui: &mut egui::Ui| {
-            ui.spacing_mut().item_spacing.x = space::XS;
-            if ui.checkbox(&mut on, label).changed() {
-                self.cancel_pick();
-                self.opts.fabric = on.then_some(self.fabric_color);
-                if !self.cropping() {
-                    self.view = View::Result;
-                }
-            }
-            let mut open = self.fabric_open.unwrap_or(on);
-            if disclosure(ui, label, &mut open, false) {
-                self.fabric_open = Some(open);
-            }
-            open
-        };
-        let open = egui::Frame::new()
-            .inner_margin(egui::Margin { left, ..Default::default() })
-            .show(ui, |ui| ui.horizontal(row).inner)
-            .inner;
-        if !open {
-            // (Its button's out of sight.)
-            self.cancel_pick();
-            return;
-        }
-        // (Unticked, they can be set beforehand: nothing's traced again.)
-        let color = self.opts.fabric.as_mut().unwrap_or(&mut self.fabric_color);
+    /// The fabric the design is for, whose color is left unsewn wherever it
+    /// is in the picture: none until it's chosen, from its swatch or with
+    /// the eyedropper. How near a color counts as it is only asked then.
+    fn fabric_rows(&mut self, f: &mut theme::Form) {
+        let was = self.opts.fabric;
         let mut pick = false;
-        theme::form_for(ui, "trace-fabric", true, |f| {
-            f.row(tr("Fabric"), |ui, l| {
-                ui.color_edit_button_srgb(color).labelled_by(l);
-                pick = theme::icon_button(ui, Icon::Eyedropper, tr("Pick from picture"), self.picking.is_some(), 22.).clicked();
-            });
+        f.row(tr("Fabric"), |ui, _| {
+            fabric_swatch(ui, &mut self.opts.fabric, &mut self.fabric_color);
+            pick = theme::icon_button(ui, Icon::Eyedropper, tr("Pick from picture"), self.picking.is_some(), 22.).clicked();
+        });
+        if self.opts.fabric.is_some() {
             let o = &mut self.opts.fabric_tolerance;
             slider(f, tr("Tolerance"), o, TraceOptions::default().fabric_tolerance, FABRIC_TOLERANCE, "%");
-        });
-        self.fabric_color = *color;
+        }
+        if self.opts.fabric != was {
+            self.cancel_pick();
+            if !self.cropping() {
+                self.view = View::Result;
+            }
+        }
         if pick && !self.cancel_pick() {
             self.cancel_crop();
             // (The picture as it's traced: cropped, its colors adjusted.)
@@ -295,8 +321,8 @@ impl TraceUi {
         ui: &mut egui::Ui,
         thread_choices: &[(Option<crate::palettes::Source>, String)],
     ) {
-        let o = &mut self.opts;
         theme::form(ui, "trace-form", |f| {
+            let o = &mut self.opts;
             if self.drawing {
                 f.row(tr("Stitch"), |ui, _| {
                     theme::segmented(
@@ -365,6 +391,10 @@ impl TraceUi {
                     .response
                     .labelled_by(l);
             });
+            if !self.drawing {
+                self.fabric_rows(f);
+            }
+            let o = &mut self.opts;
             // Apply retains the existing frame. Resize it on the canvas.
             if self.editing.is_none() {
                 dimensions(f, &mut o.width_mm, self.aspect);
@@ -389,7 +419,6 @@ impl TraceUi {
         let width = if self.editing.is_some() { self.opts.width_mm } else { self.initial_width };
         (self.opts, self.flash) = initial_options(&self.image, width, is_dark(self.initial_cloth));
         self.fabric_color = self.initial_cloth;
-        self.fabric_open = None;
         self.picking = None;
         self.threads = self.initial_threads;
         self.edits = ImageEdits { crop: self.edits.crop, ..Default::default() };

@@ -7830,7 +7830,7 @@ msgstr "Параметри шару"
 msgid "The last object in this thread: the thread ends here anyway"
 msgstr "Останній об’єкт цієї нитки: нитка в будь-якому разі закінчується тут"
 
-#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs
+#: src/studio/dock.rs src/studio/palettes.rs src/studio/settings.rs src/studio/share.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/trace_ui/controls.rs
 msgid "None"
 msgstr "Немає"
 
@@ -13779,6 +13779,10 @@ msgstr[1] "Кольори зіставлено з палітрою {name}. Об�
 msgstr[2] "Кольори зіставлено з палітрою {name}. Об’єктів: {n}."
 
 #: src/studio/trace_ui/controls.rs
+msgid "Areas in this color are left unsewn"
+msgstr "Ділянки цього кольору залишаються невишитими"
+
+#: src/studio/trace_ui/controls.rs
 msgid "Photo"
 msgstr "Фото"
 
@@ -13805,10 +13809,6 @@ msgstr "Окремого фону не знайдено. Зображення з
 #: src/studio/trace_ui/controls.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
 msgstr "Одна нитка утворює ряди стібків по всій фотографії: широкі на темних ділянках та у вигляді одинарної лінії на світлих. Змініть розмір або параметри на панелі «Стібки», щоб перегенерувати вишивку."
-
-#: src/studio/trace_ui/controls.rs
-msgid "Remove fabric color"
-msgstr "Видалити колір тканини"
 
 #: src/studio/trace_ui/controls.rs
 msgid "Pick from picture"
