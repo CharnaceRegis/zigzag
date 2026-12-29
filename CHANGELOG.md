@@ -71,15 +71,15 @@
   or drawn smaller. Headings are now bold everywhere too. Japanese, Chinese,
   Korean, Hindi and Bengali still come from your system's fonts, and your
   lettering fonts are the same as before.
-- **Stitch › 3D Layers** sews smaller satins under the satins selected, so
-  they bulge (one, two or three, set in the Stitch panel once it's on): for
-  a teddy bear's eyes, nose or mouth. The layers follow the satin when it's
-  moved, resized or reshaped, bend with a curved one, slant to one side and
-  the other in turn so they cross each other, and are sewn in the same
-  thread without cuts. **Step** is how big each is against the one above it,
-  a small picture shows them from the side, and their outlines are on the
-  canvas while the satin is selected. **Angle** is how far they slant. Where
-  thread piles up in one, the issue's fix is **Remove Layer**.
+- **Stitch › 3D Layers…** sews one, two or three smaller satins under the
+  satins selected, so they bulge: for a teddy bear's eyes, nose or mouth. A
+  small window shows them from the side, and on the canvas as you change
+  them; choose it again to change them, or **Off** to take them away. The
+  layers follow the satin when it's moved, resized or reshaped, bend with a
+  curved one, slant to one side and the other in turn so they cross each
+  other, and are sewn in the same thread without cuts. **Step** is how big
+  each is against the one above it, and **Angle** is how far they slant.
+  Where thread piles up in one, the issue's fix is **Remove Layer**.
 - Agents: `padding_layers`, `padding_step_percent` and `padding_angle` in `set_object`.
 - On Linux, the window's title bar and ZigZag's toolbar are one bar, in the
   colors of your theme, with the buttons to minimize, maximize and close at

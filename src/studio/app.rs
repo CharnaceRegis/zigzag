@@ -3136,6 +3136,7 @@ impl Studio {
         self.convert_window(&ctx);
         self.recolor_window(&ctx);
         self.distort_window(&ctx);
+        self.layers_window(&ctx);
         self.design_window(&ctx);
         self.names_window(&ctx);
         self.sizes_window(&ctx);

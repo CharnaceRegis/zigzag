@@ -941,7 +941,7 @@ impl Workspace {
         use std::hash::{Hash, Hasher};
         let key = {
             let mut h = std::collections::hash_map::DefaultHasher::new();
-            (s.uid, rev).hash(&mut h);
+            (s.uid, rev, self.view_tools.pad_rows).hash(&mut h);
             s.satin_guides.hash(&mut h);
             s.params.hash_canonical(&mut h);
             // Moved without the SVG changing (a drag): the first point says so.
@@ -960,7 +960,7 @@ impl Workspace {
         let mut rails = Vec::new();
         let mut rungs = Vec::new();
         let mut widths = Vec::new();
-        let (mut pads, mut pads_fit) = (Vec::new(), 0);
+        let (mut pads, mut pad_rows, mut pads_fit) = (Vec::new(), Vec::new(), 0);
         for r in crate::design::satin_rails(s)
             .iter()
             .filter_map(|r| r.as_ref().ok())
@@ -978,18 +978,37 @@ impl Workspace {
                 let mut layers = crate::stitch::satin::paddings(r, crate::params::MAX_PADS, step);
                 pads_fit = pads_fit.max(layers.len() as u8);
                 layers.truncate(s.params.satin_pads().into());
-                for layer in layers {
-                    let (mut a, mut b) = (layer.a, layer.b);
-                    if layer.closed {
-                        a.extend(a.first().copied());
-                        b.extend(b.first().copied());
-                        pads.extend([a, b]);
-                    } else {
-                        a.extend(b.into_iter().rev());
-                        a.extend(a.first().copied());
-                        pads.push(a);
+                let rows = if self.view_tools.pad_rows {
+                    let lean = s.params.satin_lean().to_radians();
+                    crate::stitch::satin::slanting(r, &layers, lean, s.params.pad_angle_deg(), 8.0)
+                } else {
+                    Vec::new()
+                };
+                let outlines: Vec<Vec<Vec<P>>> = layers
+                    .into_iter()
+                    .map(|layer| {
+                        let (mut a, mut b) = (layer.a, layer.b);
+                        if layer.closed {
+                            a.extend(a.first().copied());
+                            b.extend(b.first().copied());
+                            vec![a, b]
+                        } else {
+                            a.extend(b.into_iter().rev());
+                            a.extend(a.first().copied());
+                            vec![a]
+                        }
+                    })
+                    .collect();
+                for (k, rows) in rows.into_iter().enumerate() {
+                    // (Down to the next one, which has its own.)
+                    let band: Vec<Vec<P>> = outlines[k..].iter().take(2).flatten().cloned().collect();
+                    for (a, b) in rows {
+                        let rule = crate::geom::FillRule::EvenOdd;
+                        let kept = crate::stitch::patterns::cut_at_outline(&[a, b], &band, rule);
+                        pad_rows.extend(kept.iter().filter_map(|l| Some((*l.first()?, *l.last()?))));
                     }
                 }
+                pads.extend(outlines.into_iter().flatten());
             }
         }
         let mean_width = if widths.is_empty() {
@@ -1002,6 +1021,7 @@ impl Workspace {
             rungs,
             mean_width,
             pads,
+            pad_rows,
             pads_fit,
         });
         *ed.satin_memo.borrow_mut() = Some((key, info.clone()));

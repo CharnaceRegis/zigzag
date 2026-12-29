@@ -101,6 +101,8 @@ pub struct LayoutState {
     pub simplify_dialog: Option<crate::path_tools::SimplifyDialog>,
     /// A Distort & Transform window, when open.
     pub distort_dialog: Option<crate::distort::DistortDialog>,
+    /// The 3D Layers window, when open.
+    pub layers_dialog: Option<crate::pads::LayersDialog>,
     /// The Simplify Design window, when open.
     pub design_dialog: Option<crate::simplify::DesignDialog>,
     /// The Clean Up window, when open.
@@ -1026,7 +1028,7 @@ impl Studio {
     }
 
     /// The satins selected that can have layers under them (Stitch › 3D
-    /// Layers): not those sewn as a fill, nor any with its stitches edited.
+    /// Layers…): not those sewn as a fill, nor any with its stitches edited.
     pub(crate) fn raisable(&self) -> Vec<usize> {
         let filled = |i: usize| {
             self.ed.issues.iter().any(|x| x.shape == Some(i) && x.message.starts_with(zigzag::checks::SAID_FILLED))
@@ -1042,30 +1044,6 @@ impl Studio {
                     && (!filled(i) || zigzag::design::satin_rails(s).iter().any(|r| r.is_ok()))
             })
             .collect()
-    }
-
-    /// Stitch › 3D Layers: two layers under each satin selected that has
-    /// none, or none under any when they all have some.
-    pub(crate) fn toggle_layers_3d(&mut self) {
-        let of = self.raisable();
-        if of.is_empty() {
-            return;
-        }
-        let on = of.iter().any(|&i| self.ed.doc.shapes[i].params.satin_pads() == 0);
-        let done = self.structural(|d| {
-            for &i in &of {
-                let p = &mut d.shapes[i].params;
-                p.pads = match p.satin_pads() {
-                    0 if on => Some(2),
-                    now if on => Some(now),
-                    _ => None,
-                };
-            }
-            Ok(())
-        });
-        if let Err(e) = done {
-            self.ws.status = format!("{e:#}");
-        }
     }
 
     /// Whether object `i` is a shape that can have an outline.

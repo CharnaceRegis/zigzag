@@ -72,8 +72,10 @@ pub struct ViewTools {
     pub density: bool,
     pub order_labels: bool,
     /// The padding layers of a selected 3D satin are outlined (Show layer
-    /// outlines in the Stitch panel).
+    /// outlines in the 3D Layers window).
     pub pad_outlines: bool,
+    /// With them, how their stitches lie: while that window's open.
+    pub pad_rows: bool,
     /// The next click on the canvas places this marker on the selected
     /// object (the Stitch panel's Start and End buttons).
     pub marker_pick: Option<Marker>,
@@ -140,6 +142,7 @@ impl Default for ViewTools {
             density: false,
             order_labels: false,
             pad_outlines: true,
+            pad_rows: false,
             marker_pick: None,
             marker_drag: None,
             points: false,

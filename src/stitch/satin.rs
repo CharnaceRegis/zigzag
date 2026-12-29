@@ -1994,13 +1994,10 @@ pub fn crossed(top: &Rails, layers: Vec<Rails>, angle: f64, sewn: impl Fn(&Rails
         .enumerate()
         .map(|(k, r)| {
             let p = sewn(&r);
-            let over = as_drawn + p.lean;
-            let side = if (over > 1e-6) == (k % 2 == 0) { -1.0 } else { 1.0 };
             if angle == 0.0 {
                 return (r, SatinParams { split: Some(p.split.unwrap_or(PAD_LONGEST).min(PAD_LONGEST)), ..p });
             }
-            let most = PAD_MOST.to_radians();
-            let by = (over + side * angle.to_radians()).clamp(-most, most) - as_drawn;
+            let by = crossing(as_drawn, p.lean, k, angle);
             let split = Some(p.split.unwrap_or(PAD_LONGEST).min(PAD_LONGEST));
             if r.closed {
                 return (r, SatinParams { lean: by, spacing: p.spacing / by.cos().max(0.5), split, ..p });
@@ -2014,6 +2011,30 @@ pub fn crossed(top: &Rails, layers: Vec<Rails>, angle: f64, sewn: impl Fn(&Rails
             }
         })
         .collect()
+}
+
+/// How far layer `k` ([`crossed`]) turns its rows from how they're drawn,
+/// under a column whose rows are drawn at `as_drawn` and lean by `lean`:
+/// all in radians, but `angle`.
+fn crossing(as_drawn: f64, lean: f64, k: usize, angle: f64) -> f64 {
+    let most = PAD_MOST.to_radians();
+    let over = as_drawn + lean;
+    let side = if (over > 1e-6) == (k % 2 == 0) { -1.0 } else { 1.0 };
+    (over + side * angle.to_radians()).clamp(-most, most) - as_drawn
+}
+
+/// How the rows of `layers` lie once they're [`crossed`] under `top`, whose
+/// own lean by `lean` radians: one every `step` units.
+pub fn slanting(top: &Rails, layers: &[Rails], lean: f64, angle: f64, step: f64) -> Vec<Vec<(P, P)>> {
+    let as_drawn = slant(top);
+    let rows = |(k, r): (usize, &Rails)| {
+        let by = if angle == 0.0 { lean } else { crossing(as_drawn, lean, k, angle) };
+        if r.closed || angle == 0.0 {
+            return pairs_leaning(r, step, by);
+        }
+        pairs(turned(r, by).as_ref().unwrap_or(r), step)
+    };
+    layers.iter().enumerate().map(rows).collect()
 }
 
 /// `layers` ([`crossed`]) sewn in one go, smallest first, for a column whose

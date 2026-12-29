@@ -1357,6 +1357,14 @@ mod fits {
                 selected(s);
                 s.open_corner_dialog();
             }),
+            ("3D Layers", |s| {
+                let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+                    <ellipse id="eye_satin_pads=3_padstep=50" fill="#222" cx="30" cy="15" rx="3" ry="4.5"/>
+                </svg>"##;
+                s.set_document(zigzag::document::Document::from_svg(svg, "eye", None).unwrap());
+                s.set_selection(&[0]);
+                s.open_layers_dialog();
+            }),
             ("Distort: Transform", |s| {
                 selected(s);
                 s.open_distort_dialog(zigzag::distort::Kind::Transform);

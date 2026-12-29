@@ -7024,19 +7024,6 @@ impl Studio {
         } else {
             0.0
         };
-        // How many padding layers fit under it, once they're worked out.
-        let pads_fit = (count == 1
-            && current == Kind::Satin
-            && self.ed.doc.shapes[i].params.satin_pads() > 0
-            && !self.typing_into(i)
-            && self.ed.doc.shapes[i].stitches.is_none())
-        .then(|| self.satin_info_shown(i))
-        .flatten()
-        .filter(|info| !info.rails.is_empty())
-        .map(|info| info.pads_fit);
-        // (Sewn as a fill, it has none, whatever it's set to.)
-        let raisable = current == Kind::Satin && !self.raisable().is_empty();
-        let mut pad_outlines = self.ws.view_tools.pad_outlines;
         // (What the settings are of, for where their rows are.)
         let uids: Vec<usize> = subjects.iter().map(|&j| self.ed.doc.shapes[j].uid).collect();
         let of = (self.active_tab(), uids, current);
@@ -7375,9 +7362,6 @@ impl Studio {
                     satin_brush_rows(fm, pr, &mixed, satin.show_brushes);
                 }
                 satin_stitch_rows(fm, pr, &mixed, satin_id.with("stitch"), &mut satin);
-                if fm.basic() && raisable {
-                    crate::pads::rows(fm, pr, &mixed, pads_fit, &mut pad_outlines, satin_id.with("pads"));
-                }
                 if fm.advanced(pr.colors.is_some() || mixed.has(Setting::Colors)) {
                     fm.row(tr("Threads"), |ui, _| {
                     // Multicolor satin: the threads across the column (up
@@ -8344,7 +8328,6 @@ impl Studio {
         if how == (Advanced::Folded { open: true }) && left_out > 0 {
             theme::advanced_form(ui, "stitch-form", &mut rows);
         }
-        self.ws.view_tools.pad_outlines = pad_outlines;
         if count == 1 {
             self.dock_ui.satin_edge = satin.preview;
         }

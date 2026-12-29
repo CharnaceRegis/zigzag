@@ -21,6 +21,7 @@ impl Studio {
         self.layout.corner_dialog.is_some()
             || self.layout.simplify_dialog.is_some()
             || self.layout.distort_dialog.is_some()
+            || self.layout.layers_dialog.is_some()
             || self.layout.design_dialog.is_some()
             || self.ws.view_tools.rotate.dialog.is_some()
     }
@@ -176,6 +177,7 @@ impl Studio {
             self.ed.dirty = true;
         }
         self.cancel_distort_dialog();
+        self.cancel_layers_dialog();
         self.close_rotate_dialog();
     }
 

@@ -574,8 +574,8 @@ msgid "Break into Columns"
 msgstr "Opdel i søjler"
 
 #: src/studio/commands.rs
-msgid "3D Layers"
-msgstr "3D-lag"
+msgid "3D Layers…"
+msgstr "3D-lag …"
 
 #: src/studio/commands.rs
 msgid "Add Appliqué Around"
@@ -817,7 +817,7 @@ msgstr "Næste dokument"
 msgid "Previous Document"
 msgstr "Forrige dokument"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/pads.rs src/studio/theme_preview.rs
 msgid "Layers"
 msgstr "Lag"
 
@@ -3906,7 +3906,7 @@ msgstr[1] "Stingændringerne i {n} objekter er væk: stingene blev dannet igen. 
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "Version {version} · fra SVG til maskinbroderi"
 
-#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/pads.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "OK"
 
@@ -3942,7 +3942,7 @@ msgstr "Konto"
 msgid "Screen name"
 msgstr "Visningsnavn"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/machine_export.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/machine_export.rs src/studio/pads.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Annuller"
 
@@ -9384,8 +9384,24 @@ msgid "{agent} ran out of time"
 msgstr "{agent} løb tør for tid"
 
 #: src/studio/pads.rs
-msgid "3D layers"
+msgid "3D Layers"
 msgstr "3D-lag"
+
+#: src/studio/pads.rs
+msgid "The satin and its padding from the side, drawn thicker than they are"
+msgstr "Satinen og dens polstring fra siden, tegnet tykkere end de er"
+
+#: src/studio/pads.rs
+msgid "Show layer outlines"
+msgstr "Vis lagenes omrids"
+
+#: src/studio/pads.rs
+msgid "Outlines the layers under the satin on the canvas while it's selected"
+msgstr "Viser omridset af lagene under satinen på lærredet, mens den er valgt"
+
+#: src/studio/pads.rs
+msgid "{n} of {all} layers fit: the next would be under {width} wide"
+msgstr "{n} af {all} lag er der plads til: det næste ville være under {width} bredt"
 
 #: src/studio/pads.rs
 msgid "The satin is sewn flat"
@@ -9404,10 +9420,6 @@ msgid "Three smaller satins are sewn under it: a lot of thread, for a wide satin
 msgstr "Tre mindre satiner sys under den: meget tråd, til en bred satin"
 
 #: src/studio/pads.rs
-msgid "The satin and its padding from the side, drawn thicker than they are"
-msgstr "Satinen og dens polstring fra siden, tegnet tykkere end de er"
-
-#: src/studio/pads.rs
 msgid "Step"
 msgstr "Trin"
 
@@ -9416,20 +9428,8 @@ msgid "How big each layer is, against the one above it"
 msgstr "Hvor stort hvert lag er i forhold til laget over"
 
 #: src/studio/pads.rs
-msgid "{n} of {all} layers fit: the next would be under {width} wide"
-msgstr "{n} af {all} lag er der plads til: det næste ville være under {width} bredt"
-
-#: src/studio/pads.rs
 msgid "How far the layers slant from the satin's stitches, to one side and the other in turn"
 msgstr "Hvor meget lagene hælder i forhold til satinens sting, skiftevis til den ene og den anden side"
-
-#: src/studio/pads.rs
-msgid "Show layer outlines"
-msgstr "Vis lagenes omrids"
-
-#: src/studio/pads.rs
-msgid "Outlines the layers under the satin on the canvas while it's selected"
-msgstr "Viser omridset af lagene under satinen på lærredet, mens den er valgt"
 
 #: src/studio/pads.rs
 msgid "Layers: {sizes} of its size"

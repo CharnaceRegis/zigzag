@@ -135,8 +135,8 @@ pub enum Action {
     /// Stitch › Break into Columns: a satin shape as the columns it's sewn
     /// as, two-rail satins of their own to adjust.
     BreakIntoColumns,
-    /// Stitch › 3D Layers: smaller satins under the satins selected, to
-    /// raise them, or none again.
+    /// Stitch › 3D Layers…: the window for smaller satins under the satins
+    /// selected, to raise them.
     Layers3d,
     BreakApartApplique,
     AddAppliqueAround,
@@ -610,7 +610,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::DiscardStitchEdits, "Discard Stitch Edits", None),
                 Sep,
                 Item(Action::BreakIntoColumns, "Break into Columns", None),
-                Item(Action::Layers3d, "3D Layers", None),
+                Item(Action::Layers3d, "3D Layers…", None),
                 Sub(
                     "Appliqué",
                     vec![
@@ -1729,7 +1729,7 @@ impl Studio {
             Action::NarrowToSatin => self.narrow_to_satin_selected(),
             Action::AddOutline => self.add_outline_selected(),
             Action::BreakIntoColumns => self.break_into_columns_selected(),
-            Action::Layers3d => self.toggle_layers_3d(),
+            Action::Layers3d => self.open_layers_dialog(),
             Action::BreakApartApplique => self.break_apart_applique_selected(Sewn::Apart),
             Action::AddAppliqueAround => self.add_applique_around_selected(),
             Action::AddShapeAround => self.add_shape_around_selected(),
