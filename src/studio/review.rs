@@ -47,6 +47,16 @@ pub enum NoteState {
     Resolved,
 }
 
+/// The revisions explicitly included when Send was pressed. The position
+/// can still follow the artwork while the planner finishes.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct SentNotes {
+    // Send Notes and the composer can be queued in either order. Each
+    // captures all open notes, so the later submission supersedes the first.
+    pub(crate) at: Option<std::time::Instant>,
+    pub(crate) text: std::collections::BTreeMap<u32, String>,
+}
+
 /// A note pinned on the canvas for the agent.
 #[derive(Clone, Debug)]
 pub struct Note {
@@ -212,7 +222,7 @@ pub struct Review {
     /// A note was sent while the agent was busy, or the stitches were being
     /// planned: it goes when they're done.
     /// (For the document with this recovery number.)
-    pub queued: Option<u32>,
+    pub queued: Option<(u32, SentNotes)>,
     /// What the person chose in a comparison since the last prompt, for
     /// the agent to be told with the next.
     /// (With the document it was chosen in.)
@@ -233,6 +243,16 @@ impl Review {
 
     pub(crate) fn watch_put(&mut self, w: Option<(crate::app::Tool, u64, u64)>) {
         self.watch = w;
+    }
+
+    pub(crate) fn capture(&self, tab: u32) -> SentNotes {
+        let text = self.live(tab).filter(|n| n.state == NoteState::Open)
+            .map(|n| (n.id, n.text.clone())).collect();
+        SentNotes { at: Some(std::time::Instant::now()), text }
+    }
+
+    pub(crate) fn queued_for(&self, tab: u32) -> Option<&SentNotes> {
+        self.queued.as_ref().filter(|(t, _)| *t == tab).map(|(_, notes)| notes)
     }
 
     /// How many notes on document `tab` go with the next prompt.
@@ -811,14 +831,21 @@ impl Studio {
 
     /// A prompt went to the agent: keep the design as it is, and send the
     /// open notes with it.
+    #[cfg(test)]
     pub(crate) fn begin_turn(&mut self, prompt: String, start: usize) {
+        self.begin_with_notes(prompt, start, &self.review.capture(self.session.rec));
+    }
+
+    pub(crate) fn begin_with_notes(&mut self, prompt: String, start: usize, sent: &SentNotes) {
         let tab = self.session.rec;
         for n in &mut self.review.notes {
-            if n.tab == tab && n.state == NoteState::Open {
+            if n.tab == tab && n.state == NoteState::Open && sent.text.get(&n.id) == Some(&n.text) {
                 n.state = NoteState::Sent;
             }
         }
-        self.review.queued = None;
+        if self.review.queued_for(tab).is_some() {
+            self.review.queued = None;
+        }
         self.begin_turn_without_notes(prompt, start);
     }
 
@@ -968,14 +995,25 @@ impl Studio {
 
     /// The open notes, as the transcript shows them, and what the agent
     /// is told about them (the ones still open from before too).
+    #[cfg(test)]
     pub(crate) fn notes_for_prompt(&mut self, role: crate::agent::Role) -> (Vec<String>, String) {
+        self.submitted_notes(role, &self.review.capture(self.session.rec))
+    }
+
+    pub(crate) fn submitted_notes(&mut self, role: crate::agent::Role, sent: &SentNotes) -> (Vec<String>, String) {
         let here = self.session.rec;
         // (Here and now: an edit still with the planner's worker counts.)
         self.plan_now();
         if self.dirty_needs_plan() {
             self.replan();
         }
-        let live: Vec<&Note> = self.review.live(here).collect();
+        let live: Vec<Note> = self.review.live(here).filter_map(|note| {
+            let mut n = note.clone();
+            if n.state == NoteState::Open {
+                n.text.clone_from(sent.text.get(&n.id)?);
+            }
+            Some(n)
+        }).collect();
         if live.is_empty() {
             return (Vec::new(), String::new());
         }
@@ -1555,11 +1593,11 @@ impl Studio {
     /// take what's typed there with them.
     pub(crate) fn send_notes(&mut self, ctx: &egui::Context) {
         if self.agent.running() {
-            self.review.queued = Some(self.session.rec);
+            self.review.queued = Some((self.session.rec, self.review.capture(self.session.rec)));
             return;
         }
         if self.ed.planner.pending {
-            self.review.queued = Some(self.session.rec);
+            self.review.queued = Some((self.session.rec, self.review.capture(self.session.rec)));
             self.say_waiting();
             return;
         }
@@ -1569,11 +1607,11 @@ impl Studio {
     /// A note sent while the agent was busy, or the stitches were being
     /// planned, goes once they're done.
     pub(crate) fn send_queued_notes(&mut self, ctx: &egui::Context) {
-        if self.review.queued == Some(self.session.rec) && !self.agent.running() && !self.ed.planner.pending {
-            self.review.queued = None;
-            if self.review.pending(self.session.rec) > 0 {
-                self.send_notes(ctx);
-            }
+        let here = self.session.rec;
+        if !self.agent.running() && !self.ed.planner.pending && self.review.queued_for(here).is_some()
+            && let Some((_, notes)) = self.review.queued.take()
+        {
+            self.send_captured_notes(ctx, notes);
         }
     }
 
@@ -2968,7 +3006,7 @@ mod tests {
         let mut h = studio();
         h.state_mut().add_note(P::new(0.0, 0.0), None);
         let rec = h.state().session.rec;
-        h.state_mut().review.queued = Some(rec);
+        h.state_mut().review.queued = Some((rec, Default::default()));
         // Stop (nothing running here: the flag is what the frame reads).
         h.state_mut().agent.stop();
         h.run_steps(2);

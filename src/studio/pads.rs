@@ -23,6 +23,8 @@ const LIFT: f32 = 13.0;
 pub struct LayersDialog {
     /// The design as it was.
     base: Document,
+    /// The entire selection, including objects that can't be raised.
+    selection: Vec<usize>,
     /// The satins it's for.
     of: Vec<usize>,
     /// How many layers there's room for, as last worked out: the picture
@@ -40,6 +42,7 @@ impl Studio {
         if of.is_empty() || self.previewing() {
             return;
         }
+        let selection = self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
         let base = self.ed.doc.clone();
         for &i in &of {
             let p = &mut self.ed.doc.shapes[i].params;
@@ -49,7 +52,7 @@ impl Studio {
         }
         self.ed.dirty = true;
         self.ws.view_tools.pad_rows = true;
-        self.layout.layers_dialog = Some(LayersDialog { base, of, fit: None, place: None });
+        self.layout.layers_dialog = Some(LayersDialog { base, selection, of, fit: None, place: None });
     }
 
     /// Cancel the window (Escape), putting the design back.
@@ -57,6 +60,7 @@ impl Studio {
         if let Some(d) = self.layout.layers_dialog.take() {
             self.ws.view_tools.pad_rows = false;
             self.ed.doc = d.base;
+            self.restore_selection(&d.selection);
             self.ed.dirty = true;
         }
     }
@@ -115,7 +119,6 @@ impl Studio {
             return;
         }
         self.ws.view_tools.pad_rows = false;
-        let uids: Vec<usize> = d.of.iter().map(|&i| d.base.shapes[i].uid).collect();
         let after = std::mem::replace(&mut self.ed.doc, d.base).shapes;
         // (As it opened: no undo step.)
         if ok && d.of.iter().any(|&i| after[i].params != self.ed.doc.shapes[i].params) {
@@ -129,7 +132,7 @@ impl Studio {
                 self.ws.status = format!("{e:#}");
             }
         }
-        self.restore_selection(&uids);
+        self.restore_selection(&d.selection);
         self.ed.dirty = true;
     }
 }

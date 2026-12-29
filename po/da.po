@@ -3861,7 +3861,7 @@ msgstr "Pipetteværktøjer"
 msgid "Type Tools"
 msgstr "Tekstværktøjer"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "Annulleret."
 

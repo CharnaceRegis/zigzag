@@ -884,7 +884,7 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "applique_material": { "type": ["boolean", "null"], "description": "An appliqué first sews its outline on the appliqué fabric, then stops so the piece can be cut out on that line (PE-Design's Appliqué material step). false or null: not sewn (the default)." },
         "applique_place_twice": { "type": ["boolean", "null"], "description": "An appliqué's placement line is sewn there and back, so it's easier to see. false or null: once (the default)." },
         "around_distance_mm": { "type": ["number", "null"], "description": "How far a shape made by add_shape_around reaches past the objects it's around, mm (0.1 to 100, and at least 0.1 more than its gap; null: 3). For an appliqué made by add_applique_around it's the same as applique_distance_mm. Only for one that still follows its objects (get_design shows the setting then)." },
-        "background_linked": { "type": "boolean", "description": "On a sewn layer with a Background, false fills in its cutout and true restores it. Leaves the layer and other links in place." },
+        "background_linked": { "type": "boolean", "description": "On a sewn layer with a Background, false removes its Background gap and true restores it. Remove overlaps still applies to dense fills. Leaves other links in place." },
         "background_margin_mm": { "type": "number", "description": "For the Background (add_background): how far in from the hoop's edge it stops, mm (0 to 50)." },
         "around_gap_mm": { "type": ["number", "null"], "description": "For a shape made by add_shape_around (or use_as_shape_around, or the Background) that follows its objects: they're cut out of it with this much room round them, mm (0 to 20: 0 cuts right along them; a gap within 0.1 mm of its distance takes the distance out with it). null: it's filled under them too (not for use_as_shape_around's, which would then go around nothing)." },
         "applique_distance_mm": { "type": ["number", "null"], "description": "How far an appliqué made by add_applique_around reaches past the design it's under, mm (0.5 to 30; null: 3, the usual). It's drawn again from the design's outline as it was then, so it can go in as well as out. Only for one whose own outline hasn't been changed since (get_design shows the setting then)." },
@@ -2792,6 +2792,26 @@ impl Workspace {
 
     pub fn tool_unlink_shape(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
         let idx = self.resolve_many(ed, args.get("objects"))?;
+        if let Some(sources) = args.get("sources") {
+            let of = self.resolve_many(ed, Some(sources))?;
+            let linked = ed.doc.linked_to(&idx);
+            let targets: Vec<_> = linked.iter()
+                .filter(|(_, src)| src.iter().any(|i| of.contains(i)))
+                .map(|(i, _)| *i).collect();
+            if targets.is_empty() {
+                return Err("none of these shapes follows the specified sources".into());
+            }
+            let uids: Vec<_> = targets.iter().map(|&i| ed.doc.shapes[i].uid).collect();
+            self.structural(ed, |d| {
+                d.unlink_from(&targets, &of)?;
+                Ok(())
+            }).map_err(|e| format!("{e:#}"))?;
+            let now: Vec<_> = ed.doc.shapes.iter().enumerate()
+                .filter(|(_, s)| uids.contains(&s.uid)).map(|(i, _)| i).collect();
+            let remaining: Vec<_> = ed.doc.linked_to(&now).into_iter()
+                .map(|(i, src)| json!({ "object": i, "sources": src })).collect();
+            return Ok(ToolResult::json(&json!({ "unlinked": targets.len(), "remaining": remaining })));
+        }
         let mut n = 0;
         self.structural(ed, |d| {
             n = d.unlink(&idx)?;

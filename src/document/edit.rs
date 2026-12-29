@@ -343,18 +343,23 @@ impl Document {
         // so the side it keeps is the other number. (A closed line's is
         // inside or out, which a mirror doesn't change.)
         let mirrored = m[0] * m[3] - m[1] * m[2] < 0.0;
-        // An open blanket stitch also keeps its side when reflected.
-        // A closed outline's inside and outside stay where they are.
-        let flip_prongs: HashSet<usize> = if mirrored {
-            self.shapes.iter()
-                .filter(|s| affected.contains(s.id.as_str()) && s.params.kind == Some(Kind::Blanket))
-                .filter(|s| matches!(&s.geometry, Geometry::Stroke { lines, .. }
-                    if lines.iter().all(|(line, c)| !crate::design::goes_round(line, *c))))
-                .map(|s| s.uid)
-                .collect()
-        } else {
-            HashSet::new()
-        };
+        // A nonuniform transform changes the distance of each anchor
+        // along a painted line. Keep an anchor's pressure at the anchor.
+        let mut pressures = HashMap::new();
+        if super::paths::even_scale(m).is_none()
+            && self.shapes.iter().any(|s| s.pressure.is_some() && affected.contains(s.id.as_str()))
+        {
+            let tree = self.parsed()?;
+            for (i, s) in self.shapes.iter().enumerate() {
+                if let Some(kept) = &s.pressure
+                    && affected.contains(s.id.as_str()) && !pressures.contains_key(&s.id)
+                    && let Ok((path, _)) = self.usvg_path(&tree, i)
+                    && let Some(moved) = kept.moved(&path, &crate::bezier::transform(&path, m))
+                {
+                    pressures.insert(s.id.clone(), std::sync::Arc::new(moved));
+                }
+            }
+        }
         let flipped: HashSet<usize> = if mirrored {
             self.shapes
                 .iter()
@@ -443,12 +448,24 @@ impl Document {
                     p.h_out = mm(turn, p.h_out);
                 }
             }
-            if flip_prongs.contains(&s.uid) {
+            if let Some(pressure) = pressures.get(&s.id) {
+                s.pressure = Some(pressure.clone());
+            }
+            if mirrored && affected.contains(s.id.as_str()) && s.params.kind == Some(Kind::Blanket)
+                && let Geometry::Stroke { lines, .. } = &s.geometry
+            {
                 use crate::params::ProngSide;
-                s.params.prong_side = Some(match s.params.prong_side {
-                    Some(ProngSide::Outside) => ProngSide::Inside,
-                    _ => ProngSide::Outside,
-                });
+                let round = |(line, c): &(crate::geom::Polyline, bool)| crate::design::goes_round(line, *c);
+                if !lines.iter().any(round) {
+                    s.params.prong_side = Some(match s.params.prong_side {
+                        Some(ProngSide::Outside) => ProngSide::Inside,
+                        _ => ProngSide::Outside,
+                    });
+                } else if lines.iter().any(|l| !round(l) || (s.params.prong_side.is_none() && !(s.outline && l.1))) {
+                    // A compound line can have both directional prongs
+                    // and inside/outside prongs. Only the former flip.
+                    s.params.prong_mirror = (s.params.prong_mirror != Some(true)).then_some(true);
+                }
             }
             if flipped.contains(&s.uid) {
                 s.params.satin_position = s.params.satin_position.map(|v| 100.0 - v);

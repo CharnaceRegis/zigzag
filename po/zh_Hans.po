@@ -3815,7 +3815,7 @@ msgstr "吸管工具"
 msgid "Type Tools"
 msgstr "文字工具"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "已取消。"
 

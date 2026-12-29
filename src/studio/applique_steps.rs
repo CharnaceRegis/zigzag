@@ -665,6 +665,24 @@ mod tests {
     }
 
     #[test]
+    fn an_agent_can_unlink_only_one_source() {
+        let mut h = studio();
+        let s = h.state_mut();
+        let r = s.run_tool("add_shape_around", &json!({ "objects": ["leaf", "moon"] }));
+        assert!(!r.is_error, "{r:?}");
+        let surround = s.ed.doc.shapes.iter().position(|x| x.linked).unwrap();
+        let r = s.run_tool("unlink_shape", &json!({ "objects": surround, "sources": "moon" }));
+        assert!(!r.is_error && format!("{r:?}").contains("remaining"), "{r:?}");
+        let remaining = s.ed.doc.linked_to(&[surround]);
+        assert_eq!(remaining.len(), 1);
+        assert!(!remaining[0].1.is_empty());
+        assert!(remaining[0].1.iter().all(|&i| s.ed.names[i].starts_with("leaf")));
+        assert!(s.run_tool("unlink_shape", &json!({ "objects": surround, "sources": "moon" })).is_error);
+        assert!(!s.run_tool("unlink_shape", &json!({ "objects": surround })).is_error);
+        assert!(s.ed.doc.linked_to(&[surround]).is_empty());
+    }
+
+    #[test]
     fn an_agent_puts_an_applique_around_a_design_and_changes_its_distance() {
         let mut h = studio();
         let mut run = |tool: &str, args: serde_json::Value| h.state_mut().run_tool(tool, &args);

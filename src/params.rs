@@ -36,6 +36,7 @@
 //!   corner=C   how a satin line turns sharp corners: auto, hand, mitre or cap
 //!   tack=T     appliqué tack-down: off, zigzag (the default), e, v or run
 //!   prongs=P   blanket stitch: e (straight prongs, the default) or v (a V each)
+//!   prongmirror=1  reflect direction-based prongs on compound or closed lines
 //!   prongside=S  the side of the edge a blanket's prongs are on: inside (the
 //!              default) or outside; on an open line, inside is the right of its way
 //!   strokes=N  blanket E stitch: times each prong is sewn, in and back (1 to 3)
@@ -814,6 +815,8 @@ pub struct Params {
     pub blanket_stitch: Option<BlanketStitch>,
     /// The side of the line they're on (see [`ProngSide`]). `prongside=outside`.
     pub prong_side: Option<ProngSide>,
+    /// Reverse only the prongs whose side follows the drawing direction.
+    pub prong_mirror: Option<bool>,
     /// Times each of an E stitch's prongs is sewn. `strokes=3`.
     pub prong_strokes: Option<u32>,
     /// Times each stitch of a blanket's line is sewn before the next: 1, 3 or 5. `passes=3`.
@@ -1171,7 +1174,7 @@ impl Params {
         keep!(open, rings, bends, middle, sequence, from, back, style, colors, sett);
         keep!(stops, feather_side, feather_position, motif, pattern_id, guide);
         keep!(tile, layout, only_pattern, dark, no_background, via, trim, join);
-        keep!(blanket_stitch, prong_side, prong_strokes, blanket_passes, blanket_pitch);
+        keep!(blanket_stitch, prong_side, prong_mirror, prong_strokes, blanket_passes, blanket_pitch);
         keep!(step, applique_tack, applique_cover, applique_material);
         keep!(applique_place_twice, agent_set, letters, trim_before, hide);
         keep!(lock, stop, keep);
@@ -1305,6 +1308,7 @@ impl Params {
             step,
             blanket_stitch,
             prong_side,
+            prong_mirror,
             prong_strokes,
             blanket_passes,
             blanket_pitch,
@@ -1423,6 +1427,7 @@ impl Params {
         step.hash(h);
         blanket_stitch.hash(h);
         prong_side.hash(h);
+        prong_mirror.hash(h);
         prong_strokes.hash(h);
         blanket_passes.hash(h);
         blanket_pitch.map(f64::to_bits).hash(h);
@@ -2104,13 +2109,18 @@ impl Params {
     /// walk up to 4 mm, contour + zigzag above. One raised by padding layers
     /// has the contour alone, as they have: they're underlay enough.
     pub fn satin_underlay_for(&self, f: &Fabric, width_mm: f64) -> u8 {
+        self.column_underlay(f, width_mm, self.satin_pads() > 0)
+    }
+
+    /// In the plan we know whether padding actually fits this column.
+    pub(crate) fn column_underlay(&self, f: &Fabric, width_mm: f64, padded: bool) -> u8 {
         if !self.underlay_on() {
             return 0;
         }
         self.satin_underlay
             .unwrap_or(if width_mm < f.satin_underlay_from {
                 0
-            } else if self.satin_pads() > 0 {
+            } else if padded {
                 underlay::CONTOUR
             } else if width_mm <= 4.0 {
                 underlay::CENTER
@@ -2211,6 +2221,7 @@ impl Params {
             step: child.step,
             blanket_stitch: child.blanket_stitch.or(self.blanket_stitch),
             prong_side: child.prong_side.or(self.prong_side),
+            prong_mirror: child.prong_mirror.or(self.prong_mirror),
             prong_strokes: child.prong_strokes.or(self.prong_strokes),
             blanket_passes: child.blanket_passes.or(self.blanket_passes),
             blanket_pitch: child.blanket_pitch.or(self.blanket_pitch),
@@ -2451,6 +2462,7 @@ impl Params {
             "step" => self.step = AppliqueStep::parse(v),
             "prongs" => self.blanket_stitch = BlanketStitch::parse(v),
             "prongside" => self.prong_side = ProngSide::parse(v),
+            "prongmirror" => self.prong_mirror = flag,
             "strokes" => {
                 let r = defaults::PRONG_STROKES;
                 self.prong_strokes = num.map(|v| (v as u32).clamp(*r.start(), *r.end()));
@@ -2559,6 +2571,9 @@ impl Params {
         }
         if let Some(side) = self.prong_side {
             t.push(format!("prongside={}", side.name()));
+        }
+        if let Some(on) = self.prong_mirror {
+            t.push(format!("prongmirror={}", u8::from(on)));
         }
         if let Some(n) = self.prong_strokes {
             t.push(format!("strokes={n}"));

@@ -424,8 +424,11 @@ pub fn cut_from(edge: &BezPath, outline: &BezPath, gap: Option<f64>) -> BezPath 
     if gap.is_none() {
         return edge.clone();
     }
-    let inner = cut_out_round(outline, gap);
-    let out = boolean::difference(&rings_of(edge), FillRule::NonZero, &inner);
+    cut_holes(edge, &cut_out_round(outline, gap))
+}
+
+fn cut_holes(edge: &BezPath, inner: &[Polyline]) -> BezPath {
+    let out = boolean::difference(&rings_of(edge), FillRule::NonZero, inner);
     bezier::from_rings(&out, RESULT_TOL)
 }
 
@@ -778,11 +781,11 @@ impl Document {
         if self.shapes.iter().any(|s| s.background) {
             bail!("there's a Background already: select it in Layers");
         }
-        let edge = self.hoop_edge(margin).ok_or_else(|| anyhow!("the edge margin leaves nothing of the hoop"))?;
         self.sync()?;
         let sources = self.on_background(&self.background_defaults());
-        let path = cut_from(&edge, &self.outline_of(&sources), Some(gap));
-        if path.is_empty() {
+        let made = self.background_made(&sources, margin, Some(gap))
+            .ok_or_else(|| anyhow!("the edge margin leaves nothing of the hoop"))?;
+        if made.path.is_empty() {
             bail!("there's no room left on the hoop for a background");
         }
         let link = Link {
@@ -802,7 +805,8 @@ impl Document {
             "fill=\"#000\" fill-rule=\"evenodd\" stroke=\"none\" {LINK}=\"{}\"",
             xml_escape(&link.text())
         );
-        let id = self.insert_shape_in(&path, None, None, "Background", &paint, 3)?;
+        let id = self.insert_shape_in(&made.path, None, None, "Background", &paint, 3)?;
+        self.bg_made = Some(made);
         let map = self.uid_map(&HashMap::new());
         self.import(&map)?;
         let at = match first {
@@ -883,21 +887,31 @@ impl Document {
         if uids.is_empty() {
             return Ok(());
         }
-        self.sync()?;
-        let bg = self.background().ok_or_else(|| anyhow!("there's no Background"))?;
-        if self.shapes[bg].params.locked() {
+        if self.background().is_some_and(|bg| self.shapes[bg].params.locked()) {
             bail!("the Background is locked");
         }
+        self.write_background_links(uids, on)
+    }
+
+    /// Like following a moved object, a change of paint part must keep
+    /// existing exceptions even when the Background itself is locked.
+    pub(super) fn write_background_links(&mut self, uids: HashSet<usize>, on: bool) -> Result<()> {
+        self.sync()?;
+        let bg = self.background().ok_or_else(|| anyhow!("there's no Background"))?;
         // Rebuild the short exception list from the surviving parts. If
         // a split left two pieces sharing a key, give the remaining one
         // its own. Keep hidden and temporarily unsewn parts.
-        let links = self.bg_links.as_ref().ok_or_else(|| anyhow!("there's no Background"))?;
+        let mut links = self.bg_links.clone().ok_or_else(|| anyhow!("there's no Background"))?;
+        if on {
+            links.off.retain(|id| !uids.contains(id));
+        } else {
+            links.off.extend(uids);
+        }
         let mut ids = HashMap::new();
         let mut indices = Vec::new();
         let mut parts = Vec::new();
         for (j, s) in self.shapes.iter().enumerate() {
-            let excluded = if uids.contains(&s.uid) { !on } else { links.off.contains(&s.uid) };
-            if !excluded {
+            if !links.off.contains(&s.uid) {
                 continue;
             }
             let slot = *ids.entry(&s.id).or_insert_with(|| {
@@ -906,16 +920,40 @@ impl Document {
             });
             parts.push((slot, s.part));
         }
-        let keys = self.give_keys(&indices)?;
+        let mut writes = Vec::new();
+        let keys = self.prepare_keys(&indices, &mut writes)?;
         let mut except = vec![EVERYTHING.to_string()];
         for (slot, part) in parts {
             let key = keys.get(slot).ok_or_else(|| anyhow!("object has no key"))?;
             let paint = match part { svg::Part::Fill => "fill", svg::Part::Stroke => "stroke" };
             except.push(format!("{key}:{paint}"));
         }
-        if self.edit_links(&[bg], |link| link.keys.clone_from(&except))? == 0 {
-            bail!("the Background can't be edited");
+        // Only the Background changes geometry. Compute its path once
+        // and write it, the exceptions and any new keys in one import.
+        let id = &self.shapes[bg].id;
+        let doc = svg::parse_xml(&self.xml).context("parsing document")?;
+        let node = doc.descendants().find(|n| n.attribute("id") == Some(id.as_str()))
+            .filter(|n| n.attribute(EFFECT).is_none()).context("the Background can't be edited")?;
+        let attr = node.attribute_node(LINK).context("the Background has no link")?;
+        let mut link = Link::read(attr.value()).context("invalid Background link")?;
+        let margin = link.background.context("missing Background margin")?;
+        link.keys = except;
+        let made = self.background_made(&self.on_background(&links), margin, link.gap)
+            .filter(|m| !m.path.is_empty()).context("there's no room left on the hoop for a background")?;
+        let tree = self.parsed()?;
+        let transform = tree.node_by_id(id).context("missing Background path")?.abs_transform();
+        let back = affine_inv(self.to_design(transform)).context("invalid Background transform")?;
+        let path = bezier::transform(&made.path, back);
+        let d = node.attribute_node("d").context("missing Background path")?;
+        if !same_path(d.value(), &path) {
+            writes.push((d.range_value(), bezier::to_svg_d_to(&path, 3)));
         }
+        writes.push((attr.range_value(), xml_escape(&link.text())));
+        let map = self.uid_map(&HashMap::new());
+        self.xml = super::apply_edits(&self.xml, writes);
+        self.bg_made = Some(made);
+        self.import_xml(&map)?;
+        self.bg_from = Some(self.background_from());
         Ok(())
     }
 
@@ -1012,7 +1050,8 @@ impl Document {
         // (Its Echo goes round each object, also one so near the edge that
         // what's cut out for it reaches it.)
         let holes = Arc::new(cut_out_round(&outline, gap));
-        Some(Arc::new(Made { key, path: cut_from(&edge, &outline, gap), holes }))
+        let path = if gap.is_some() { cut_holes(&edge, &holes) } else { edge };
+        Some(Arc::new(Made { key, path, holes }))
     }
 
     /// Whether a Background is drawn for another hoop, or round other objects,
@@ -1069,6 +1108,18 @@ impl Document {
     /// The keys of the elements of `idx` ([`KEY`]), each given one that
     /// hasn't one yet.
     fn give_keys(&mut self, idx: &[usize]) -> Result<Vec<String>> {
+        let mut writes = Vec::new();
+        let keys = self.prepare_keys(idx, &mut writes)?;
+        if !writes.is_empty() {
+            let map = self.uid_map(&HashMap::new());
+            self.xml = super::apply_edits(&self.xml, writes);
+            self.import(&map)?;
+        }
+        Ok(keys)
+    }
+
+    /// Collect key edits without reimporting until the matching link is ready.
+    fn prepare_keys(&self, idx: &[usize], writes: &mut Vec<(std::ops::Range<usize>, String)>) -> Result<Vec<String>> {
         if idx.is_empty() {
             return Ok(Vec::new());
         }
@@ -1080,7 +1131,6 @@ impl Document {
                 .collect()
         };
         let mut keys = Vec::new();
-        let mut writes: Vec<(std::ops::Range<usize>, String)> = Vec::new();
         {
             let doc = svg::parse_xml(&self.xml).context("parsing document")?;
             let by_id = super::elements_by_id(&doc);
@@ -1101,11 +1151,6 @@ impl Document {
                     }
                 }
             }
-        }
-        if !writes.is_empty() {
-            let map = self.uid_map(&HashMap::new());
-            self.xml = super::apply_edits(&self.xml, writes);
-            self.import(&map)?;
         }
         Ok(keys)
     }

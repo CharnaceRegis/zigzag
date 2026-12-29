@@ -134,6 +134,7 @@ impl Document {
         let mut stops = HashSet::new();
         let keep_links = self.has_links();
         let mut sources = Vec::new();
+        let mut excluded = Vec::new();
         for (path, of) in shapes_of(rounds) {
             let members: BTreeSet<usize> = of.iter().map(|&k| pieces[k].object).collect();
             let (Some(&first), Some(&last)) = (members.first(), members.last()) else {
@@ -143,21 +144,31 @@ impl Document {
             // Crossing another object's stop, combining stops or duplicating
             // one on a leftover line would change the machine sequence.
             let mut stop = false;
+            let mut other = false;
             for i in first..=last {
                 let s = &self.shapes[i];
                 if s.params.hidden() || s.params.kind == Some(Kind::Skip) {
                     continue;
                 }
                 if super::merge::has_stop(s) {
-                    if stop || !members.contains(&i) || s.params.stop != Some(true)
+                    if stop || other || !members.contains(&i) || s.params.stop != Some(true)
                         || s.params.stops_before() || left.contains_key(&i) || !stops.insert(i)
                     {
                         bail!("these lines have stops that can't be kept in one fill");
                     }
                     stop = true;
-                } else if stop && !members.contains(&i) {
-                    bail!("these lines cross a stop in the sewing order");
+                } else if !members.contains(&i) {
+                    if stop {
+                        bail!("these lines cross a stop in the sewing order");
+                    }
+                    other = true;
                 }
+            }
+            // A fill replaces strokes, so its Background exception must
+            // follow the new paint part. Any linked edge keeps a mixed
+            // outline linked. Leftover strokes keep their own settings.
+            if members.iter().all(|&i| self.background_linked(i) == Some(false)) {
+                excluded.push(drawn.len());
             }
             if keep_links {
                 sources.push(members.iter().map(|&i| self.shapes[i].id.clone()).collect::<Vec<_>>());
@@ -188,6 +199,10 @@ impl Document {
         }
         let gone = self.uid_indices(&gone);
         self.delete_many(&gone)?;
+        if !excluded.is_empty() {
+            let off = excluded.into_iter().map(|k| made[k]).collect();
+            self.write_background_links(off, false)?;
+        }
         let mut made = self.uid_indices(&made);
         made.sort_unstable();
         Ok((made, left.len()))

@@ -3815,7 +3815,7 @@ msgstr "Nhóm công cụ Hút màu"
 msgid "Type Tools"
 msgstr "Nhóm công cụ Chữ"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "Đã hủy."
 

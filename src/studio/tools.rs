@@ -1019,10 +1019,11 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "unlink_shape",
-            "description": "Stop shapes made by add_shape_around or add_applique_around following the objects they're around (Object › Unlink Shape): they stay where they are, as ordinary shapes.",
+            "description": "Unlink a surround or Background. With sources, remove only those objects from its Linked row and return the remaining links by object index. A surround with no sources left becomes an ordinary shape. A Background still follows the hoop. Omit sources for Object › Unlink Shape, which removes the entire link.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "sources": { "description": "Optional objects to stop following, by index or name.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "minItems": 1, "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] },
                     "objects": { "description": "The shapes: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
                 },
                 "required": ["objects"]

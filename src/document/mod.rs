@@ -681,6 +681,32 @@ impl Document {
         d
     }
 
+    /// Open an embroidery file, keeping editable objects and import notes.
+    /// A local path also lets the reader find companion thread files.
+    pub fn open_embroidery(bytes: &[u8], ext: &str, name: &str, path: Option<&Path>) -> Result<Document> {
+        if ext == "be"
+            && let Some(d) = embrilliance::open(bytes, name)?
+        {
+            return Ok(d);
+        }
+        let file = match path {
+            Some(path) => crate::formats::read::read_stitch_file_at(bytes, path)?,
+            None => crate::formats::read::read_stitch_file(bytes, ext)?,
+        };
+        file.check_vp3_import(ext)?;
+        let svg = crate::formats::read::import_svg(&file, ext, None);
+        let mut d = Document::from_svg(&svg, name, None)?;
+        // A file brought in is sewn as it came: its stitches aren't
+        // merged to the usual shortest, only to what a file holds.
+        d.settings.min_stitch_mm = *MIN_STITCH_MM.start();
+        d.hoop_to_fit = true;
+        d.incomplete = file.incomplete;
+        if ext == "be" {
+            d.notes = file.notes;
+        }
+        Ok(d)
+    }
+
     /// Open an SVG, a machine file (PES/PEC/DST/EXP/JEF/VP3/ZHS/CSE) as manual stitches,
     /// an Embrilliance .be as the objects in it (see [`embrilliance`]),
     /// or a raster logo (PNG/JPEG/…) traced into shapes. Machine files and
@@ -698,24 +724,7 @@ impl Document {
         if crate::formats::READABLE_FORMATS.contains(&ext.as_str()) {
             let bytes =
                 std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-            if ext == "be"
-                && let Some(d) = embrilliance::open(&bytes, &name)?
-            {
-                return Ok(d);
-            }
-            let file = crate::formats::read::read_stitch_file_at(&bytes, path)?;
-            file.check_vp3_import(&ext)?;
-            let svg = crate::formats::read::import_svg(&file, &ext, None);
-            let mut d = Document::from_svg(&svg, &name, None)?;
-            // A file brought in is sewn as it came: its stitches aren't
-            // merged to the usual shortest, only to what a file holds.
-            d.settings.min_stitch_mm = *MIN_STITCH_MM.start();
-            d.hoop_to_fit = true;
-            d.incomplete = file.incomplete;
-            if ext == "be" {
-                d.notes = file.notes;
-            }
-            return Ok(d);
+            return Self::open_embroidery(&bytes, &ext, &name, Some(path));
         }
         if crate::trace::is_image(&ext) {
             // A raster logo is traced into shapes (default options); it gets

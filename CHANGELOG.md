@@ -3,9 +3,12 @@
 ## 0.1.29
 
 - **Layers** shows a link on every layer the **Background** goes around.
-  Click it to unlink that layer, and the Background is sewn under it. Point
-  at the row and click the link again to restore its gap. A group's link is
-  for everything in it, and with several layers selected it's for them all.
+  Click it to remove that layer’s gap. Point at the row and click again
+  to restore it. A group’s link covers everything in it, and with several
+  layers selected it covers them all. Meander sews under an unlinked layer.
+  With **Remove overlaps** on, Fill and dense Contour still leave out
+  areas under later fills. Large designs redraw the Background while you
+  wait, and Escape cancels the change.
 - A **Contour** cut out round other objects joins its rings where they're
   close together. The thread no longer runs alongside a ring to get from
   the tip of one to the tip of the next.
@@ -16,16 +19,22 @@
   joined, and **Center** has **Place it**.
 - Queued messages and **Send Now** keep your next draft and its pictures
   separate. Sending a canvas comment leaves panel attachments in place.
+  If a message waits for stitches, comments you add or edit after pressing
+  Send stay open for your next message.
 - **Add Background** follows retyped letters, rounded hoop corners and
   nested shapes. It refuses a gap or margin that would leave nothing to
   sew. An Echo updates even when its source moves outside the margin.
 - **Make Filled Shape** preserves links to the lines it replaces and
-  refuses conversions that would lose a machine stop. Agents can use
-  `make_filled_shape`. A linked surround shrinks when you delete one
-  of the objects inside it.
+  refuses conversions that would lose a machine stop or move it past
+  another object. A fill stays unlinked from the Background if all its
+  edges were unlinked. Agents can use `make_filled_shape`.
+- A linked surround shrinks when you delete one of the objects inside it.
+  Agents can use `sources` with `unlink_shape` to unlink individual objects.
 - **Add Basting Box** includes needle points moved by hand. **Clear
-  Thread Route** works after a change in fill spacing. Flipping an open
-  Blanket line mirrors its prongs with it.
+  Thread Route** works after a change in fill spacing. Flipping a Blanket
+  mirrors its prongs, including on paths with both open and closed lines.
+  When you stretch a pressure-sensitive satin, the thick and thin parts
+  stay in place along the drawing.
 - Large selections are faster, and the Mac menu names the shape that
   will surround the other selected objects.
 - Lettering in a BX font keeps its density when you resize it. Satin gets
@@ -92,6 +101,8 @@
   other, and are sewn in the same thread without cuts. **Step** is how big
   each is against the one above it, and **Angle** is how far they slant.
   Where thread piles up in one, the issue's fix is **Remove Layer**.
+  If no layer fits, the satin keeps its usual underlay. Cancel keeps
+  everything you selected, including shapes other than satins.
 - Agents: `padding_layers`, `padding_step_percent` and `padding_angle` in `set_object`.
 - On Linux, the window's title bar and ZigZag's toolbar are one bar, in the
   colors of your theme, with the buttons to minimize, maximize and close at
@@ -267,12 +278,18 @@
   satin columns next to each other sew as one satin. Where the font isn't
   installed the letters stay stitches, and ZigZag says which font to add.
   Embrilliance's own fonts, fills, satin borders and text on a circle stay
-  stitches.
+  stitches. Missing thread colors are assigned across the whole file to
+  preserve thread changes between designs.
+- The web editor also opens editable objects from .be files. It keeps
+  lettering as stitches if its font is unavailable in the browser.
+  Changing stitch type and underlay together applies the underlay to the
+  new stitch type.
 - **Screen size** in **Settings › General** (and **Screen Size…** in the
   status bar's zoom menu) lets you set each monitor's diagonal size in
   inches so **View › Actual Size** (`100%`) matches real dimensions, and
   Linux now reads your monitor's size automatically on both Wayland and
-  X11.
+  X11. Your calibration still works when you change the interface zoom,
+  even if ZigZag can’t identify the monitor.
 - On a Mac, ZigZag's icon is the same size as other apps' icons. It was a
   little too big.
 - ZigZag opens when its record of a design sent to your machine is damaged.

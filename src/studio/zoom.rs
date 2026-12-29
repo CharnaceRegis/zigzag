@@ -237,7 +237,7 @@ impl Studio {
             // by the interface size.)
             let at = outer.map(|r| r.center().to_vec2() * ctx.zoom_factor());
             let at_pt = at.map(|v| (v.x as f64, v.y as f64));
-            let mon_pt = mon_size.map(|s| (s.x, s.y));
+            let mon_pt = monitor_points(mon_size, ctx.zoom_factor());
             let probe = query_display(ctx, at_pt, native, mon_pt);
             self.zoom.monitor_id = probe.id;
             self.zoom.monitor_name = probe.name;
@@ -486,6 +486,12 @@ struct DisplayProbe {
     name: Option<String>,
     px_per_mm: Option<f32>,
     px_size: Option<(f32, f32)>,
+}
+
+/// egui-winit divides the physical monitor dimensions by pixels_per_point,
+/// which includes both native scaling and the interface zoom.
+fn monitor_points(size: Option<egui::Vec2>, zoom: f32) -> Option<(f32, f32)> {
+    size.map(|s| (s.x * zoom, s.y * zoom))
 }
 
 /// Query a stable hardware monitor identifier, a human-readable display name,
@@ -1879,6 +1885,19 @@ mod tests {
             believable(0.5, 0.5, 1.5, 20.0).is_none(),
             "a size no display has"
         );
+    }
+
+    #[test]
+    fn fallback_monitor_size_and_key_ignore_interface_zoom() {
+        let px = egui::vec2(2880., 1800.);
+        for native in [1., 2.] {
+            let expected = monitor_points(Some(px / native), 1.);
+            for zoom in [0.75, 1., 1.25, 1.5] {
+                let size = monitor_points(Some(px / (native * zoom)), zoom);
+                assert_eq!(size, expected);
+                assert_eq!(fallback_display_id(native, size), fallback_display_id(native, expected));
+            }
+        }
     }
 
     #[test]

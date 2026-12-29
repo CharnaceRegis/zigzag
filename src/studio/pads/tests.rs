@@ -237,3 +237,13 @@ fn the_window_can_be_moved_out_of_the_way() {
     assert!(h.state().previewing());
     assert_eq!(h.state().ed.doc.shapes[0].params, was);
 }
+
+#[test]
+fn cancel_preserves_the_entire_selection() {
+    let mut h = window(&["a_satin", "b_fill"], false);
+    let before = h.state().sel_indices();
+    assert_eq!(before.len(), 2);
+    open(&mut h);
+    press(&mut h, "Cancel");
+    assert_eq!(h.state().sel_indices(), before);
+}

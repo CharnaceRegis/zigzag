@@ -18,7 +18,8 @@ pub use zigzag::editor::tools::path_tools::*;
 impl Studio {
     /// A dialog is previewing into the document: nothing else may edit it.
     pub fn previewing(&self) -> bool {
-        self.layout.corner_dialog.is_some()
+        self.dock_ui.background_edit.is_some()
+            || self.layout.corner_dialog.is_some()
             || self.layout.simplify_dialog.is_some()
             || self.layout.distort_dialog.is_some()
             || self.layout.layers_dialog.is_some()

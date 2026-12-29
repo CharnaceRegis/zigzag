@@ -3863,7 +3863,7 @@ msgstr "Ferramentas de conta-gotas"
 msgid "Type Tools"
 msgstr "Ferramentas de texto"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "Cancelado."
 

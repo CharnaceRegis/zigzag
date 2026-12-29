@@ -2797,6 +2797,7 @@ impl Studio {
         let free = crate::shortcuts::free_key(&self.prefs.shortcuts);
         self.free_held = ctx.input(|i| free.held(i));
         self.poll_images(&ctx);
+        self.finish_background_links(&ctx);
         // Settings that follow you, while signed in (see `sync`).
         self.take_account_news();
         self.sync_tick(&ctx);

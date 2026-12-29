@@ -78,7 +78,7 @@ impl RadialShape {
 /// Whether `m` keeps circles round (moves, turns, flips and scales evenly):
 /// only then is a corner cut round on one side of it round on the other.
 /// With its scale.
-fn even_scale(m: Affine) -> Option<f64> {
+pub(super) fn even_scale(m: Affine) -> Option<f64> {
     let (x, y) = (m[0] * m[0] + m[1] * m[1], m[2] * m[2] + m[3] * m[3]);
     let dot = m[0] * m[2] + m[1] * m[3];
     let size = x.max(y);
@@ -205,7 +205,7 @@ impl Kept {
 
 impl Document {
     /// usvg's absolute transform (element px → canvas px), then to design units.
-    fn to_design(&self, t: usvg::Transform) -> Affine {
+    pub(super) fn to_design(&self, t: usvg::Transform) -> Affine {
         let k = PX_TO_UNITS;
         affine_mul(
             [k, 0.0, 0.0, k, -self.offset.x, -self.offset.y],

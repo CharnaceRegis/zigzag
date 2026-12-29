@@ -9,9 +9,17 @@ use crate::icons::{self, Icon};
 use crate::theme::{self, Form, pal_ui, space};
 use crate::thumbs::{Key, Stamp, Thumbs};
 use eframe::egui::{self, Color32, Pos2, Rect, Response, Sense, Stroke, Vec2};
+use zigzag::document::Document;
 use zigzag::i18n::{tr, trc};
 use zigzag::tr;
 use zigzag::svg::Shape;
+
+/// Large backgrounds are redrawn away from the UI thread. No result
+/// replaces a newer edit, a different document or a Save As.
+pub(crate) struct BackgroundEdit {
+    tab: u32,
+    rx: std::sync::mpsc::Receiver<anyhow::Result<(Document, Document)>>,
+}
 
 /// An object the selected shape goes around: a button of the row.
 #[derive(Clone, Debug, PartialEq)]
@@ -291,12 +299,92 @@ impl Studio {
         }
     }
 
+    /// Small designs change immediately. Keep the canvas responsive for
+    /// larger ones, with one undo step once the new path is ready.
+    pub(crate) fn change_background_links(&mut self, of: Vec<usize>, on: bool) {
+        if self.dock_ui.background_edit.is_some() {
+            return;
+        }
+        let doc = &self.ed.doc;
+        if doc.shapes.len() < 128 && doc.background().is_none_or(|i| {
+            doc.shapes[i].geometry.points().nth(4096).is_none()
+        }) {
+            self.apply_background_links(|d| d.link_to_background(&of, on));
+            return;
+        }
+        let before = doc.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let work = move || {
+            let mut next = before.clone();
+            let result = next.link_to_background(&of, on).map(|()| (before, next));
+            let _ = tx.send(result);
+        };
+        match std::thread::Builder::new().name("background-links".into()).spawn(work) {
+            Ok(_) => self.dock_ui.background_edit = Some(BackgroundEdit { tab: self.session.rec, rx }),
+            Err(e) => self.ws.status = tr!("Couldn't change it: {error}", error = e),
+        }
+    }
+
+    pub(crate) fn finish_background_links(&mut self, ctx: &egui::Context) {
+        use std::sync::mpsc::TryRecvError;
+        let Some(job) = self.dock_ui.background_edit.take() else { return };
+        if job.tab != self.session.rec || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            self.ws.status = tr("Cancelled.").into();
+            return;
+        }
+        let result = match job.rx.try_recv() {
+            Err(TryRecvError::Empty) => {
+                self.dock_ui.background_edit = Some(job);
+                // Keep the document available for drawing without letting a
+                // second edit race this one. Escape cancels the pending edit.
+                egui::Modal::new(egui::Id::unique("background-links"))
+                    .backdrop_color(Color32::TRANSPARENT)
+                    .frame(egui::Frame::NONE)
+                    .show(ctx, |ui| { ui.spinner(); });
+                ctx.request_repaint_after(std::time::Duration::from_millis(16));
+                return;
+            }
+            Err(TryRecvError::Disconnected) => Err(anyhow::anyhow!(tr("Cancelled."))),
+            Ok(result) => result,
+        };
+        let (before, next) = match result {
+            Ok(pair) => pair,
+            Err(e) => {
+                self.ws.status = tr!("Couldn't change it: {error}", error = e);
+                return;
+            }
+        };
+        let now = &self.ed.doc;
+        if now.rev() != before.rev() || now.path != before.path || now.name != before.name
+            || !zigzag::editor::history::docs_snap_eq(now, &before)
+        {
+            self.ws.status = tr("Cancelled.").into();
+            return;
+        }
+        self.apply_background_links(|doc| {
+            *doc = next;
+            Ok(())
+        });
+    }
+
+    fn apply_background_links(&mut self, edit: impl FnOnce(&mut Document) -> anyhow::Result<()>) {
+        let selected: Vec<_> = self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
+        if let Err(e) = self.structural(edit) {
+            self.ws.status = tr!("Couldn't change it: {error}", error = e);
+        }
+        self.restore_selection(&selected);
+    }
+
     /// An object's × clicked: the shapes `idx` no longer go around it. It
     /// stays in the design as it is, one undo step.
     pub(crate) fn unlink_item(&mut self, idx: &[usize], item: &Item) {
-        let selected: Vec<usize> = self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
         let of: Vec<usize> =
             (0..self.ed.doc.shapes.len()).filter(|&i| item.uids.contains(&self.ed.doc.shapes[i].uid)).collect();
+        if let [i] = idx && self.ed.doc.shapes[*i].background {
+            self.change_background_links(of, false);
+            return;
+        }
+        let selected: Vec<_> = self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
         let mut followed = true;
         match self.structural(|d| {
             followed = d.unlink_from(idx, &of)?;
@@ -312,7 +400,60 @@ impl Studio {
 
 #[cfg(test)]
 mod tests {
-    use super::fitting;
+    use super::{Document, Studio, egui, fitting};
+    use egui_kittest::Harness;
+
+    fn large_design() -> Harness<'static, Studio> {
+        let mut studio = Studio::with_file(None, None);
+        let art: String = (0..128).map(|k| format!(
+            r#"<rect x="{}" y="{}" width="2" height="2"/>"#, 8 + (k % 16) * 5, 8 + (k / 16) * 5
+        )).collect();
+        let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">{art}</svg>"#);
+        let mut d = Document::from_svg(&svg, "test", None).unwrap();
+        d.settings.set_hoop(zigzag::hoop::Hoop::rect(100., 100.), None);
+        d.add_background(50., 10.).unwrap();
+        studio.set_document(d);
+        studio.set_selection(&[2]);
+        Harness::builder().build_ui_state(|ui, s: &mut Studio| s.finish_background_links(ui.ctx()), studio)
+    }
+
+    fn finish(h: &mut Harness<'static, Studio>) {
+        for _ in 0..500 {
+            h.run_steps(1);
+            if !h.state().previewing() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        panic!("Background edit did not finish");
+    }
+
+    #[test]
+    fn background_worker_preserves_selection_and_undo() {
+        let mut h = large_design();
+        h.state_mut().change_background_links(vec![1], false);
+        assert!(h.state().previewing());
+        finish(&mut h);
+        assert_eq!(h.state().ed.doc.background_linked(1), Some(false));
+        assert_eq!(h.state().sel_indices(), [2]);
+        assert!(h.state_mut().apply_history(zigzag::editor::History::Undo));
+        assert_eq!(h.state().ed.doc.background_linked(1), Some(true));
+    }
+
+    #[test]
+    fn background_worker_discards_cancelled_and_stale_results() {
+        let mut h = large_design();
+        h.state_mut().change_background_links(vec![1], false);
+        h.key_press(egui::Key::Escape);
+        h.run_steps(1);
+        assert!(!h.state().previewing());
+        assert_eq!(h.state().ed.doc.background_linked(1), Some(true));
+        h.state_mut().change_background_links(vec![1], false);
+        h.state_mut().ed.doc.shapes[2].color = [50, 60, 70];
+        finish(&mut h);
+        assert_eq!(h.state().ed.doc.shapes[2].color, [50, 60, 70]);
+        assert_eq!(h.state().ed.doc.background_linked(1), Some(true));
+    }
 
     #[test]
     fn as_many_buttons_as_fit_with_room_for_the_rest() {

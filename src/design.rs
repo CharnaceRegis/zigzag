@@ -3266,7 +3266,7 @@ fn satin_pieces_strip(
                     )
                 };
                 let rails: &Rails = &rails_cow;
-                let sewn_as = |rails: &Rails| {
+                let sewn_as = |rails: &Rails, padded: bool| {
                     let w = mean_width(rails);
                     // A column too wide for a stitch straight across is sewn
                     // in rows that turn with it (see `SatinParams::rows`): as
@@ -3286,7 +3286,7 @@ fn satin_pieces_strip(
                     SatinParams {
                         spacing: mm(spacing),
                         pull: mm(p.satin_pull(f)),
-                        underlay: p.satin_underlay_for(f, w / 10.0),
+                        underlay: p.column_underlay(f, w / 10.0, padded),
                         underlay_inset: mm(p.underlay_inset_mm()),
                         underlay_spacing: mm(p.underlay_spacing_mm(crate::params::defaults::ZIGZAG_SPACING_MM)),
                         run_len: mm(p.underlay_len_mm(defaults::SATIN_UNDERLAY_LEN_MM)),
@@ -3300,12 +3300,11 @@ fn satin_pieces_strip(
                         rows,
                     }
                 };
-                let sp = sewn_as(rails);
                 // 3D satin: smaller satins under it, plain and with even
                 // edges however it's sewn itself. (Under a multicolor one,
                 // all of them with its first thread.)
                 let padded_as = |rails: &Rails| {
-                    let sp = sewn_as(rails);
+                    let sp = sewn_as(rails, true);
                     let style = match sp.style {
                         satin::SatinStyle::SStitch => satin::SatinStyle::Plain,
                         style => style,
@@ -3330,6 +3329,7 @@ fn satin_pieces_strip(
                 } else {
                     Vec::new()
                 };
+                let sp = sewn_as(rails, !pads.is_empty());
                 let sew = |rails: &Rails, laps: &satin::Laps| {
                     let (plain, lapped, under) = satin::column_marked(rails, &sp, laps);
                     let Some(&next) = plain.first().filter(|_| !pads.is_empty()) else {
@@ -4301,7 +4301,8 @@ pub fn prong_side(shape: &Shape) -> ProngSide {
             let round: Vec<&(Polyline, bool)> = lines.iter().filter(|(l, c)| goes_round(l, *c)).collect();
             let rings: Vec<Polyline> = round.iter().map(|(l, _)| l.clone()).collect();
             match rings.first() {
-                Some(r) if !(shape.outline && round[0].1) && prongs_inward(&rings, FillRule::EvenOdd, r) < 0.0 => ProngSide::Outside,
+                Some(r) if !(shape.outline && round[0].1) && (prongs_inward(&rings, FillRule::EvenOdd, r) < 0.0)
+                    != (shape.params.prong_mirror == Some(true)) => ProngSide::Outside,
                 _ => ProngSide::Inside,
             }
         }
@@ -4363,6 +4364,8 @@ fn blanket_pieces(shape: &Shape, geometry: &Geometry) -> Vec<Piece> {
                 .map(|(k, (l, c))| {
                     let side = flip * if sided(l, *c) {
                         prongs_inward(&rings, FillRule::EvenOdd, l)
+                    } else if p.prong_mirror == Some(true) {
+                        -1.0
                     } else {
                         1.0
                     };

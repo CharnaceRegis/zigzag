@@ -636,6 +636,7 @@ pub struct DockUi {
     pub(crate) closed_blocks: std::collections::HashSet<String>,
     /// The objects the selected shape goes around, for its Linked row.
     pub(crate) linked: crate::linked_row::Found,
+    pub(crate) background_edit: Option<crate::linked_row::BackgroundEdit>,
     /// A layer's row the teacher is looking for (its object's uid, in the
     /// Sequence's list or in Layers', and when it was asked for): the list
     /// is scrolled to it, and a group or a color block it's under that's
@@ -5622,11 +5623,7 @@ impl Studio {
             }
         }
         if let Some((of, on)) = change_link {
-            let selected: Vec<_> = self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
-            if let Err(e) = self.structural(|d| d.link_to_background(&of, on)) {
-                self.ws.status = tr!("Couldn't change it: {error}", error = e);
-            }
-            self.restore_selection(&selected);
+            self.change_background_links(of, on);
         }
         if let Some((of, flag, others)) = flag_click {
             // Option-click: every other object instead (Illustrator's Hide

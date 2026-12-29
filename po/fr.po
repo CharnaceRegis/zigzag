@@ -3863,7 +3863,7 @@ msgstr "Outils Pipette"
 msgid "Type Tools"
 msgstr "Outils de texte"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "Annulé."
 

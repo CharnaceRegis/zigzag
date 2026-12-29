@@ -3863,7 +3863,7 @@ msgstr "আইড্রপার টুল"
 msgid "Type Tools"
 msgstr "টেক্সট টুল"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "বাতিল করা হয়েছে।"
 

@@ -121,7 +121,7 @@ const BY_HAND: &[(&str, &str)] = &[
     ("add_background", "**Object › Add Background**; its [[Edge margin]] and [[Gap]] are at the top of the **Stitch** panel. Click its border on the canvas to select it."),
     ("use_as_shape_around", "**Object › Use as Shape Around**, with a shape and the objects inside it selected; its [[Gap]] is at the top of the **Stitch** panel."),
     ("add_shape_around", "**Object › Add Shape Around**, with the objects selected; its [[Distance]], [[Inside]] and [[Gap]] are at the top of the **Stitch** panel."),
-    ("unlink_shape", "**Object › Unlink Shape**, with the shape selected."),
+    ("unlink_shape", "**Object › Unlink Shape**, with the shape selected. For individual sources, click × on each object in the Stitch panel’s [[Linked]] row."),
     ("add_applique_around", "**Stitch › Appliqué › Add Appliqué Around**, with the design selected; how far it goes is [[Distance]], in the **Stitch** panel."),
     ("add_basting_box", "**Stitch › Add Basting Box**. Chosen again after the design changes, it fits the box to it. It's an object in **Layers** like any other: drag its handles to size it, set its [[Length]] in the **Stitch** panel, or delete it."),
     ("break_apart_applique", "**Stitch › Appliqué › Break Apart Appliqué**, with the appliqué selected; with several selected, **Stitch › Appliqué › Sew Appliqué Steps Together › All Fabric at Once** sews every placement line, then every tack-down, then every cover; **Stitch › Appliqué › Sew Appliqué Steps Together › One Piece at a Time** stops after each tack-down too (or, for pieces with none, after each cover but the last), for fabric laid down a piece at a time."),
@@ -690,6 +690,7 @@ mod tests {
     fn every_panel_row_named_is_a_label_in_the_panels() {
         let panels = concat!(
             include_str!("dock.rs"),
+            include_str!("linked_row.rs"),
             include_str!("pads.rs"),
             include_str!("patterns.rs"),
             include_str!("widgets.rs")

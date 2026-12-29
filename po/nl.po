@@ -3863,7 +3863,7 @@ msgstr "Pipetgereedschap"
 msgid "Type Tools"
 msgstr "Tekstgereedschap"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "Geannuleerd."
 

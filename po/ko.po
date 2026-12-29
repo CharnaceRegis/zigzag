@@ -3815,7 +3815,7 @@ msgstr "스포이드 도구"
 msgid "Type Tools"
 msgstr "문자 도구"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "취소했습니다."
 

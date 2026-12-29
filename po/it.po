@@ -3863,7 +3863,7 @@ msgstr "Strumenti contagocce"
 msgid "Type Tools"
 msgstr "Strumenti testo"
 
-#: src/editor/tools/view_tools.rs
+#: src/editor/tools/view_tools.rs src/studio/linked_row.rs
 msgid "Cancelled."
 msgstr "Annullato."
 

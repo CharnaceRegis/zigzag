@@ -10,6 +10,7 @@ mod models;
 use crate::agent_turn::{self, Turn};
 use crate::app::Studio;
 use crate::icons::{self, Icon};
+use crate::review::SentNotes;
 use crate::theme::{pal_ui, space};
 use eframe::egui::{self, Color32, Key, Pos2, Rect, Sense, Stroke, Vec2};
 use models::{Catalog, ModelInfo};
@@ -570,12 +571,12 @@ const NEWS_KEPT: usize = 3;
 pub(crate) struct Submitted {
     pub(crate) text: String,
     images: Vec<PathBuf>,
-    notes: bool,
+    notes: Option<SentNotes>,
 }
 
 impl From<&str> for Submitted {
     fn from(text: &str) -> Self {
-        Self { text: text.into(), notes: true, ..Default::default() }
+        Self { text: text.into(), notes: Some(SentNotes::default()), ..Default::default() }
     }
 }
 
@@ -588,7 +589,9 @@ impl Submitted {
             self.text.push_str(&next.text);
         }
         self.images.extend(next.images);
-        self.notes |= next.notes;
+        if let Some(more) = next.notes && self.notes.as_ref().is_none_or(|sent| more.at >= sent.at) {
+            self.notes = Some(more);
+        }
     }
 }
 
@@ -1822,7 +1825,7 @@ impl AgentState {
         self.work = Default::default();
     }
 
-    fn take_message(&mut self, notes: bool) -> Submitted {
+    fn take_message(&mut self, notes: Option<SentNotes>) -> Submitted {
         Submitted {
             text: std::mem::take(&mut self.prompt),
             images: std::mem::take(&mut self.attach),
@@ -1830,8 +1833,8 @@ impl AgentState {
         }
     }
 
-    fn queue_prompt(&mut self, notes: bool) {
-        if !self.prompt.trim().is_empty() || !self.attach.is_empty() {
+    fn queue_prompt(&mut self, notes: Option<SentNotes>) {
+        if !self.prompt.trim().is_empty() || !self.attach.is_empty() || notes.as_ref().is_some_and(|n| !n.text.is_empty()) {
             let mut msg = self.take_message(notes);
             msg.text = msg.text.trim().to_string();
             self.queued.push(msg);
@@ -1847,7 +1850,7 @@ impl AgentState {
     }
 
     fn restore_message(&mut self, mut message: Submitted) {
-        message.append(self.take_message(false));
+        message.append(self.take_message(None));
         self.prompt = message.text;
         self.attach = message.images;
     }
@@ -3535,7 +3538,7 @@ impl Studio {
             }
         }
         let stopped = std::mem::take(&mut self.agent.stopped);
-        if stopped && self.review.queued == Some(self.session.rec) {
+        if stopped && self.review.queued_for(self.session.rec).is_some() {
             self.review.queued = None;
         }
         if self.take_attached() {
@@ -3616,7 +3619,7 @@ impl Studio {
         let here = self.session.rec;
         self.agent.held.as_ref().is_some_and(|(rec, _)| *rec == here)
             || self.agent.fix_held == Some(here)
-            || ((!self.agent.queued.is_empty() || self.review.queued == Some(here)) && !self.agent.running())
+            || ((!self.agent.queued.is_empty() || self.review.queued_for(here).is_some()) && !self.agent.running())
     }
 
     /// Whether an agent turn is running, finishing or about to start, so
@@ -3683,16 +3686,16 @@ impl Studio {
     /// Send a captured message while leaving the composer, including any
     /// later attachments, entirely with the next draft.
     fn send_submitted(&mut self, ctx: &egui::Context, message: Submitted, retry: bool) -> bool {
-        let draft = self.agent.take_message(false);
+        let draft = self.agent.take_message(None);
         self.agent.prompt = message.text;
         self.agent.attach = message.images;
-        self.agent_send_with(ctx, message.notes);
+        self.send_captured(ctx, message.notes);
         let sent = self.agent.running() || self.agent.held.is_some();
         if sent || !retry {
             self.agent.prompt = draft.text;
             self.agent.attach = draft.images;
         } else {
-            let mut failed = self.agent.take_message(false);
+            let mut failed = self.agent.take_message(None);
             failed.append(draft);
             self.agent.prompt = failed.text;
             self.agent.attach = failed.images;
@@ -3702,7 +3705,12 @@ impl Studio {
 
     /// A command, lesson question or canvas note has no panel attachments.
     pub(crate) fn send_separate(&mut self, ctx: &egui::Context, text: String, notes: bool) -> bool {
+        let notes = notes.then(|| self.review.capture(self.session.rec));
         self.send_submitted(ctx, Submitted { text, notes, ..Default::default() }, false)
+    }
+
+    pub(crate) fn send_captured_notes(&mut self, ctx: &egui::Context, notes: SentNotes) {
+        self.send_submitted(ctx, Submitted { notes: Some(notes), ..Default::default() }, false);
     }
 
     fn send_queued(&mut self, ctx: &egui::Context) {
@@ -3727,7 +3735,9 @@ impl Studio {
             return;
         }
         let mut message = self.agent.queued.remove(k);
-        message.notes &= notes;
+        if !notes {
+            message.notes = None;
+        }
         // (Waiting to start, not started: it just goes first.)
         if self.agent.deferred.is_some() {
             self.agent.queued.insert(0, message);
@@ -4866,10 +4876,10 @@ impl Studio {
             return;
         }
         if (self.agent.held.is_some() || (self.ed.planner.pending && !self.agent.queued.is_empty())) && !self.prompt_is_slash() {
-            self.agent.queue_prompt(true);
+            self.agent.queue_prompt(Some(self.review.capture(self.session.rec)));
             return;
         }
-        self.agent_send_with(ctx, true);
+        self.send_captured(ctx, Some(self.review.capture(self.session.rec)));
     }
 
     /// What's in the prompt box is a slash command: it runs here.
@@ -4916,9 +4926,8 @@ impl Studio {
         self.ed.selected_names()
     }
 
-    /// Send the prompt, with the canvas's notes or (`notes` false) on its
-    /// own, the notes left open for a later message.
-    pub(crate) fn agent_send_with(&mut self, ctx: &egui::Context, notes: bool) {
+    /// None leaves all canvas notes open for a later message.
+    fn send_captured(&mut self, ctx: &egui::Context, mut notes: Option<SentNotes>) {
         if !self.ai() {
             return;
         }
@@ -4927,7 +4936,13 @@ impl Studio {
             return;
         }
         let here = self.session.rec;
-        let has_notes = notes && self.review.pending(here) > 0;
+        // A separate, explicit Send Notes can go with the waiting message.
+        if let (Some(sent), Some(more)) = (&mut notes, self.review.queued_for(here)) && more.at > sent.at {
+            sent.clone_from(more);
+        }
+        let has_notes = notes.as_ref().is_some_and(|sent| {
+            self.review.live(here).any(|n| sent.text.contains_key(&n.id) && n.state == crate::review::NoteState::Open)
+        });
         // A slash command runs here (it isn't sent), even while the agent works.
         if self.prompt_is_slash() {
             let text = self.agent.prompt.clone();
@@ -4982,8 +4997,8 @@ impl Studio {
             self.prefs.teaching || lesson.is_some() || crate::teach::asks_to_be_taught(&self.agent.prompt)
         });
         let role = if teaching { Role::Teacher } else { Role::Work };
-        let (shown, mut extra) = if notes {
-            self.notes_for_prompt(role)
+        let (shown, mut extra) = if let Some(sent) = &notes {
+            self.submitted_notes(role, sent)
         } else {
             (Vec::new(), String::new())
         };
@@ -5073,8 +5088,8 @@ impl Studio {
         if self.agent.running() {
             self.review.chose = self.review.chose.take().filter(|(tab, _)| *tab != here);
             self.agent.turn_prompt = (!prompt.is_empty()).then(|| prompt.clone());
-            if notes {
-                self.begin_turn(prompt, start);
+            if let Some(sent) = &notes {
+                self.begin_with_notes(prompt, start, sent);
             } else {
                 self.begin_turn_without_notes(prompt, start);
             }
@@ -7583,7 +7598,7 @@ mod tests {
         let mut a = AgentState::default();
         a.prompt = "queued".into();
         a.attach.push("first.png".into());
-        a.queue_prompt(true);
+        a.queue_prompt(Some(SentNotes::default()));
         assert!(a.attach.is_empty());
         let mut tab = Chat::default();
         a.swap_chat(&mut tab);
@@ -7711,6 +7726,69 @@ mod tests {
         assert_eq!(h.state().agent.prompt, "half a thought");
         h.state_mut().agent.stop();
         unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn later_note_stays_out_of_a_held_prompt() {
+        let (_env, mut h) = turn_ends_while_planning(&[], "first message");
+        let ctx = h.ctx.clone();
+        h.state_mut().agent_send(&ctx);
+        assert!(h.state().agent.held.is_some());
+        pin(h.state_mut(), "private work in progress");
+        h.state_mut().review.editing = h.state().review.notes.last().map(|n| n.id);
+        h.state_mut().ed.planner.pending = false;
+        let messages = sent(&mut h, 1);
+        let leaked = h.state().agent.log.iter().any(|e| {
+            matches!(e, Entry::Notes(notes) if notes.iter().any(|s| s.contains("private work in progress")))
+        });
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        assert_eq!(messages, ["first message"]);
+        assert!(!leaked, "the earlier send included a comment still being typed");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn editing_a_note_after_send_keeps_the_new_revision_open() {
+        let (_env, mut h) = turn_ends_while_planning(&[], "first message");
+        let ctx = h.ctx.clone();
+        pin(h.state_mut(), "original");
+        h.state_mut().agent_send(&ctx);
+        h.state_mut().review.notes.last_mut().unwrap().text = "revision".into();
+        h.state_mut().ed.planner.pending = false;
+        let messages = sent(&mut h, 1);
+        let shown = h.state().agent.log.iter().find_map(|e| match e {
+            Entry::Notes(notes) => Some(notes.join(" ")),
+            _ => None,
+        });
+        let pending = h.state().review.pending(h.state().session.rec);
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        assert_eq!(messages, ["first message"]);
+        let shown = shown.unwrap();
+        assert!(shown.contains("original") && !shown.contains("revision"));
+        assert_eq!(pending, 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_panel_send_after_send_notes_uses_the_latest_submitted_revision() {
+        let (_env, mut h) = turn_ends_while_planning(&[], "first message");
+        let ctx = h.ctx.clone();
+        pin(h.state_mut(), "earlier");
+        h.state_mut().send_notes(&ctx);
+        h.state_mut().review.notes.last_mut().unwrap().text = "later".into();
+        h.state_mut().agent_send(&ctx);
+        h.state_mut().ed.planner.pending = false;
+        let messages = sent(&mut h, 1);
+        let sent_later = h.state().agent.log.iter().any(|e| {
+            matches!(e, Entry::Notes(notes) if notes.iter().any(|s| s.contains("later")))
+        });
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        assert_eq!(messages, ["first message"]);
+        assert!(sent_later);
     }
 
     /// A comment pinned on the canvas, written and not sent yet.
@@ -8980,7 +9058,7 @@ mod tests {
             s.agent.log = vec![Entry::You("a star".into()), Entry::Done("ok".into())];
             if case == "comment" {
                 pin(s, "rounder here");
-                s.review.queued = Some(s.session.rec);
+                s.review.queued = Some((s.session.rec, s.review.capture(s.session.rec)));
             } else {
                 s.agent.queued = vec!["now a moon".into()];
             }
