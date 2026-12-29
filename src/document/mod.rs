@@ -51,7 +51,7 @@ pub mod ways;
 pub use stitch_trace::{Apart, CELL as TRACE_CELL, Doubt, Needle, Picture, Reading, SeenText, SewnAs, SewnText, StitchReader, StitchTrace, TextReader, TextReaders, TracedRun, TracedText, differing_cells};
 pub use stitches::NoStitchEdit;
 pub use applique::Sewn;
-pub use around::{Around, BACKGROUND_GAP, BACKGROUND_MARGIN, BAND as AROUND_BAND, Link, around_path, grown};
+pub use around::{Around, BACKGROUND_GAP, BACKGROUND_MARGIN, BAND as AROUND_BAND, Fit, Link, around_path, grown};
 pub use basting::Basting;
 pub use build::Face;
 pub use bucket::enclosed;

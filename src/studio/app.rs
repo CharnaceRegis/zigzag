@@ -72,6 +72,8 @@ pub struct Studio {
     /// Tool group flyouts and torn-off toolbars.
     pub(crate) flyouts: crate::flyout::Flyouts,
     pub(crate) palettes: crate::palettes::Palettes,
+    /// The shapes kept between designs (Window › Library).
+    pub(crate) shapes: crate::shape_library::ShapeLibrary,
     /// File › Open Recent (see `recent.rs`).
     pub(crate) recent: crate::recent::Recent,
     /// The open documents' files as last read or written.
@@ -300,6 +302,10 @@ impl Studio {
         let resume = s.restore_sent() && s.session.resume_skitch;
         s.dock = crate::dock::DockState::load();
         s.palettes = crate::palettes::Palettes::load();
+        s.shapes = crate::shape_library::ShapeLibrary::load();
+        if let Some(e) = s.shapes.unread.take() {
+            s.ws.status = tr!("Couldn't read the library: {error}", error = e);
+        }
         // (Read after the session's tabs came back, which aren't newly
         // opened; the files this launch asked for are.)
         s.recent = crate::recent::Recent::load();
@@ -943,6 +949,7 @@ impl Studio {
             fetching: Vec::new(),
             flyouts: Default::default(),
             palettes: Default::default(),
+            shapes: Default::default(),
             recent: Default::default(),
             on_disk: Default::default(),
             prefs: Default::default(),
@@ -1856,7 +1863,7 @@ impl Studio {
                     } else if kind == Kind::Motif && p.motif.is_none() {
                         let pattern = d.settings.patterns.last()
                             .unwrap_or(&zigzag::document::patterns::STARTERS[0]);
-                        pattern.apply(p, false);
+                        pattern.apply(p);
                     }
                     if kind != Kind::Satin && kind != Kind::Skip {
                         d.shapes[i].satin_guides = None;
@@ -2325,6 +2332,7 @@ impl eframe::App for Studio {
         }
         // Quitting from the menu bar ends the app without a closing frame.
         self.flush_session();
+        self.shapes.finish();
         if let Some(g) = &self.gpu {
             g.borrow_mut().destroy();
         }
@@ -3128,6 +3136,8 @@ impl Studio {
         crate::profile::mark("canvas");
         self.floating_panels(&ctx);
         self.torn_toolbars(&ctx);
+        self.library_drag(&ctx);
+        self.library_saved(&ctx);
         self.panel_drag(&ctx);
         if self.lettering.explorer.is_none() {
             self.text_window(&ctx);
@@ -3161,6 +3171,7 @@ impl Studio {
         self.shape_window(&ctx);
         self.guide_window(&ctx);
         self.pattern_window(&ctx);
+        self.library_delete_window(&ctx);
         self.rotate_window(&ctx);
         self.trace_window(&ctx);
         self.template_window(&ctx);
@@ -4488,6 +4499,7 @@ pub(crate) enum Setting {
     Colors,
     Sett,
     Cell,
+    CrossTimes,
     Fade,
     Stagger,
     Randomness,
@@ -4519,6 +4531,9 @@ pub(crate) enum Setting {
     Motif,
     Tile,
     Layout,
+    PatternAlign,
+    OffsetX,
+    OffsetY,
     OnlyPattern,
     Contrast,
     Sews,
@@ -4527,7 +4542,7 @@ pub(crate) enum Setting {
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 66] = [
+    pub(crate) const ALL: [Setting; 70] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
@@ -4558,6 +4573,7 @@ impl Setting {
         Setting::Colors,
         Setting::Sett,
         Setting::Cell,
+        Setting::CrossTimes,
         Setting::Fade,
         Setting::Stagger,
         Setting::Randomness,
@@ -4589,6 +4605,9 @@ impl Setting {
         Setting::Motif,
         Setting::Tile,
         Setting::Layout,
+        Setting::PatternAlign,
+        Setting::OffsetX,
+        Setting::OffsetY,
         Setting::OnlyPattern,
         Setting::Contrast,
         Setting::Sews,
@@ -4712,10 +4731,9 @@ impl Setting {
             Setting::Sett => {
                 kind == Kind::Tartan && p.tartan_sett(a.color) != q.tartan_sett(b.color)
             }
-            Setting::Cell => {
-                let cell = defaults::CROSS_CELL;
-                p.cell.unwrap_or(cell) != q.cell.unwrap_or(cell)
-            }
+            // (To what the panel shows of it.)
+            Setting::Cell => (p.cross_cell() - q.cross_cell()).abs() >= 0.005,
+            Setting::CrossTimes => kind == Kind::Cross && p.cross_times() != q.cross_times(),
             // (Set in the thread picker, but one that opens up has no underlay.)
             Setting::Fade => p.fill_opens() != q.fill_opens(),
             Setting::Stagger => p.fill_texture().stagger != q.fill_texture().stagger,
@@ -4815,6 +4833,15 @@ impl Setting {
             Setting::Layout => {
                 both(&|s| s.params.motif.is_some())
                     && p.layout.unwrap_or_default() != q.layout.unwrap_or_default()
+            }
+            Setting::PatternAlign => {
+                both(&|s| s.params.motif.is_some()) && p.pattern_align() != q.pattern_align()
+            }
+            Setting::OffsetX => {
+                both(&|s| s.params.motif.is_some()) && p.pattern_offset().0 != q.pattern_offset().0
+            }
+            Setting::OffsetY => {
+                both(&|s| s.params.motif.is_some()) && p.pattern_offset().1 != q.pattern_offset().1
             }
             Setting::OnlyPattern => {
                 both(&|s| s.params.motif.is_some())
@@ -4978,7 +5005,7 @@ pub(crate) fn share_changes_with(
         short_stitches: ShortStitches, split: Split, split_random: SplitRandom, lean: Lean, even: Even, rows: Rows, rings: Rings,
         edge_a: EdgeA, edge_b: EdgeB, ripple_lines: RippleRows, ripple_reverse: RippleReverse,
         sequence: Sequence, back: Back,
-        style: Style, colors: Colors, sett: Sett, cell: Cell, fade: Fade,
+        style: Style, colors: Colors, sett: Sett, times: CrossTimes, fade: Fade,
         stagger: Stagger, randomness: Randomness, feather: Feather, feather_side: FeatherSide,
         feather_position: FeatherPosition,
         contrast: Contrast, dark: Sews, no_background: Background, tolerance: Tolerance,
@@ -4992,6 +5019,10 @@ pub(crate) fn share_changes_with(
         p.set_spiral(now.spiral == Some(true));
     } else {
         share!(follow: Follow, from: From);
+    }
+    // (Cells laid out with one of them are its own; a size set is all of theirs.)
+    if (now.cell, now.grid) != (was.cell, was.grid) || set == Some(Setting::Cell) {
+        p.set_cross_cell(now.grid.map(|_| now.cross_cell()).or(now.cell));
     }
     // (A line drawn across it for its rows to follow is each one's own;
     // an angle set in its place is all of theirs.)
@@ -5056,7 +5087,18 @@ pub(crate) fn share_changes_with(
         } else {
             share!(tile: Tile, layout: Layout);
         }
-        share!(only_pattern: OnlyPattern);
+        share!(align: PatternAlign, only_pattern: OnlyPattern);
+        // (Across and down apart: setting one leaves each its own other.)
+        let ((nx, ny), (wx, wy), mut at) = (now.pattern_offset(), was.pattern_offset(), p.pattern_offset());
+        if nx != wx || set == Some(Setting::OffsetX) {
+            at.0 = nx;
+        }
+        if ny != wy || set == Some(Setting::OffsetY) {
+            at.1 = ny;
+        }
+        if at != p.pattern_offset() {
+            p.offset = (at != (0.0, 0.0)).then_some(at);
+        }
     }
 }
 
@@ -7826,6 +7868,11 @@ pub(crate) mod tests {
             (S::Underlay, &satin, Params { satin_underlay: Some(1), ..satin.clone() }),
             (S::Underlay, &satin, Params { underlay: Some(false), ..satin.clone() }),
             (S::Motif, &fill, motif.clone()),
+            (S::PatternAlign, &motif, Params {
+                align: Some(zigzag::stitch::motif::Align::Shape), ..motif.clone()
+            }),
+            (S::OffsetX, &motif, Params { offset: Some((1.5, 0.0)), ..motif.clone() }),
+            (S::OffsetY, &motif, Params { offset: Some((0.0, -1.5)), ..motif.clone() }),
             (S::Tile, &motif, Params { tile: Some((5.0, 5.0)), ..motif.clone() }),
             (S::Border, &satin, border.clone()),
             (S::Width, &border, Params { width: Some(5.5), ..border.clone() }),
@@ -7865,6 +7912,7 @@ pub(crate) mod tests {
             (S::BlanketPasses, &of(Kind::Blanket), Params { blanket_passes: Some(3), ..of(Kind::Blanket) }),
             (S::BlanketPitch, &of(Kind::Blanket), Params { blanket_pitch: Some(1.5), ..of(Kind::Blanket) }),
             (S::Cell, &of(Kind::Cross), Params { cell: Some(4.5), ..of(Kind::Cross) }),
+            (S::CrossTimes, &of(Kind::Cross), Params { times: Some(2), ..of(Kind::Cross) }),
             (
                 S::Sett,
                 &of(Kind::Tartan),

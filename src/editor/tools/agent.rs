@@ -845,6 +845,7 @@ pub fn with_more_props(mut tool: Value) -> Value {
     let satins = json!({
         "satin_directions_mm": { "type": ["array", "null"], "maxItems": 64, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }, "description": "Satin on a filled shape: which way its stitches lie (the Stitch Direction lines). Lines [[[x1, y1], [x2, y2]], …] in mm from the hoop center, each drawn right across the column along a stitch; the stitches turn smoothly from one to the next. For stitches that stay parallel all along a column, draw one near each end as well as one in the middle: a single line lets them fan out toward the ends. In place of the ones it has; null or []: ZigZag chooses again. get_design lists the ones set." },
         "satin_breaks_mm": { "type": ["array", "null"], "maxItems": 64, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }, "description": "Satin on a filled shape: where it breaks into separate columns (Virtual Divisions). Lines [[[x1, y1], [x2, y2]], …] in mm from the hoop center, each right across the shape from edge to edge (its ends go to the outline). A part between breaks is a column of its own, with a direction of its own: give one for each in satin_directions_mm, or it follows the stitches there now. In place of the ones it has; null or []: ZigZag chooses again." },
+        "cross_times": { "type": ["integer", "null"], "description": "Cross stitch: how many times each cross is sewn (1 to 3), for a bolder one. Default 1." },
         "satin_style": { "type": ["string", "null"], "enum": ["satin", "s", "zigzag", null], "description": "The pattern a satin's stitches make: satin (the default; null puts it back), each stitch straight across; s, each split into a shallow S, a curvy, less shiny texture; zigzag, a light, open column." },
         "satin_threads": { "type": ["array", "null"], "minItems": 2, "maxItems": 4, "items": { "type": "string" }, "description": "Satin in several threads: two to four colors #rrggbb, a strip of the column each, side by side across its width. Null: one thread, the object's color." },
     });
@@ -887,6 +888,8 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "background_linked": { "type": "boolean", "description": "On a sewn layer with a Background, false removes its Background gap and true restores it. Remove overlaps still applies to dense fills. Leaves other links in place." },
         "background_margin_mm": { "type": "number", "description": "For the Background (add_background): how far in from the hoop's edge it stops, mm (0 to 50)." },
         "around_gap_mm": { "type": ["number", "null"], "description": "For a shape made by add_shape_around (or use_as_shape_around, or the Background) that follows its objects: they're cut out of it with this much room round them, mm (0 to 20: 0 cuts right along them; a gap within 0.1 mm of its distance takes the distance out with it). null: it's filled under them too (not for use_as_shape_around's, which would then go around nothing)." },
+        "around_joined": { "type": ["boolean", "null"], "description": "For a shape made by add_shape_around or add_applique_around that follows its objects: true, objects too far apart for one outline are joined by bridges (each half as wide as the narrower of the two pieces it joins, the nearest two first), so it's one piece; false or null: a piece round each (the default)." },
+        "around_smoothness_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100, "description": "For the same shapes: how far the edge runs past the hollows between the objects. 0 (the default; null puts it back) follows each of them; about 60 with around_joined suits a patch; 100 is straight from one outermost point to the next, like a rubber band. Never nearer the objects than its distance." },
         "applique_distance_mm": { "type": ["number", "null"], "description": "How far an appliqué made by add_applique_around reaches past the design it's under, mm (0.5 to 30; null: 3, the usual). It's drawn again from the design's outline as it was then, so it can go in as well as out. Only for one whose own outline hasn't been changed since (get_design shows the setting then)." },
         "padding_layers": { "type": ["integer", "null"], "minimum": 0, "maximum": 3, "description": "3D (raised) satin: how many smaller satins are sewn under this one, smallest first, so it bulges: a teddy bear's eye, pupil, nose or mouth. They follow the object when it's moved or reshaped and need no objects of their own. 2 suits a satin 4 to 7 mm wide; 3 can pile up too much thread (measure_stitching or the design's issues say so). A layer that would be under 1 mm wide is left out. 0 or null: none." },
         "padding_step_percent": { "type": ["number", "null"], "minimum": 50, "maximum": 85, "description": "How big each of a satin's padding_layers is against the one above it, percent (null: 66). 66 with 2 layers: 66% and 44% of the satin's width. Closer to 85 is fuller and steeper at the edges, with more thread piled up." },
@@ -899,6 +902,8 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "satin_position_pct": { "type": ["number", "null"], "description": "Where a satin stroke or border sits on its line, 0 to 100: 0 all outside the edge, 50 centered on it (the default; null puts it back), 100 all inside. On a closed shape or a border, 100 is always inside. On an open line, 100 is left of the way it runs from its start to its end (a line drawn left to right goes up), and 100 − x puts it on the other side. An appliqué's cover takes it too, held to 25 to 75 (less on a cover under 3 mm wide) so it always covers the fabric's raw edge and the tack-down, which stay on the edge; get_design gives the position it's sewn at. A satin between two rails, and the columns of a filled shape, aren't moved by it." },
         "tile_mm": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "The motif's tile [width, height] in mm: how far apart its copies are (2 to 50). Null: the motif's own size, so copies touch." },
         "layout": { "type": ["string", "null"], "enum": ["grid", "brick", "brickcol", "hex", "hexcol", null], "description": "How the motif's tiles are laid out: grid, brick (every other row shifted half a tile; the default), brickcol (columns shifted), hex or hexcol." },
+        "motif_align": { "type": ["string", "null"], "enum": ["shape", "page", null], "description": "What a motif's copies are lined up with. shape: the object's top-left corner, so whole copies start at its edges (what an object given its first motif gets). page (null): the page's corner, so objects drawn together share one pattern, as cut from one cloth. For a fill's texture and for kind motif." },
+        "motif_offset_mm": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "How far a motif's copies are moved from what they're lined up with (motif_align), [right, down] in mm (-50 to 50; PE-Design's H-Offset and V-Offset). Null: not moved." },
         "pattern_only": { "type": ["boolean", "null"], "description": "On a fill with a motif: needle points only where the motif is, and where a stitch would be longer than length_mm without one (12 unless it's set, the longest machines take). The motif shows clearly, in long loose stitches that can snag: lower length_mm to shorten them. Off (the default): the fill's own needle points too." },
         "direction_mm": { "description": "Fill: a direction line its rows follow instead of one angle (along a leaf, round a bend, in waves): the points [[x, y], …] (mm from the hoop center) of a line laid across or along the fill, two to 64 of them; a point it curves through is [x, y, in_x, in_y, out_x, out_y], its two handles each from the point. The rows lie along the line where it passes and turn with it. Two plain points are just an angle. \"follow\": the line is laid down the middle of the shape, end to end, so the rows run the way the shape does (Follow Shape; not for a ring, which has no ends). \"arc\", \"peak\" or \"wave\": a line of that shape laid across the fill at its angle, from side to side through its middle, so its rows run in arcs (an arc of a circle, as far round as its rows follow, up to half a circle), chevrons or an S; the same again on that fill lays it the other way (the Stitch panel's Arc, Peak and Wave). [] or null: no line, rows straight at the fill's angle (Straight there). get_design gives a fill's line back as `direction_mm`.", "oneOf": [{ "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 6 }, "maxItems": 64 }, { "type": "string", "enum": ["follow", "arc", "peak", "wave"] }, { "type": "null" }] },
         "contour_corners": { "type": ["string", "null"], "enum": ["round", "sharp", null], "description": "Contour that follows the shape or echoes, in even rows: how they pass a corner into the shape, as at the top of a heart (for echo, a corner of the hole they go round): round it in a curve, or with a sharp corner of their own (which may divide a spiral, a heart into two). Null: round where the corner is sharper than square; for echo, round." },
@@ -978,6 +983,15 @@ fn around_mm(args: &Value, key: &str, applique: bool) -> Result<Option<f64>, Str
     }
 }
 
+/// How closely a shape follows the design it's around, as agents read it:
+/// nothing for one that has an edge of its own.
+fn fit_settings(a: &crate::document::Around, settings: &mut serde_json::Map<String, Value>) {
+    if a.fits() {
+        settings.insert("around_joined".into(), json!(a.fit.joined));
+        settings.insert("around_smoothness_pct".into(), json!(a.fit.smooth));
+    }
+}
+
 /// The gap a shape put around a design leaves round it (mm), as `key`
 /// says: null, filled (no gap); left out, as it is.
 fn gap_mm(args: &Value, key: &str) -> Result<Option<Option<f64>>, String> {
@@ -1038,6 +1052,7 @@ pub fn is_read_only_tool(name: &str) -> bool {
             | "list_machines"
             | "gui_guide"
             | "list_fonts"
+            | "list_library"
             | "render_preview"
             | "get_annotations"
             | "check_design"
@@ -1184,6 +1199,7 @@ impl Workspace {
                 settings.insert("around_distance_mm".into(), json!((a.by * 10.0).round() / 100.0));
             }
             settings.insert("around_gap_mm".into(), json!(a.gap.map(|g| (g * 10.0).round() / 100.0)));
+            fit_settings(a, &mut settings);
         }
         match kind {
             Kind::Fill => {
@@ -1435,6 +1451,7 @@ impl Workspace {
                     if a.linked && a.gap.is_some() {
                         settings.insert("around_gap_mm".into(), json!(a.gap.map(|g| (g * 10.0).round() / 100.0)));
                     }
+                    fit_settings(a, &mut settings);
                 }
                 if cover == crate::params::AppliqueCover::Satin {
                     settings.insert("spacing_mm".into(), json!(p.satin_spacing(&f)));
@@ -1491,7 +1508,8 @@ impl Workspace {
                 settings.insert("ripple_reverse".into(), json!(p.ripple_reverse.unwrap_or(false)));
             }
             Kind::Cross => {
-                settings.insert("cell_mm".into(), json!(p.cross_cell()));
+                settings.insert("cell_mm".into(), json!((p.cross_cell() * 100.0).round() / 100.0));
+                settings.insert("cross_times".into(), json!(p.cross_times()));
             }
             Kind::Tartan => {
                 settings.insert(
@@ -1529,6 +1547,10 @@ impl Workspace {
                 "layout".into(),
                 json!(p.layout.unwrap_or_default().name()),
             );
+            settings.insert("motif_align".into(), json!(p.pattern_align().name()));
+            if p.pattern_offset() != (0.0, 0.0) {
+                settings.insert("motif_offset_mm".into(), json!(p.pattern_offset()));
+            }
             if kind == Kind::Fill {
                 settings.insert("pattern_only".into(), json!(p.pattern_only()));
             }
@@ -2338,9 +2360,11 @@ impl Workspace {
             width_mm: num("width_mm").unwrap_or_else(|| (hw * 0.8).min(hh * 0.8 / aspect)),
             ..Default::default()
         };
+        let crossed = args.get("cross_stitch").and_then(Value::as_bool).unwrap_or(false);
         if let Some(n) = args.get("colors").and_then(Value::as_u64) {
-            if !(2..=10).contains(&n) {
-                return Err("colors must be 2–10 (or leave it out to find them)".into());
+            let most = if crossed { 20 } else { 10 };
+            if !(2..=most).contains(&n) {
+                return Err(format!("colors must be 2–{most} (or leave it out to find them)"));
             }
             o.colors = n as u32;
         }
@@ -2407,10 +2431,34 @@ impl Workspace {
         let threads_before: Vec<[u8; 3]> = ed.doc.threads().into_iter().map(|t| t.0).collect();
         // (The plan is up to date when a call begins.)
         let trims_before = ed.design.trim_count();
-        let t = crate::trace::trace(&image, &o).map_err(|e| format!("{e:#}"))?;
-        if t.shapes + t.lines == 0 && t.left_out > 0 {
-            return Err("everything in the picture is within fabric_tolerance of fabric_color, so there is nothing to sew: lower fabric_tolerance or give another fabric_color".into());
-        }
+        // (What's made, its colors, and how.)
+        let (svg, colors, method, crosses) = if crossed {
+            use crate::trace::cross::{CELL_MM, CrossOptions, SPECKS, cross};
+            let whole = |k: &str, range: std::ops::RangeInclusive<u32>, default: u32| {
+                num(k).map_or(default, |v| v.round().clamp(f64::from(*range.start()), f64::from(*range.end())) as u32)
+            };
+            let c = CrossOptions {
+                colors: o.colors,
+                width_mm: o.width_mm,
+                cell_mm: num("cross_mm").map_or(2.0, |v| v.clamp(*CELL_MM.start(), *CELL_MM.end())),
+                specks: whole("cross_specks", SPECKS, 3),
+                remove_background: o.remove_background,
+                times: whole("cross_times", 1..=3, 1),
+                threads: if o.threads.is_empty() { o.palette.clone() } else { o.threads.clone() },
+                ..Default::default()
+            };
+            let c = cross(&image, &c).map_err(|e| format!("{e:#}"))?;
+            if c.crosses() == 0 {
+                return Err("nothing of the picture is left to sew (try remove_background false, or smaller crosses)".into());
+            }
+            (c.svg(), c.sewn(), "cross stitch".to_string(), Some(json!({ "across": c.cols, "down": c.rows, "sewn": c.crosses() })))
+        } else {
+            let t = crate::trace::trace(&image, &o).map_err(|e| format!("{e:#}"))?;
+            if t.shapes + t.lines == 0 && t.left_out > 0 {
+                return Err("everything in the picture is within fabric_tolerance of fabric_color, so there is nothing to sew: lower fabric_tolerance or give another fabric_color".into());
+            }
+            (t.svg, t.colors, t.method.to_string(), None)
+        };
         let replace = args
             .get("replace")
             .and_then(Value::as_bool)
@@ -2427,7 +2475,7 @@ impl Workspace {
                 // machine and the rest stay.
                 empty_for_the_same_job(d);
             }
-            added = d.add_svg(&t.svg, place)?;
+            added = d.add_svg(&svg, place)?;
             Ok(())
         })
         .map_err(|e| format!("{e:#}"))?;
@@ -2443,16 +2491,16 @@ impl Workspace {
         if ed.batching {
             self.replan(ed);
         }
-        let new_colors: Vec<String> = t
-            .colors
+        let new_colors: Vec<String> = colors
             .iter()
             .filter(|c| !threads_before.contains(c) && !palette.contains(c))
             .map(|&c| hex(c))
             .collect();
         let objs: Vec<Value> = added.iter().map(|&i| self.object_json(ed, i)).collect();
         Ok(ToolResult::json(&json!({
-            "traced_as": t.method,
-            "colors": t.colors.iter().map(|&c| hex(c)).collect::<Vec<_>>(),
+            "traced_as": method,
+            "crosses": crosses,
+            "colors": colors.iter().map(|&c| hex(c)).collect::<Vec<_>>(),
             "new_colors": new_colors,
             "trims": { "before": trims_before, "after": ed.design.trim_count() },
             "added": objs,
@@ -4151,8 +4199,11 @@ impl Workspace {
         if let Some(v) = flag("short_stitches")? {
             p.short_stitches = v;
         }
+        if let Some(v) = num("cross_times")? {
+            p.times = v.map(|x| x.round().clamp(1.0, 3.0) as u32);
+        }
         if let Some(v) = num("cell_mm")? {
-            p.cell = v.map(|x| x.clamp(1.0, 10.0));
+            p.set_cross_cell(v.map(|x| x.clamp(1.0, 10.0)));
         }
         use crate::stitch::fill::{FeatherPosition, FeatherSide, Texture};
         if let Some(value) = args.get("texture") {
@@ -4279,6 +4330,17 @@ impl Workspace {
         }
         if gap.is_some() && !ed.doc.arounds(&[i]).iter().any(|a| a.linked) {
             return Err(format!("{} doesn't follow a design (unlinked or made before): it has no gap to set", ed.names[i]));
+        }
+        let joined = flag("around_joined")?.map(|v| v.unwrap_or(false));
+        let smooth = num("around_smoothness_pct")?.map(|v| v.unwrap_or(0.0));
+        if smooth.is_some_and(|v| !(0.0..=100.0).contains(&v)) {
+            return Err("`around_smoothness_pct` must be a number from 0 to 100".into());
+        }
+        if (joined.is_some() || smooth.is_some()) && !ed.doc.arounds(&[i]).iter().any(|a| a.fits()) {
+            return Err(format!(
+                "{} isn't a shape that follows objects at a distance (add_shape_around, add_applique_around): around_joined and around_smoothness_pct are only for those",
+                ed.names[i]
+            ));
         }
         if let Some(v) = flag("applique_material")? {
             p.applique_material = v.filter(|&x| x);
@@ -4523,6 +4585,9 @@ impl Workspace {
                 p.colors = Some(colors);
             }
         }
+        // (Its own motif, or one its group gives it.)
+        let grouped = shape.groups.iter().any(|id| crate::params::Params::parse(id).motif.is_some());
+        let had_motif = p.motif.is_some() || grouped;
         if args.get("motif").is_some() {
             p.pattern_id = None;
         }
@@ -4632,10 +4697,36 @@ impl Workspace {
                 )
             }
         }
+        if !had_motif && p.motif.is_some() {
+            p.align = Some(crate::stitch::motif::Align::Shape);
+        }
+        match args.get("motif_align") {
+            None => {}
+            Some(Value::Null) => p.align = None,
+            Some(v) => {
+                p.align = Some(
+                    v.as_str()
+                        .and_then(crate::stitch::motif::Align::parse)
+                        .ok_or("motif_align must be shape, page or null")?,
+                )
+            }
+        }
+        match args.get("motif_offset_mm") {
+            None => {}
+            Some(Value::Null) => p.offset = None,
+            Some(v) => {
+                let most = crate::params::MAX_PATTERN_OFFSET;
+                let xy = v
+                    .as_array()
+                    .filter(|a| a.len() == 2)
+                    .and_then(|a| Some((a[0].as_f64()?, a[1].as_f64()?)))
+                    .filter(|(x, y)| x.abs() <= most && y.abs() <= most)
+                    .ok_or("motif_offset_mm must be [right, down] in mm, each -50 to 50, or null")?;
+                p.offset = (xy != (0.0, 0.0)).then_some(xy);
+            }
+        }
         if let Some(v) = flag("pattern_only")? {
-            // (Its own motif, or one its group gives it.)
-            let motif = p.motif.is_some()
-                || shape.groups.iter().any(|id| crate::params::Params::parse(id).motif.is_some());
+            let motif = p.motif.is_some() || grouped;
             if v == Some(true) && !(p.kind.unwrap_or(Kind::Fill) == Kind::Fill && motif) {
                 return Err(format!(
                     "{} isn't a fill with a pattern: pattern_only is for one that has a motif",
@@ -4813,6 +4904,9 @@ impl Workspace {
             }
             if let Some(on) = background_linked {
                 d.set_background_linked(idx, on)?;
+            }
+            if joined.is_some() || smooth.is_some() {
+                d.set_around_fit(&[idx], joined, smooth)?;
             }
             if let Some(pin) = &pin {
                 pin.apply(d);
@@ -7257,6 +7351,8 @@ pub fn tool_batch_steps(a: &mut (impl Agent + ?Sized), args: &Value) -> ToolResu
             "save"
                 | "export"
                 | "export_names"
+                | "save_to_library"
+                | "edit_library"
                 | "export_sizes"
                 | "send_to_skitch"
                 | "send_to_machine"
@@ -7516,6 +7612,31 @@ mod tests {
         ws.tool_set_object(&mut ed, &json!({"object": 0, "motif": null})).unwrap();
         let p = &ed.doc.shapes[0].params;
         assert_eq!((p.motif.is_some(), p.layout, p.tile, p.only_pattern), (false, None, None, None));
+        assert_eq!((p.align, p.offset), (None, None));
+    }
+
+    #[test]
+    fn an_agent_lines_a_motif_up_and_moves_it() {
+        use crate::stitch::motif::Align;
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40">
+            <rect id="new" width="15" height="15" fill="red"/>
+            <rect id="old_motif=0:2+2:0+4:2" x="20" width="15" height="15" fill="red"/></svg>"#;
+        let mut ed = Editor::new(Document::from_svg(svg, "plain", None).unwrap());
+        ed.planner.timed = false;
+        ed.names = ed.doc.object_names();
+        let mut ws = Workspace::default();
+        let motif = json!([[[0, 2], [2, 0], [4, 2]]]);
+        for i in [0, 1] {
+            ws.tool_set_object(&mut ed, &json!({"object": i, "motif": motif, "motif_offset_mm": [1.5, -2]})).unwrap();
+        }
+        // Its first motif is lined up with the object; another stays where it was.
+        let p = |ed: &Editor, i: usize| (ed.doc.shapes[i].params.align, ed.doc.shapes[i].params.offset);
+        assert_eq!(p(&ed, 0), (Some(Align::Shape), Some((1.5, -2.0))));
+        assert_eq!(p(&ed, 1), (None, Some((1.5, -2.0))));
+        ws.tool_set_object(&mut ed, &json!({"object": 0, "motif_align": "page", "motif_offset_mm": null})).unwrap();
+        assert_eq!(p(&ed, 0), (Some(Align::Page), None));
+        let no = ws.tool_set_object(&mut ed, &json!({"object": 0, "motif_offset_mm": [60, 0]})).unwrap_err();
+        assert!(no.contains("motif_offset_mm"), "{no}");
     }
 
     #[test]

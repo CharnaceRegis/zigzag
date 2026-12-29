@@ -122,6 +122,7 @@ mod slash;
 mod snap;
 mod stitch_bar;
 mod swatches;
+mod shape_library;
 mod sync;
 mod tablet;
 mod tabs;
