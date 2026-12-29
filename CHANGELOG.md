@@ -345,6 +345,11 @@
   Linux now reads your monitor's size automatically on both Wayland and
   X11. Your calibration still works when you change the interface zoom,
   even if ZigZag can’t identify the monitor.
+- Only selecting objects in a group that has stitch settings of its own no
+  longer sets their **Spacing**, **Density** or **Length** to the fabric's
+  default, with a step to undo. With several selected, it could replace a
+  value one of them had. It happened on fabrics other than Standard, such
+  as to fills on **Thin cotton cap** and **Leather and vinyl**.
 - In light mode, the empty part of a slider's bar has a thin edge, so it's
   easier to see. So do the sewing timeline and the color picker's bars.
 - On a Mac, ZigZag's icon is the same size as other apps' icons. It was a

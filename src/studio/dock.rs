@@ -7738,7 +7738,8 @@ impl Studio {
                         }
                     });
                     let many = mixed.has(Setting::Spacing);
-                    let (r, set) = theme::spread_row_of(
+                    let had = pr.spacing.is_some();
+                    let (_, set) = theme::spread_row_of(
                         fm,
                         tr("Spacing"),
                         &mut pr.spacing,
@@ -7749,7 +7750,7 @@ impl Studio {
                         tr("Distance between the rows"),
                         many,
                     );
-                    if r.changed() && pr.spacing.is_none() {
+                    if put_back(pr.spacing, had, set) {
                         pr.spacing = mixed.unset(defaults::CONTOUR_SPACING);
                     }
                     mixed.set(Setting::Spacing, set);
@@ -10665,16 +10666,24 @@ pub(crate) fn set_row(
     tip: &str,
 ) -> bool {
     let many = mixed.has(s);
+    let had = value.is_some();
     let (r, set) =
         theme::value_row_of(fm, label, value, default, range, suffix, step, tip, many);
-    // (Let go at its default, the row unsets it: see `Mixed::unset`.)
-    if r.changed() && value.is_none() {
+    if put_back(*value, had, set) {
         *value = mixed.unset((default / step).round() * step);
     }
     mixed.set(s, set);
     r.hovered() || r.dragged()
 }
 
+/// Whether someone put a row's setting back to its default, which unsets it
+/// (see [`Mixed::unset`]): it `had` a value, or several differed and it was
+/// `set` for all of them. (Not by the row's `changed()`: a slider on its
+/// default says so when its steps come out a hair off it, 0.35 as
+/// 0.35000000000000003, only by being shown.)
+fn put_back(value: Option<f64>, had: bool, set: bool) -> bool {
+    value.is_none() && (had || set)
+}
 
 /// The Angle row Fill has (and couching in zigzag rows): a slider, the
 /// value, and the Row Shape menu, how the rows are laid now (`laid`).
