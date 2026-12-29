@@ -731,12 +731,15 @@ impl Studio {
             let r = if let Some(home) = home {
                 crate::theme::slider_home_past(ui, v, range.clone(), step, home).0
             } else {
-                ui.add(
+                let r = ui.add(
                     egui::Slider::new(v, range.clone())
                         .show_value(false)
                         .step_by(step)
                         .clamping(egui::SliderClamping::Edits),
-                )
+                );
+                let (lo, hi) = (*range.start(), *range.end());
+                crate::theme::rail_edge(ui, &r, Some((*v - lo) / (hi - lo)));
+                r
             };
             r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, label));
             let field = crate::units::field_mm(ui, v, range, step).clamp_existing_to_range(false);

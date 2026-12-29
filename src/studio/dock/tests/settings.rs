@@ -576,6 +576,41 @@ fn spacing_row(value: Option<f64>) -> egui_kittest::Harness<'static, Option<f64>
     h
 }
 
+/// What's empty of a slider's bar has an edge in a light theme, from its
+/// handle on, and none in a dark one.
+#[test]
+fn an_empty_bar_has_an_edge_in_a_light_theme() {
+    // (Where the edge shows, along the bar.)
+    let edge = |mode: egui::Theme, value: f64, mixed: bool| {
+        let mut bar = egui::Rect::NOTHING;
+        let mut h = egui_kittest::Harness::new_ui(|ui| {
+            theme::apply_palettes(ui.ctx(), theme::LIGHT, theme::DARK);
+            ui.ctx().set_theme(mode);
+            let r = theme::slider_of(ui, &mut { value }, mixed, 0.0..=10.0, 1.0);
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Bar"));
+            bar = r.rect;
+        });
+        h.run_steps(3);
+        let color = theme::rail_edge_color(if mode == egui::Theme::Dark { &theme::DARK } else { &theme::LIGHT });
+        let seen: Vec<_> = h.output().shapes.iter().filter_map(|s| match &s.shape {
+            egui::Shape::Rect(r) if r.stroke.color == color && r.fill == egui::Color32::TRANSPARENT => {
+                Some(r.rect.intersect(s.clip_rect).x_range())
+            }
+            _ => None,
+        }).collect();
+        drop(h);
+        assert!(seen.len() <= 1, "{seen:?}");
+        seen.first().map(|x| ((x.min - bar.left()) / bar.width(), (x.max - bar.left()) / bar.width()))
+    };
+    let (from, to) = edge(egui::Theme::Light, 5.0, false).expect("an edge");
+    assert!((0.5..0.6).contains(&from) && (to - 1.0).abs() < 0.01, "{from} to {to}");
+    let (from, _) = edge(egui::Theme::Light, 0.0, false).expect("an edge");
+    assert!((0.0..0.2).contains(&from), "{from}");
+    assert_eq!(edge(egui::Theme::Light, 5.0, true).map(|(from, _)| from), Some(0.0), "all of it, with no handle");
+    assert_eq!(edge(egui::Theme::Light, 10.0, false), None, "nothing's empty");
+    assert_eq!(edge(egui::Theme::Dark, 5.0, false), None);
+}
+
 /// A slider dragged to its default is caught there, and unset once it's
 /// let go, not while it's dragged past; a little further off it isn't.
 #[test]

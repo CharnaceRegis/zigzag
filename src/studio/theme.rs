@@ -1006,7 +1006,61 @@ pub fn slider_of(
     range: std::ops::RangeInclusive<f64>,
     step: f64,
 ) -> Response {
-    bar(ui, egui::Slider::new(v, range), mixed, step)
+    let (lo, hi) = (*range.start(), *range.end());
+    let r = bar(ui, egui::Slider::new(&mut *v, range), mixed, step);
+    rail_edge(ui, &r, (!mixed).then(|| (*v - lo) / (hi - lo)));
+    r
+}
+
+/// A thin edge round what's empty of a slider's bar, in a light theme: it's
+/// as white as a field, on a panel that's nearly so. `along`: how far along
+/// it the handle is, 0 to 1, or nowhere.
+pub fn rail_edge(ui: &egui::Ui, r: &Response, along: Option<f64>) {
+    let p = pal_ui(ui);
+    if p.dark {
+        return;
+    }
+    let rail = Rect::from_center_size(r.rect.center(), Vec2::new(r.rect.width(), ui.spacing().slider_rail_height));
+    let mut empty = rail;
+    if let Some(t) = along {
+        // (From the handle's side on: it's drawn already. With only one value
+        // there is, it's in the middle.)
+        let t = if t.is_finite() { t } else { 0.5 };
+        let half = handle_half(ui.visuals().handle_shape, r.rect.height());
+        empty.min.x = egui::lerp(rail.left() + half..=rail.right() - half, t.clamp(0.0, 1.0) as f32) + half + 0.5;
+    }
+    if empty.width() <= 0.0 {
+        return;
+    }
+    let color = rail_edge_color(&p);
+    let color = if r.enabled() { color } else { color.gamma_multiply(0.5) };
+    let clip = empty.intersect(ui.clip_rect());
+    let round = ui.visuals().widgets.inactive.corner_radius;
+    ui.painter().with_clip_rect(clip).rect_stroke(rail, round, Stroke::new(1.0, color), egui::StrokeKind::Inside);
+}
+
+/// The same edge round the whole of a bar that's drawn by hand, full of
+/// colors of its own: some are as pale as the panel.
+pub fn color_bar_edge(ui: &egui::Ui, bar: Rect, round: f32) {
+    let p = pal_ui(ui);
+    if !p.dark {
+        ui.painter().rect_stroke(bar, round, Stroke::new(1.0, rail_edge_color(&p)), egui::StrokeKind::Outside);
+    }
+}
+
+/// Half as strong as a field's: it's only to be seen, not to be clicked.
+pub fn rail_edge_color(p: &Pal) -> Color32 {
+    mix_rgb(p.control_border, p.control, 0.5)
+}
+
+/// Half as wide as a slider's handle is, in a bar this high: how far in its
+/// middle stays from either end.
+fn handle_half(shape: HandleShape, height: f32) -> f32 {
+    height / 2.5
+        * match shape {
+            HandleShape::Circle => 1.0,
+            HandleShape::Rect { aspect_ratio } => aspect_ratio,
+        }
 }
 
 fn bar(ui: &mut egui::Ui, slider: egui::Slider<'_>, mixed: bool, step: f64) -> Response {
@@ -1107,13 +1161,7 @@ fn home_of(
     let within = lo < home && home < hi;
     // The handle's middle goes from `inset` in from one end to the other.
     let shape = if mixed { HandleShape::Rect { aspect_ratio: 0.0 } } else { ui.visuals().handle_shape };
-    let inset = |height: f32| {
-        height / 2.5
-            * match shape {
-                HandleShape::Circle => 1.0,
-                HandleShape::Rect { aspect_ratio } => aspect_ratio,
-            }
-    };
+    let inset = |height: f32| handle_half(shape, height);
     let height = ui.text_style_height(&egui::TextStyle::Body).max(ui.spacing().interact_size.y);
     let travel = (ui.spacing().slider_width - 2.0 * inset(height)).max(1.0);
     // (How far along the bar a value is, 0 to 1.)
@@ -1170,6 +1218,7 @@ fn home_of(
         // (The press that moved it, not the frames of a drag after it.)
         ui.data_mut(|d| d.insert_temp(moved, (r.id, now)));
     }
+    rail_edge(ui, &r, (!mixed).then(|| along(*v)));
     let back = (r.drag_stopped() || twice) && *v == home;
     let off = mixed || (*v - home).abs() > step * 1e-3;
     if off && within {

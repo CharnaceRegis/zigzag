@@ -290,6 +290,8 @@
   Linux now reads your monitor's size automatically on both Wayland and
   X11. Your calibration still works when you change the interface zoom,
   even if ZigZag can’t identify the monitor.
+- In light mode, the empty part of a slider's bar has a thin edge, so it's
+  easier to see. So do the sewing timeline and the color picker's bars.
 - On a Mac, ZigZag's icon is the same size as other apps' icons. It was a
   little too big.
 - ZigZag opens when its record of a design sent to your machine is damaged.
