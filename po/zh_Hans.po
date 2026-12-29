@@ -4418,10 +4418,6 @@ msgid "Remove image"
 msgstr "移除图片"
 
 #: src/studio/agent.rs
-msgid "Describe a design, or drop an image…"
-msgstr "描述一个图案，或拖入图片…"
-
-#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "描述一个图案…"
 

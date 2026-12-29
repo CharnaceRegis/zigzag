@@ -4685,22 +4685,17 @@ impl Studio {
                     // narrow panel: one wrapped to two lines, and the box
                     // jumped when typed in. A multi-line field wraps its
                     // hint, so it's laid out here.)
-                    let hint = |text: &str| {
-                        egui::WidgetText::from(
-                            egui::RichText::new(text)
-                                .font(egui::FontId::proportional(crate::review::FIELD_PT))
-                                .color(crate::review::hint_color(p)),
-                        )
-                        .into_galley(
-                            ui,
-                            Some(egui::TextWrapMode::Truncate),
-                            field_w.max(0.0),
-                            egui::FontSelection::Default,
-                        )
-                    };
-                    // (Said shorter where that would be cut off.)
-                    let whole = hint(tr("Describe a design, or drop an image…"));
-                    let hint = if whole.elided { hint(tr("Describe a design…")) } else { whole };
+                    let hint = egui::WidgetText::from(
+                        egui::RichText::new(tr("Describe a design…"))
+                            .font(egui::FontId::proportional(crate::review::FIELD_PT))
+                            .color(crate::review::hint_color(p)),
+                    )
+                    .into_galley(
+                        ui,
+                        Some(egui::TextWrapMode::Truncate),
+                        field_w.max(0.0),
+                        egui::FontSelection::Default,
+                    );
                     let r = ui.add_sized(
                         [field_w, button_h],
                         egui::TextEdit::multiline(&mut a.prompt)
@@ -6888,8 +6883,7 @@ mod tests {
                     _ => None,
                 })
                 .collect();
-            let hint = if compact { "Describe a design…" } else { "Describe a design, or drop an image…" };
-            assert_eq!(hints, [(hint.to_string(), false)], "compact {compact}");
+            assert_eq!(hints, [("Describe a design…".to_string(), false)], "compact {compact}");
             let panel = h.get_by_label("Agent panel").rect();
             let prompt = h.get_by_label("Prompt").rect();
             assert!(prompt.width() > panel.width() - 50.0, "{prompt:?} in {panel:?}");

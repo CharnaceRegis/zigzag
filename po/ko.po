@@ -4418,10 +4418,6 @@ msgid "Remove image"
 msgstr "이미지 제거"
 
 #: src/studio/agent.rs
-msgid "Describe a design, or drop an image…"
-msgstr "디자인을 설명하거나 이미지를 놓으십시오…"
-
-#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "디자인을 설명하십시오…"
 

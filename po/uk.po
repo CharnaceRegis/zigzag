@@ -4663,10 +4663,6 @@ msgid "Remove image"
 msgstr "Видалити зображення"
 
 #: src/studio/agent.rs
-msgid "Describe a design, or drop an image…"
-msgstr "Опишіть дизайн або перетягніть зображення…"
-
-#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Опишіть дизайн…"
 

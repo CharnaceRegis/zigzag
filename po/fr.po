@@ -4475,10 +4475,6 @@ msgid "Remove image"
 msgstr "Supprimer l’image"
 
 #: src/studio/agent.rs
-msgid "Describe a design, or drop an image…"
-msgstr "Décrivez un dessin ou déposez une image…"
-
-#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Décrivez un dessin…"
 

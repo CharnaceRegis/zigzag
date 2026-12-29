@@ -4475,10 +4475,6 @@ msgid "Remove image"
 msgstr "Görseli kaldır"
 
 #: src/studio/agent.rs
-msgid "Describe a design, or drop an image…"
-msgstr "Bir tasarım tarif edin veya görsel bırakın…"
-
-#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Bir tasarım tarif edin…"
 

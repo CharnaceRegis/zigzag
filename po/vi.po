@@ -4418,10 +4418,6 @@ msgid "Remove image"
 msgstr "Bỏ ảnh"
 
 #: src/studio/agent.rs
-msgid "Describe a design, or drop an image…"
-msgstr "Mô tả mẫu cần làm hoặc thả ảnh…"
-
-#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "Mô tả mẫu cần làm…"
 

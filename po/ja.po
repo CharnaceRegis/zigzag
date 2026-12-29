@@ -4418,10 +4418,6 @@ msgid "Remove image"
 msgstr "画像を削除"
 
 #: src/studio/agent.rs
-msgid "Describe a design, or drop an image…"
-msgstr "デザインを説明、または画像をドロップ…"
-
-#: src/studio/agent.rs
 msgid "Describe a design…"
 msgstr "デザインを説明…"
 
