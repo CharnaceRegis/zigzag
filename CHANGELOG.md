@@ -9,6 +9,11 @@
 - A **Contour** cut out round other objects joins its rings where they're
   close together. The thread no longer runs alongside a ring to get from
   the tip of one to the tip of the next.
+- The **Contour** panel is shorter. **Follow** and **Style** are icons,
+  with **Spacing** and **Length** between them, and the settings few
+  designs need are under **…** beside Style. There, **Join** has **At a
+  point** for choosing where the rings are joined, and **Center** has
+  **Place it**.
 - Queued messages and **Send Now** keep your next draft and its pictures
   separate. Sending a canvas comment leaves panel attachments in place.
 - **Add Background** follows retyped letters, rounded hoop corners and

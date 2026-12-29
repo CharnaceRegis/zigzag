@@ -213,6 +213,8 @@ pub enum Icon {
     /// The Stitch panel's Row Shape menu: two of a fill's rows as that shape
     /// lays them, turned over (`true`) where its line bulges the other way.
     Rows(Rows, bool),
+    /// A way for a contour's rows to go.
+    Contour(Contour),
 }
 
 impl Icon {
@@ -362,6 +364,24 @@ pub enum Rows {
     Arc,
     Peak,
     Wave,
+}
+
+/// What a contour's rows go round, and how they're joined, for the Stitch
+/// panel's Follow and Style.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Contour {
+    /// Along the outline, inward: a corner in a corner.
+    Shape,
+    /// Out from a hole: a solid square, and rows along it.
+    Echo,
+    /// Round a middle.
+    Circle,
+    /// Out from a middle.
+    Rays,
+    /// Each closed.
+    Rings,
+    /// One line, wound round.
+    Spiral,
 }
 
 // ---------------------------------------------------------------- drawing
@@ -2083,6 +2103,79 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
                 c,
             );
             p.rect_stroke(frame, side * 0.14, s, epaint::StrokeKind::Middle);
+        }
+        Icon::Contour(rows) => {
+            use std::f32::consts::FRAC_PI_2;
+            // (Drawn on a 22 by 18 grid, centered in the square, as rows'
+            // shapes are, in lines as heavy as those of the panels' smaller
+            // icons: heavier ones run together at this size.)
+            let to = |x: f32, y: f32| at(x / 22.0, (y + 2.0) / 22.0);
+            let s = Stroke::new(line_width(side * 16.0 / 22.0, ppp), c);
+            let crisp = |x: f32, y: f32| {
+                let q = to(x, y);
+                Pos2::new(on_pixel(q.x, s.width, ppp), on_pixel(q.y, s.width, ppp))
+            };
+            // Level and upright lines, their corners `r` round.
+            let bent = |points: &[(f32, f32)], r: f32| {
+                let q: Vec<Pos2> = points.iter().map(|&(x, y)| crisp(x, y)).collect();
+                let r = r / 22.0 * side;
+                let mut round = vec![q[0]];
+                for w in q.windows(3) {
+                    let (u, v) = ((w[0] - w[1]).normalized() * r, (w[2] - w[1]).normalized() * r);
+                    let middle = w[1] + u + v;
+                    round.extend((0..=8).map(|k| {
+                        let (sin, cos) = (FRAC_PI_2 * k as f32 / 8.0).sin_cos();
+                        middle - v * cos - u * sin
+                    }));
+                }
+                round.push(q[q.len() - 1]);
+                p.add(Shape::line(round, s));
+            };
+            // Circles and rays are seen from their middle, in the corner.
+            let (corner, unit) = (crisp(3.7, 16.6), side / 22.0);
+            match rows {
+                Contour::Shape => {
+                    for (x, r) in [(3.5, 4.0), (8.0, 2.0), (12.5, 0.0)] {
+                        bent(&[(x, 16.6), (x, x - 2.0), (18.6, x - 2.0)], r);
+                    }
+                }
+                Contour::Echo => {
+                    // The hole, and rows out from it.
+                    p.rect_filled(Rect::from_min_max(to(3.0, 11.7), to(8.3, 17.0)), unit, c);
+                    for (x, y, r) in [(13.3, 6.7, 2.0), (18.6, 1.7, 4.0)] {
+                        bent(&[(3.0, y), (x, y), (x, 17.0)], r);
+                    }
+                }
+                Contour::Circle => {
+                    for r in [5.2, 10.0, 14.8] {
+                        let points = (0..=24).map(|k| {
+                            let (sin, cos) = (FRAC_PI_2 * k as f32 / 24.0).sin_cos();
+                            corner + Vec2::new(cos, -sin) * r * unit
+                        });
+                        p.add(Shape::line(points.collect(), s));
+                    }
+                }
+                Contour::Rays => {
+                    for k in 0..=4 {
+                        let (sin, cos) = (FRAC_PI_2 * k as f32 / 4.0).sin_cos();
+                        let out = Vec2::new(cos, -sin) * unit;
+                        p.add(Shape::line(vec![corner + out * 5.0, corner + out * 14.9], s));
+                    }
+                }
+                Contour::Rings => {
+                    for (h, r) in [(7.25, 3.2), (3.4, 1.4)] {
+                        let (l, t, r_, b) = (11.0 - h, 9.0 - h, 11.0 + h, 9.0 + h);
+                        bent(&[(11.0, t), (r_, t), (r_, b), (l, b), (l, t), (11.0, t)], r);
+                    }
+                }
+                Contour::Spiral => bent(
+                    &[
+                        (3.5, 17.0), (3.5, 1.5), (18.5, 1.5), (18.5, 16.5), (7.9, 16.5),
+                        (7.9, 5.9), (14.1, 5.9), (14.1, 12.1), (11.2, 12.1),
+                    ],
+                    1.6,
+                ),
+            }
         }
         Icon::Rows(rows, over) => {
             // (Drawn on a 22 by 18 grid, centered in the square: so is

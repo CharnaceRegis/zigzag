@@ -6759,169 +6759,24 @@ msgid "Rays"
 msgstr "放射"
 
 #: src/studio/dock.rs
-msgid "The rows follow the shape's outline"
-msgstr "各行沿着形状的轮廓"
+msgid "Shape: rows follow the outline"
+msgstr "形状：各行沿着轮廓"
 
 #: src/studio/dock.rs
-msgid "The rows go round the holes in the shape"
-msgstr "各行绕着形状的孔走"
+msgid "Echo: rows spread out from the holes"
+msgstr "回声：各行从孔向外扩散"
 
 #: src/studio/dock.rs
-msgid "The rows go round in circles, cut off at the outline"
-msgstr "各行绕成圆形，在轮廓处截断"
+msgid "Circle: rows go round a middle"
+msgstr "圆形：各行围绕一个中心"
 
 #: src/studio/dock.rs
-msgid "The rows run out from the middle, like rays of the sun"
-msgstr "各行从中间向外散开，像太阳的光芒"
-
-#: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
-msgid "Style"
-msgstr "样式"
-
-#: src/studio/dock.rs
-msgid "Rings"
-msgstr "环形"
-
-#: src/studio/dock.rs
-msgid "Spiral"
-msgstr "螺旋"
-
-#: src/studio/dock.rs
-msgid "Rows"
-msgstr "行数"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "均匀"
-
-#: src/studio/dock.rs
-msgid "Flexible"
-msgstr "可变"
-
-#: src/studio/dock.rs
-msgid "The rows are the same distance apart everywhere"
-msgstr "各行之间的距离处处相同"
-
-#: src/studio/dock.rs
-msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
-msgstr "每一行都是孔的放大副本。绕多个孔，或绕没有明确中心的孔时，各行间距均匀。"
-
-#: src/studio/dock.rs
-msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
-msgstr "每一行都是缩小的轮廓，形状窄的地方更密。像 H 这样没有明确中心的形状会使用均匀的行。"
-
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "开始"
-
-#: src/studio/dock.rs
-msgid "Holes"
-msgstr "孔"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "边缘"
-
-#: src/studio/dock.rs
-msgid "Starts round the holes and winds outward"
-msgstr "从孔的周围开始，向外盘绕"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds in to the holes"
-msgstr "从轮廓开始，向内盘绕到孔"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "从中心开始向外盘绕"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "从轮廓开始向内盘绕"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Join"
-msgstr "连接"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Sewn"
-msgstr "缝线"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Cut"
-msgstr "剪断"
-
-#: src/studio/dock.rs
-msgid "A short stitch leads from each ring to the next"
-msgstr "用一小针从每个环走到下一个环"
-
-#: src/studio/dock.rs
-msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
-msgstr "每个环都收针并剪断，环与环之间不留线迹。刺绣时间更长。"
+msgid "Rays: rows run out from the middle"
+msgstr "放射：各行从中间向外散开"
 
 #: src/studio/dock.rs
 msgid "Distance between the rows"
 msgstr "行之间的距离"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "圆角"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "尖角"
-
-#: src/studio/dock.rs
-msgid "The rows go round the corners of the holes in a curve"
-msgstr "各行以弧线绕过孔的拐角"
-
-#: src/studio/dock.rs
-msgid "The rows keep the corners of the holes sharp"
-msgstr "各行保持孔的拐角尖锐"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "各行以曲线绕过内角，例如心形的顶部"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "各行保持内角尖锐。螺旋可能在此分开，心形会分成两个。"
-
-#: src/studio/dock.rs
-msgid "Join at"
-msgstr "连接位置"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "自动"
-
-#: src/studio/dock.rs
-msgid "Each ring is joined to the next where they're close together"
-msgstr "每个环在彼此靠近处连到下一个环"
-
-#: src/studio/dock.rs
-msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
-msgstr "在轮廓上点击要连接各环的位置（拖动标记可移动）"
-
-#: src/studio/dock.rs
-msgid "The rays start in the middle of the shape"
-msgstr "放射线从形状的中间开始"
-
-#: src/studio/dock.rs
-msgid "Drag the marker in the shape to where the rays should start"
-msgstr "将形状内的标记拖到放射线应开始的位置"
-
-#: src/studio/dock.rs
-msgid "The circles go round the middle of the shape"
-msgstr "圆形围绕形状的中间"
-
-#: src/studio/dock.rs
-msgid "Drag the marker in the shape to where the circles should have their center"
-msgstr "将形状内的标记拖到圆心应在的位置"
 
 #: src/studio/dock.rs
 msgid "E stitch"
@@ -7020,6 +6875,10 @@ msgid "Fills the shape with rows of yarn"
 msgstr "用纱线行填满形状"
 
 #: src/studio/dock.rs
+msgid "Spiral"
+msgstr "螺旋"
+
+#: src/studio/dock.rs
 msgid "Zigzag"
 msgstr "之字形"
 
@@ -7031,9 +6890,29 @@ msgstr "纱线沿轮廓一圈圈绕行"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "纱线以直行来回走"
 
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "开始"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "边缘"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "从轮廓开始向内盘绕"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "从中心开始向外盘绕"
+
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "第一行开始的角(按角度旋转后的行)"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "自动"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -7166,6 +7045,10 @@ msgstr "先在贴布上绣出轮廓线，然后停止：取出布料，沿这条
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
 msgstr "蜿蜒线与自身的最近距离"
+
+#: src/studio/dock.rs
+msgid "Rows"
+msgstr "行数"
 
 #: src/studio/dock.rs
 msgid "Includes both edges."
@@ -7504,6 +7387,10 @@ msgid "Stitches"
 msgstr "针迹"
 
 #: src/studio/dock.rs
+msgid "Even"
+msgstr "均匀"
+
+#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "沿列的每一步由去针和回针平分，使两者倾斜相同。关闭时：一针直接横过，下一针走完整一步。"
 
@@ -7628,6 +7515,130 @@ msgstr "底针行相对于表层填充的角度；90° 为垂直交叉"
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
 msgstr "也可用填充角度工具 (G) 在形状上拖动"
+
+#: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
+msgid "Style"
+msgstr "样式"
+
+#: src/studio/dock.rs
+msgid "Rings"
+msgstr "环形"
+
+#: src/studio/dock.rs
+msgid "Spiral: one line, wound round"
+msgstr "螺旋：一条线盘绕而成"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "可变"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "各行之间的距离处处相同"
+
+#: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "每一行都是孔的放大副本。绕多个孔，或绕没有明确中心的孔时，各行间距均匀。"
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "每一行都是缩小的轮廓，形状窄的地方更密。像 H 这样没有明确中心的形状会使用均匀的行。"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "圆角"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "尖角"
+
+#: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "各行以弧线绕过孔的拐角"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "各行保持孔的拐角尖锐"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "各行以曲线绕过内角，例如心形的顶部"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "各行保持内角尖锐。螺旋可能在此分开，心形会分成两个。"
+
+#: src/studio/dock.rs
+msgid "Holes"
+msgstr "孔"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "从孔的周围开始，向外盘绕"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "从轮廓开始，向内盘绕到孔"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "连接"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Stitch"
+msgstr "一针"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "用一小针从每个环走到下一个环"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "At a point"
+msgstr "指定位置"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "在轮廓上点击要连接各环的位置（拖动标记可移动）"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "剪断"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "每个环都收针并剪断，环与环之间不留线迹。刺绣时间更长。"
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "放射线从形状的中间开始"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "将形状内的标记拖到放射线应开始的位置"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "圆形围绕形状的中间"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "将形状内的标记拖到圆心应在的位置"
+
+#: src/studio/dock.rs
+msgctxt "center"
+msgid "Middle"
+msgstr "中间"
+
+#: src/studio/dock.rs
+msgctxt "center"
+msgid "Place it"
+msgstr "手动放置"
 
 #: src/studio/dock.rs
 msgctxt "row shape"

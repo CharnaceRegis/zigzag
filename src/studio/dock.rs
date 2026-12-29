@@ -7225,6 +7225,7 @@ impl Studio {
         let details_id = ui.make_persistent_id(("fill-style-details", &of));
         let underlay_id = ui.make_persistent_id(("underlay-details", &of));
         let satin_id = ui.make_persistent_id(("satin-details", &of));
+        let contour_id = ui.make_persistent_id(("contour-details", &of));
         if self.capture.is_some() && let Ok(show) = std::env::var("ZIGZAG_CAPTURE_SHOW")
         {
             satin.show_brushes = show == "satin-brushes";
@@ -7554,109 +7555,31 @@ impl Studio {
             }
             // (A filled shape's ripple is read as the contour it is.)
             Kind::Contour => {
-                use zigzag::stitch::contour::{Follow, RingJoin, Rows};
-                use zigzag::stitch::couching::Start;
+                use zigzag::editor::icon::Contour as Picture;
+                use zigzag::stitch::contour::Follow;
                 if fm.basic() {
                     fm.row(tr("Follow"), |ui, _| {
                         let mut follow = pr.contour_follow();
-                        if mixed_choice(&mixed, Setting::Follow, |many| theme::segmented_tips_of(
+                        if mixed_choice(&mixed, Setting::Follow, |many| theme::segmented_pictures_of(
                             ui,
                             "contour-follow",
                             &mut follow,
                             &[
-                                (Follow::Shape, tr("Shape")),
-                                (Follow::Echo, tr("Echo")),
-                                (Follow::Circle, tr("Circle")),
-                                (Follow::Rays, tr("Rays")),
+                                (Follow::Shape, Icon::Contour(Picture::Shape), tr("Shape")),
+                                (Follow::Echo, Icon::Contour(Picture::Echo), tr("Echo")),
+                                (Follow::Circle, Icon::Contour(Picture::Circle), tr("Circle")),
+                                (Follow::Rays, Icon::Contour(Picture::Rays), tr("Rays")),
                             ],
                             &[
-                                tr("The rows follow the shape's outline"),
-                                tr("The rows go round the holes in the shape"),
-                                tr("The rows go round in circles, cut off at the outline"),
-                                tr("The rows run out from the middle, like rays of the sun"),
+                                tr("Shape: rows follow the outline"),
+                                tr("Echo: rows spread out from the holes"),
+                                tr("Circle: rows go round a middle"),
+                                tr("Rays: rows run out from the middle"),
                             ],
                             many)) {
                             pr.follow = Some(follow);
                         }
                     });
-                    let rays = pr.contour_follow() == Follow::Rays;
-                    let echo = pr.contour_follow() == Follow::Echo;
-                    let mut spiral = pr.contour_spiral();
-                    if !rays {
-                        fm.row(tr("Style"), |ui, _| {
-                            if mixed_choice(&mixed, Setting::Spiral, |many| theme::segmented_of(
-                                ui,
-                                "contour-style",
-                                &mut spiral,
-                                &[(false, tr("Rings")), (true, tr("Spiral"))], many)) {
-                                pr.set_spiral(spiral);
-                            }
-                        });
-                    }
-                    if pr.contour_round_edges() {
-                        fm.row(tr("Rows"), |ui, _| {
-                            let mut rows = if pr.contour_flexible() { Rows::Flexible } else { Rows::Even };
-                            if mixed_choice(&mixed, Setting::Rows, |many| theme::segmented_tips_of(
-                                ui,
-                                "contour-rows",
-                                &mut rows,
-                                &[(Rows::Even, tr("Even")), (Rows::Flexible, tr("Flexible"))],
-                                &if echo {
-                                    [
-                                        tr("The rows are the same distance apart everywhere"),
-                                        tr("Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."),
-                                    ]
-                                } else {
-                                    [
-                                        tr("The rows are the same distance apart everywhere"),
-                                        tr("Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."),
-                                    ]
-                                },
-                                many)) {
-                                pr.rows = Some(rows);
-                            }
-                        });
-                    }
-                    if spiral {
-                        fm.row(tr("Start"), |ui, _| {
-                            let mut center = pr.contour_from_center();
-                            if mixed_choice(&mixed, Setting::From, |many| theme::segmented_tips_of(
-                                ui,
-                                "contour-from",
-                                &mut center,
-                                &[(true, if echo { tr("Holes") } else { tr("Center") }), (false, tr("Edge"))],
-                                &if echo {
-                                    [
-                                        tr("Starts round the holes and winds outward"),
-                                        tr("Starts at the outline and winds in to the holes"),
-                                    ]
-                                } else {
-                                    [
-                                        tr("Starts in the middle and winds outward"),
-                                        tr("Starts at the outline and winds inward"),
-                                    ]
-                                },
-                                many)) {
-                                pr.from = Some(if center { Start::Center } else { Start::Edge });
-                            }
-                        });
-                    } else if !rays {
-                        fm.row(trc("rings", "Join"), |ui, _| {
-                            let mut join = pr.contour_rings();
-                            if mixed_choice(&mixed, Setting::Rings, |many| theme::segmented_tips_of(
-                                ui,
-                                "contour-join",
-                                &mut join,
-                                &[(RingJoin::Sewn, trc("rings", "Sewn")), (RingJoin::Cut, trc("rings", "Cut"))],
-                                &[
-                                    tr("A short stitch leads from each ring to the next"),
-                                    tr("Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."),
-                                ],
-                                many)) {
-                                pr.rings = Some(join);
-                            }
-                        });
-                    }
                     let many = mixed.has(Setting::Spacing);
                     let (r, set) = theme::spread_row_of(
                         fm,
@@ -7673,87 +7596,6 @@ impl Studio {
                         pr.spacing = mixed.unset(defaults::CONTOUR_SPACING);
                     }
                     mixed.set(Setting::Spacing, set);
-                }
-                if pr.contour_round_edges()
-                    && !pr.contour_flexible()
-                    && fm.advanced(pr.bends.is_some() || mixed.has(Setting::Bends))
-                {
-                    use zigzag::stitch::contour::Bends;
-                    let echo = pr.contour_follow() == Follow::Echo;
-                    fm.row(tr("Corners"), |ui, _| {
-                        let mut bends = bends;
-                        if mixed_choice(&mixed, Setting::Bends, |many| theme::segmented_tips_of(
-                            ui,
-                            "contour-bends",
-                            &mut bends,
-                            &[(Bends::Round, trc("rows", "Round")), (Bends::Sharp, trc("rows", "Sharp"))],
-                            &if echo {
-                                [
-                                    tr("The rows go round the corners of the holes in a curve"),
-                                    tr("The rows keep the corners of the holes sharp"),
-                                ]
-                            } else {
-                                [
-                                    tr("The rows go round inner corners in a curve, like at the top of a heart"),
-                                    tr("The rows keep inner corners sharp. A spiral may divide there, a heart into two."),
-                                ]
-                            },
-                            many)) {
-                            pr.bends = Some(bends);
-                        }
-                    });
-                }
-                if placed
-                    && pr.contour_has_rings()
-                    && pr.contour_rings() == RingJoin::Sewn
-                    && fm.advanced(pr.join_at.is_some() || joining)
-                {
-                    fm.row(tr("Join at"), |ui, _| {
-                        let mut set = pr.join_at.is_some() || joining;
-                        if theme::segmented_tips_of(
-                            ui,
-                            "contour-join-at",
-                            &mut set,
-                            &[(false, tr("Auto")), (true, tr("Custom"))],
-                            &[
-                                tr("Each ring is joined to the next where they're close together"),
-                                tr("Click on the outline where the rings should be joined (drag the marker to move it)"),
-                            ],
-                            false,
-                        ) {
-                            pr.join_at = None;
-                            place = Some((crate::view_tools::Marker::Join, set));
-                        }
-                    });
-                }
-                if placed && pr.contour_has_middle() && fm.advanced(pr.middle.is_some()) {
-                    fm.row(tr("Center"), |ui, _| {
-                        let mut set = pr.middle.is_some();
-                        let tips = if pr.contour_follow() == Follow::Rays {
-                            [
-                                tr("The rays start in the middle of the shape"),
-                                tr("Drag the marker in the shape to where the rays should start"),
-                            ]
-                        } else {
-                            [
-                                tr("The circles go round the middle of the shape"),
-                                tr("Drag the marker in the shape to where the circles should have their center"),
-                            ]
-                        };
-                        if theme::segmented_tips_of(
-                            ui,
-                            "contour-middle",
-                            &mut set,
-                            &[(false, tr("Auto")), (true, tr("Custom"))],
-                            &tips,
-                            false,
-                        ) {
-                            pr.middle = middle.filter(|_| set);
-                            place = Some((crate::view_tools::Marker::Middle, set));
-                        }
-                    });
-                }
-                if fm.advanced(pr.len.is_some() || mixed.has(Setting::Len)) {
                     set_row(
                         fm,
                         &mixed,
@@ -7766,6 +7608,8 @@ impl Studio {
                         0.1,
                         "",
                     );
+                    let points = ContourPoints { placed, joining, middle };
+                    contour_style_rows(fm, pr, &mixed, bends, points, contour_id, &mut place);
                 }
             }
             Kind::Blanket => {
@@ -10724,6 +10568,260 @@ fn mixed_choice(mixed: &Mixed, s: Setting, choose: impl FnOnce(bool) -> bool) ->
     let chosen = choose(mixed.has(s));
     mixed.set(s, chosen);
     chosen
+}
+
+/// What a contour's rows need to know of the points it can have placed.
+#[derive(Clone, Copy)]
+struct ContourPoints {
+    /// It's one object, which can have them.
+    placed: bool,
+    /// The outline's to be clicked, where its rings are to be joined.
+    joining: bool,
+    /// Its middle, to begin with.
+    middle: Option<(f64, f64)>,
+}
+
+/// What the thread does from one ring to the next, as the panel offers it.
+#[derive(Clone, Copy, PartialEq)]
+enum ContourJoin {
+    Stitch,
+    /// The same, near a point on the outline.
+    Point,
+    Cut,
+}
+
+/// A point to place, or (false) to leave to ZigZag again.
+type Placing = Option<(crate::view_tools::Marker, bool)>;
+
+/// A contour's Style, and under its "…" what few need to set.
+fn contour_style_rows(
+    fm: &mut Form,
+    pr: &mut Params,
+    mixed: &Mixed,
+    bends: zigzag::stitch::contour::Bends,
+    points: ContourPoints,
+    id: egui::Id,
+    place: &mut Placing,
+) {
+    use zigzag::editor::icon::Contour as Picture;
+    use zigzag::stitch::contour::{Follow, RingJoin};
+    // (Rays are neither rings nor a spiral. They've their middle to place,
+    // one object's, and the "…" for it stays where it was.)
+    let rays = pr.contour_follow() == Follow::Rays;
+    let mut spiral = !rays && pr.contour_spiral();
+    // (Whether anything under "…" isn't as it'd be unset: the dots say so.)
+    let usual = Params { rings: None, ..pr.clone() };
+    let changed = pr.contour_flexible()
+        || (pr.contour_round_edges() && pr.bends.is_some())
+        || (pr.contour_has_middle() && pr.middle.is_some())
+        || match spiral {
+            true => !pr.contour_from_center(),
+            false => !rays && (pr.join_at.is_some() || pr.contour_rings() != usual.contour_rings()),
+        }
+        || (!rays && [Setting::Rows, Setting::Bends, Setting::Rings, Setting::From].iter().any(|&s| mixed.has(s)));
+    let details = (!rays || points.placed).then_some(changed);
+    if rays && details.is_none() {
+        return;
+    }
+    let label = if rays { "" } else { tr("Style") };
+    let (picked, open) = fm.disclosure_row(label, id, details, Some(tr("Options")), |ui, _| {
+        // (Both icons and the "…" fit in a narrow panel.)
+        let room = ui.available_width() - theme::DISCLOSURE_WIDTH - ui.spacing().item_spacing.x;
+        ui.scope(|ui| {
+            ui.set_max_width(room);
+            if rays {
+                let w = theme::pictures_width(ui, 2);
+                ui.allocate_space(Vec2::new(w, 24.0));
+                return false;
+            }
+            mixed_choice(mixed, Setting::Spiral, |many| theme::segmented_pictures_of(
+                ui,
+                "contour-style",
+                &mut spiral,
+                &[
+                    (false, Icon::Contour(Picture::Rings), tr("Rings")),
+                    (true, Icon::Contour(Picture::Spiral), tr("Spiral")),
+                ],
+                &[tr("Rings"), tr("Spiral: one line, wound round")],
+                many,
+            ))
+        })
+        .inner
+    });
+    if picked {
+        pr.set_spiral(spiral);
+    }
+    if open {
+        fm.details(id, |fm| {
+            if pr.contour_round_edges() {
+                contour_edge_rows(fm, pr, mixed, bends);
+            }
+            if spiral {
+                contour_start_row(fm, pr, mixed);
+            } else if !rays {
+                contour_join_row(fm, pr, mixed, points, place);
+            }
+            if pr.contour_has_middle() {
+                contour_center_row(fm, pr, points, place);
+            }
+        });
+    }
+    // (Cut apart, there's nowhere to click for.)
+    if points.joining && (rays || spiral || pr.contour_rings() == RingJoin::Cut) && place.is_none() {
+        *place = Some((crate::view_tools::Marker::Join, false));
+    }
+}
+
+/// How rows that go round a contour's edges are spaced, and turn.
+fn contour_edge_rows(fm: &mut Form, pr: &mut Params, mixed: &Mixed, bends: zigzag::stitch::contour::Bends) {
+    use zigzag::stitch::contour::{Bends, Follow, Rows};
+    let echo = pr.contour_follow() == Follow::Echo;
+    fm.row(tr("Rows"), |ui, _| {
+        let mut rows = if pr.contour_flexible() { Rows::Flexible } else { Rows::Even };
+        if mixed_choice(mixed, Setting::Rows, |many| theme::segmented_tips_of(
+            ui,
+            "contour-rows",
+            &mut rows,
+            &[(Rows::Even, tr("Even")), (Rows::Flexible, tr("Flexible"))],
+            &if echo {
+                [
+                    tr("The rows are the same distance apart everywhere"),
+                    tr("Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."),
+                ]
+            } else {
+                [
+                    tr("The rows are the same distance apart everywhere"),
+                    tr("Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."),
+                ]
+            },
+            many)) {
+            pr.rows = Some(rows);
+        }
+    });
+    if pr.contour_flexible() {
+        return;
+    }
+    fm.row(tr("Corners"), |ui, _| {
+        let mut bends = bends;
+        if mixed_choice(mixed, Setting::Bends, |many| theme::segmented_tips_of(
+            ui,
+            "contour-bends",
+            &mut bends,
+            &[(Bends::Round, trc("rows", "Round")), (Bends::Sharp, trc("rows", "Sharp"))],
+            &if echo {
+                [
+                    tr("The rows go round the corners of the holes in a curve"),
+                    tr("The rows keep the corners of the holes sharp"),
+                ]
+            } else {
+                [
+                    tr("The rows go round inner corners in a curve, like at the top of a heart"),
+                    tr("The rows keep inner corners sharp. A spiral may divide there, a heart into two."),
+                ]
+            },
+            many)) {
+            pr.bends = Some(bends);
+        }
+    });
+}
+
+/// Which end of a contour's spiral is sewn first.
+fn contour_start_row(fm: &mut Form, pr: &mut Params, mixed: &Mixed) {
+    use zigzag::stitch::contour::Follow;
+    use zigzag::stitch::couching::Start;
+    let echo = pr.contour_follow() == Follow::Echo;
+    fm.row(tr("Start"), |ui, _| {
+        let mut center = pr.contour_from_center();
+        if mixed_choice(mixed, Setting::From, |many| theme::segmented_tips_of(
+            ui,
+            "contour-from",
+            &mut center,
+            &[(true, if echo { tr("Holes") } else { tr("Center") }), (false, tr("Edge"))],
+            &if echo {
+                [
+                    tr("Starts round the holes and winds outward"),
+                    tr("Starts at the outline and winds in to the holes"),
+                ]
+            } else {
+                [
+                    tr("Starts in the middle and winds outward"),
+                    tr("Starts at the outline and winds inward"),
+                ]
+            },
+            many)) {
+            pr.from = Some(if center { Start::Center } else { Start::Edge });
+        }
+    });
+}
+
+/// How a contour's rings are joined, and (one object's) where.
+fn contour_join_row(fm: &mut Form, pr: &mut Params, mixed: &Mixed, points: ContourPoints, place: &mut Placing) {
+    use crate::view_tools::Marker;
+    use zigzag::stitch::contour::RingJoin;
+    let ContourPoints { placed, joining, .. } = points;
+    fm.row(trc("rings", "Join"), |ui, _| {
+        let mut join = match pr.contour_rings() {
+            _ if placed && joining => ContourJoin::Point,
+            RingJoin::Cut => ContourJoin::Cut,
+            RingJoin::Sewn if placed && pr.join_at.is_some() => ContourJoin::Point,
+            RingJoin::Sewn => ContourJoin::Stitch,
+        };
+        let options = [
+            (ContourJoin::Stitch, trc("rings", "Stitch"), tr("A short stitch leads from each ring to the next")),
+            (ContourJoin::Point, trc("rings", "At a point"), tr("Click on the outline where the rings should be joined (drag the marker to move it)")),
+            (ContourJoin::Cut, trc("rings", "Cut"), tr("Each ring is tied off and cut, so nothing shows between them. Takes longer to sew.")),
+        ];
+        let offered = || options.iter().filter(|o| placed || o.0 != ContourJoin::Point);
+        let names: Vec<(ContourJoin, &str)> = offered().map(|o| (o.0, o.1)).collect();
+        let tips: Vec<&str> = offered().map(|o| o.2).collect();
+        if !mixed_choice(mixed, Setting::Rings, |many| theme::segmented_tips_of(ui, "contour-join", &mut join, &names, &tips, many)) {
+            return;
+        }
+        if placed && join != ContourJoin::Cut {
+            pr.join_at = None;
+        }
+        // (Left unsaid where it's what they'd do.)
+        let rings = if join == ContourJoin::Cut { RingJoin::Cut } else { RingJoin::Sewn };
+        if !placed || pr.contour_rings() != rings {
+            pr.rings = Some(rings);
+        }
+        if placed {
+            *place = Some((Marker::Join, join == ContourJoin::Point));
+        }
+    });
+}
+
+/// What a contour's circles go round, or its rays come from.
+fn contour_center_row(fm: &mut Form, pr: &mut Params, points: ContourPoints, place: &mut Placing) {
+    use zigzag::stitch::contour::Follow;
+    if !points.placed {
+        return;
+    }
+    fm.row(tr("Center"), |ui, _| {
+        let mut set = pr.middle.is_some();
+        let tips = if pr.contour_follow() == Follow::Rays {
+            [
+                tr("The rays start in the middle of the shape"),
+                tr("Drag the marker in the shape to where the rays should start"),
+            ]
+        } else {
+            [
+                tr("The circles go round the middle of the shape"),
+                tr("Drag the marker in the shape to where the circles should have their center"),
+            ]
+        };
+        if theme::segmented_tips_of(
+            ui,
+            "contour-middle",
+            &mut set,
+            &[(false, trc("center", "Middle")), (true, trc("center", "Place it"))],
+            &tips,
+            false,
+        ) {
+            pr.middle = points.middle.filter(|_| set);
+            *place = Some((crate::view_tools::Marker::Middle, set));
+        }
+    });
 }
 
 /// Miniature stitch rows, drawn in the menu's own foreground color.

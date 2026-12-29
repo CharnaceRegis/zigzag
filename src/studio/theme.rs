@@ -2306,7 +2306,7 @@ fn row_of(
     })
 }
 
-const DISCLOSURE_WIDTH: f32 = 42.0;
+pub const DISCLOSURE_WIDTH: f32 = 42.0;
 
 pub fn disclosure_button(
     ui: &mut egui::Ui,
@@ -2518,6 +2518,8 @@ pub fn segmented_tips_of<T: PartialEq + Copy>(
 /// What draws a segment's icon: in a square [`SEGMENT_ICON`] wide.
 pub type SegmentIcon<'a, T> = &'a dyn Fn(&egui::Painter, Rect, T, Color32);
 pub const SEGMENT_ICON: f32 = 16.0;
+/// How wide one is that stands for its option's name.
+const PICTURE: f32 = 22.0;
 
 /// [`segmented_tips_of`], each option's label after an icon that `icon` draws.
 pub fn segmented_icons_of<T: PartialEq + Copy>(
@@ -2529,13 +2531,66 @@ pub fn segmented_icons_of<T: PartialEq + Copy>(
     icon: Option<SegmentIcon<'_, T>>,
     mixed: bool,
 ) -> bool {
+    segments(ui, id, value, options, tips, icon, true, mixed)
+}
+
+/// How wide [`segmented_pictures_of`] is with `options` options.
+pub fn pictures_width(ui: &egui::Ui, options: usize) -> f32 {
+    options as f32 * (PICTURE + picture_pad(ui, options)) + 4.0
+}
+
+/// The room round each of its icons.
+fn picture_pad(ui: &egui::Ui, options: usize) -> f32 {
+    if !panel_w(ui).is_finite() || options == 0 {
+        return 22.0;
+    }
+    let room = ui.available_width() - 4.0 - PICTURE * options as f32;
+    (room / options as f32).clamp(2.0, 22.0)
+}
+
+/// [`segmented_of`], an icon for each option in place of its name. `tips`,
+/// in order, say the name too.
+pub fn segmented_pictures_of<T: PartialEq + Copy>(
+    ui: &mut egui::Ui,
+    id: &str,
+    value: &mut T,
+    options: &[(T, Icon, &str)],
+    tips: &[&str],
+    mixed: bool,
+) -> bool {
+    let names: Vec<(T, &str)> = options.iter().map(|o| (o.0, o.2)).collect();
+    let draw = |painter: &egui::Painter, at: Rect, v: T, ink: Color32| {
+        if let Some(o) = options.iter().find(|o| o.0 == v) {
+            icons::paint(painter, at, o.1, ink);
+        }
+    };
+    segments(ui, id, value, &names, tips, Some(&draw), false, mixed)
+}
+
+/// The segments themselves: each option's name (with `words`) after its
+/// icon, if it has one, or the icon alone.
+#[allow(clippy::too_many_arguments)]
+fn segments<T: PartialEq + Copy>(
+    ui: &mut egui::Ui,
+    id: &str,
+    value: &mut T,
+    options: &[(T, &str)],
+    tips: &[&str],
+    icon: Option<SegmentIcon<'_, T>>,
+    words: bool,
+    mixed: bool,
+) -> bool {
     let p = pal_ui(ui);
     let font = FontId::proportional(12.0);
+    let size = if words { SEGMENT_ICON } else { PICTURE };
     // (An icon, and the gap after it.)
-    let lead = if icon.is_some() { SEGMENT_ICON + 4.0 } else { 0.0 };
+    let lead = if icon.is_some() && words { size + 4.0 } else { 0.0 };
     let text: Vec<f32> = options
         .iter()
         .map(|(_, l)| {
+            if !words {
+                return size;
+            }
             lead + ui.painter()
                 .layout_no_wrap(l.to_string(), font.clone(), p.text)
                 .size()
@@ -2545,7 +2600,9 @@ pub fn segmented_icons_of<T: PartialEq + Copy>(
     // Room either side of each label; less in a panel with less room, to
     // fit it, and where it still doesn't fit, a menu instead.
     let mut pad = 22.0;
-    if panel_w(ui).is_finite() && !options.is_empty() {
+    if !words {
+        pad = picture_pad(ui, options.len());
+    } else if panel_w(ui).is_finite() && !options.is_empty() {
         let room = ui.available_width() - 4.0 - text.iter().sum::<f32>();
         pad = (room / options.len() as f32).min(22.0);
         if pad < 8.0 {
@@ -2612,18 +2669,20 @@ pub fn segmented_icons_of<T: PartialEq + Copy>(
         } else if resp.hovered() {
             ui.painter().rect_filled(r, 5.0, p.hover);
         }
-        ui.painter().text(
-            r.center() + Vec2::new(lead / 2.0, 0.0),
-            egui::Align2::CENTER_CENTER,
-            *label,
-            font.clone(),
-            p.text,
-        );
+        if words {
+            ui.painter().text(
+                r.center() + Vec2::new(lead / 2.0, 0.0),
+                egui::Align2::CENTER_CENTER,
+                *label,
+                font.clone(),
+                p.text,
+            );
+        }
         if let Some(draw) = icon {
             let left = r.center().x - text[k] / 2.0;
             let at = Rect::from_center_size(
-                Pos2::new(left + SEGMENT_ICON / 2.0, r.center().y),
-                Vec2::splat(SEGMENT_ICON),
+                Pos2::new(left + size / 2.0, r.center().y),
+                Vec2::splat(size),
             );
             draw(ui.painter(), at, *v, p.text);
         }

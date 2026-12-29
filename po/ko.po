@@ -6759,169 +6759,24 @@ msgid "Rays"
 msgstr "방사"
 
 #: src/studio/dock.rs
-msgid "The rows follow the shape's outline"
-msgstr "줄이 도형의 윤곽을 따라갑니다"
+msgid "Shape: rows follow the outline"
+msgstr "모양: 줄이 윤곽을 따라갑니다"
 
 #: src/studio/dock.rs
-msgid "The rows go round the holes in the shape"
-msgstr "줄이 도형의 구멍을 둘러쌉니다"
+msgid "Echo: rows spread out from the holes"
+msgstr "에코: 줄이 구멍에서 바깥으로 퍼집니다"
 
 #: src/studio/dock.rs
-msgid "The rows go round in circles, cut off at the outline"
-msgstr "줄이 원을 그리며 윤곽에서 잘립니다"
+msgid "Circle: rows go round a middle"
+msgstr "원: 줄이 가운데를 중심으로 돕니다"
 
 #: src/studio/dock.rs
-msgid "The rows run out from the middle, like rays of the sun"
-msgstr "줄이 햇살처럼 가운데에서 바깥으로 뻗어 나갑니다"
-
-#: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
-msgid "Style"
-msgstr "스타일"
-
-#: src/studio/dock.rs
-msgid "Rings"
-msgstr "고리"
-
-#: src/studio/dock.rs
-msgid "Spiral"
-msgstr "나선"
-
-#: src/studio/dock.rs
-msgid "Rows"
-msgstr "행 수"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "균등"
-
-#: src/studio/dock.rs
-msgid "Flexible"
-msgstr "유동"
-
-#: src/studio/dock.rs
-msgid "The rows are the same distance apart everywhere"
-msgstr "줄 간격이 어디서나 같습니다"
-
-#: src/studio/dock.rs
-msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
-msgstr "각 줄은 구멍을 크게 한 복사본입니다. 구멍이 여러 개이거나 뚜렷한 중심이 없는 구멍이면 줄 간격이 고르게 됩니다."
-
-#: src/studio/dock.rs
-msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
-msgstr "각 줄은 윤곽을 줄인 모양이며 도형이 좁은 곳에서 더 촘촘합니다. H처럼 뚜렷한 가운데가 없는 도형은 균일한 줄이 됩니다."
-
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "시작"
-
-#: src/studio/dock.rs
-msgid "Holes"
-msgstr "구멍"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "가장자리"
-
-#: src/studio/dock.rs
-msgid "Starts round the holes and winds outward"
-msgstr "구멍 둘레에서 시작해 바깥쪽으로 감깁니다"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds in to the holes"
-msgstr "윤곽선에서 시작해 구멍 쪽으로 안쪽으로 감깁니다"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "가운데에서 시작해 바깥쪽으로 감깁니다"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "윤곽에서 시작해 안쪽으로 감깁니다"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Join"
-msgstr "연결"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Sewn"
-msgstr "박음"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Cut"
-msgstr "자름"
-
-#: src/studio/dock.rs
-msgid "A short stitch leads from each ring to the next"
-msgstr "짧은 땀이 각 고리에서 다음 고리로 이어집니다"
-
-#: src/studio/dock.rs
-msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
-msgstr "고리마다 매듭짓고 잘라 사이에 아무것도 보이지 않습니다. 수놓는 시간이 더 걸립니다."
+msgid "Rays: rows run out from the middle"
+msgstr "방사: 줄이 가운데에서 바깥으로 뻗습니다"
 
 #: src/studio/dock.rs
 msgid "Distance between the rows"
 msgstr "줄 사이의 거리"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "둥글게"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "뾰족하게"
-
-#: src/studio/dock.rs
-msgid "The rows go round the corners of the holes in a curve"
-msgstr "줄이 구멍의 모서리를 곡선으로 돌아갑니다"
-
-#: src/studio/dock.rs
-msgid "The rows keep the corners of the holes sharp"
-msgstr "줄이 구멍의 모서리를 뾰족하게 유지합니다"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "하트 위쪽처럼 안쪽 모서리를 줄이 곡선으로 돕니다"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "줄이 안쪽 모서리를 뾰족하게 유지합니다. 나선이 그곳에서 나뉠 수 있으며 하트는 둘이 됩니다."
-
-#: src/studio/dock.rs
-msgid "Join at"
-msgstr "연결 위치"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "자동"
-
-#: src/studio/dock.rs
-msgid "Each ring is joined to the next where they're close together"
-msgstr "고리가 서로 가까운 곳에서 다음 고리로 이어집니다"
-
-#: src/studio/dock.rs
-msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
-msgstr "윤곽에서 고리를 연결할 곳을 클릭하세요(표시를 끌어 옮길 수 있음)"
-
-#: src/studio/dock.rs
-msgid "The rays start in the middle of the shape"
-msgstr "방사선이 도형의 가운데에서 시작합니다"
-
-#: src/studio/dock.rs
-msgid "Drag the marker in the shape to where the rays should start"
-msgstr "도형 안의 표시를 방사선이 시작될 곳으로 끄세요"
-
-#: src/studio/dock.rs
-msgid "The circles go round the middle of the shape"
-msgstr "원이 도형의 가운데를 중심으로 돕니다"
-
-#: src/studio/dock.rs
-msgid "Drag the marker in the shape to where the circles should have their center"
-msgstr "도형 안의 표시를 원의 중심이 될 곳으로 끄세요"
 
 #: src/studio/dock.rs
 msgid "E stitch"
@@ -7020,6 +6875,10 @@ msgid "Fills the shape with rows of yarn"
 msgstr "도형을 실 줄로 채웁니다"
 
 #: src/studio/dock.rs
+msgid "Spiral"
+msgstr "나선"
+
+#: src/studio/dock.rs
 msgid "Zigzag"
 msgstr "지그재그"
 
@@ -7031,9 +6890,29 @@ msgstr "실이 윤곽을 따라 빙글빙글 돕니다"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "실이 곧은 줄로 왔다 갔다 합니다"
 
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "시작"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "가장자리"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "윤곽에서 시작해 안쪽으로 감깁니다"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "가운데에서 시작해 바깥쪽으로 감깁니다"
+
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "첫 줄이 시작하는 모서리(각도로 돌린 줄 기준)"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "자동"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -7166,6 +7045,10 @@ msgstr "먼저 아플리케 원단에 윤곽선을 박고 멈춥니다: 원단�
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
 msgstr "구불거리는 선이 자기 자신에 얼마나 가까이 오는지"
+
+#: src/studio/dock.rs
+msgid "Rows"
+msgstr "행 수"
 
 #: src/studio/dock.rs
 msgid "Includes both edges."
@@ -7504,6 +7387,10 @@ msgid "Stitches"
 msgstr "스티치"
 
 #: src/studio/dock.rs
+msgid "Even"
+msgstr "균등"
+
+#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "열을 따라 나아가는 각 걸음을 가는 땀과 돌아오는 땀이 나누어 가지므로 둘 다 같은 각도로 기웁니다. 끄면 한 땀은 똑바로 가로지르고 다음 땀이 걸음 전체를 맡습니다."
 
@@ -7628,6 +7515,130 @@ msgstr "윗채우기에 대한 밑땀 줄의 각도(90°는 직각으로 교차)
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
 msgstr "또는 채우기 각도 도구(G)로 모양 위를 드래그하세요"
+
+#: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
+msgid "Style"
+msgstr "스타일"
+
+#: src/studio/dock.rs
+msgid "Rings"
+msgstr "고리"
+
+#: src/studio/dock.rs
+msgid "Spiral: one line, wound round"
+msgstr "나선: 한 줄로 감아 돕니다"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "유동"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "줄 간격이 어디서나 같습니다"
+
+#: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "각 줄은 구멍을 크게 한 복사본입니다. 구멍이 여러 개이거나 뚜렷한 중심이 없는 구멍이면 줄 간격이 고르게 됩니다."
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "각 줄은 윤곽을 줄인 모양이며 도형이 좁은 곳에서 더 촘촘합니다. H처럼 뚜렷한 가운데가 없는 도형은 균일한 줄이 됩니다."
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "둥글게"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "뾰족하게"
+
+#: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "줄이 구멍의 모서리를 곡선으로 돌아갑니다"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "줄이 구멍의 모서리를 뾰족하게 유지합니다"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "하트 위쪽처럼 안쪽 모서리를 줄이 곡선으로 돕니다"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "줄이 안쪽 모서리를 뾰족하게 유지합니다. 나선이 그곳에서 나뉠 수 있으며 하트는 둘이 됩니다."
+
+#: src/studio/dock.rs
+msgid "Holes"
+msgstr "구멍"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "구멍 둘레에서 시작해 바깥쪽으로 감깁니다"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "윤곽선에서 시작해 구멍 쪽으로 안쪽으로 감깁니다"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "연결"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Stitch"
+msgstr "땀"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "짧은 땀이 각 고리에서 다음 고리로 이어집니다"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "At a point"
+msgstr "한 지점"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "윤곽에서 고리를 연결할 곳을 클릭하세요(표시를 끌어 옮길 수 있음)"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "자름"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "고리마다 매듭짓고 잘라 사이에 아무것도 보이지 않습니다. 수놓는 시간이 더 걸립니다."
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "방사선이 도형의 가운데에서 시작합니다"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "도형 안의 표시를 방사선이 시작될 곳으로 끄세요"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "원이 도형의 가운데를 중심으로 돕니다"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "도형 안의 표시를 원의 중심이 될 곳으로 끄세요"
+
+#: src/studio/dock.rs
+msgctxt "center"
+msgid "Middle"
+msgstr "가운데"
+
+#: src/studio/dock.rs
+msgctxt "center"
+msgid "Place it"
+msgstr "직접 놓기"
 
 #: src/studio/dock.rs
 msgctxt "row shape"

@@ -514,7 +514,7 @@ mod tests {
             h.state_mut().ed.doc.transform(&[sun], [1.0, 0.0, 0.0, 1.0, 30.0, 0.0]).unwrap();
             let moved = zigzag::design::contour_middle(&shape(&h)).unwrap();
             assert!(moved.dist(now + P::new(30.0, 0.0)) < 1.0, "{moved:?}");
-            // The joins: Custom, a click on the outline, and a drag along it.
+            // The joins: At a point, a click on the outline, and a drag along it.
             h.run_steps(3);
             h.state_mut().ws.view_tools.marker_pick = Some(Marker::Join);
             let bounds = crate::app::shape_bounds(&shape(&h));

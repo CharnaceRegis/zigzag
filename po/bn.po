@@ -6849,169 +6849,24 @@ msgid "Rays"
 msgstr "রশ্মি"
 
 #: src/studio/dock.rs
-msgid "The rows follow the shape's outline"
-msgstr "সারিগুলো আকৃতির রূপরেখা অনুসরণ করে"
+msgid "Shape: rows follow the outline"
+msgstr "শেপ: সারিগুলো রূপরেখা অনুসরণ করে"
 
 #: src/studio/dock.rs
-msgid "The rows go round the holes in the shape"
-msgstr "সারিগুলো আকৃতির ফাঁকাগুলোর চারপাশে ঘোরে"
+msgid "Echo: rows spread out from the holes"
+msgstr "ইকো: সারিগুলো ফাঁকা থেকে বাইরে ছড়ায়"
 
 #: src/studio/dock.rs
-msgid "The rows go round in circles, cut off at the outline"
-msgstr "সারিগুলো বৃত্তাকারে ঘোরে এবং রূপরেখায় কাটা পড়ে"
+msgid "Circle: rows go round a middle"
+msgstr "বৃত্ত: সারিগুলো একটি মাঝখান ঘিরে ঘোরে"
 
 #: src/studio/dock.rs
-msgid "The rows run out from the middle, like rays of the sun"
-msgstr "সারিগুলো সূর্যের রশ্মির মতো মাঝখান থেকে বাইরে ছড়ায়"
-
-#: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
-msgid "Style"
-msgstr "স্টাইল"
-
-#: src/studio/dock.rs
-msgid "Rings"
-msgstr "রিং"
-
-#: src/studio/dock.rs
-msgid "Spiral"
-msgstr "স্পাইরাল"
-
-#: src/studio/dock.rs
-msgid "Rows"
-msgstr "সারি"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "সমান"
-
-#: src/studio/dock.rs
-msgid "Flexible"
-msgstr "নমনীয়"
-
-#: src/studio/dock.rs
-msgid "The rows are the same distance apart everywhere"
-msgstr "সারিগুলোর মধ্যে সব জায়গায় সমান দূরত্ব থাকে"
-
-#: src/studio/dock.rs
-msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
-msgstr "প্রতিটি সারি ফাঁকার একটি বড় প্রতিরূপ। একাধিক ফাঁকার চারপাশে, বা স্পষ্ট মাঝখান নেই এমন ফাঁকার চারপাশে, সারিগুলো সমান দূরত্বে থাকে।"
-
-#: src/studio/dock.rs
-msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
-msgstr "প্রতিটি সারি রূপরেখার ছোট অনুলিপি, আকৃতি যেখানে সরু সেখানে কাছাকাছি। H-এর মতো স্পষ্ট কেন্দ্রহীন আকৃতি সমান সারি পায়।"
-
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "শুরু"
-
-#: src/studio/dock.rs
-msgid "Holes"
-msgstr "ফাঁকা"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "কিনারা"
-
-#: src/studio/dock.rs
-msgid "Starts round the holes and winds outward"
-msgstr "ফাঁকাগুলোর চারপাশ থেকে শুরু হয়ে বাইরের দিকে ঘোরে"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds in to the holes"
-msgstr "রেখা থেকে শুরু হয়ে ফাঁকাগুলোর দিকে ভেতরে ঘোরে"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "মাঝখান থেকে শুরু করে বাইরের দিকে ঘোরে"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "আউটলাইন থেকে শুরু করে ভেতরের দিকে ঘোরে"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Join"
-msgstr "সংযোগ"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Sewn"
-msgstr "সেলাই"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Cut"
-msgstr "কাটা"
-
-#: src/studio/dock.rs
-msgid "A short stitch leads from each ring to the next"
-msgstr "একটি ছোট ফোঁড় প্রতিটি বলয় থেকে পরেরটিতে যায়"
-
-#: src/studio/dock.rs
-msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
-msgstr "প্রতিটি বলয় বেঁধে কাটা হয়, তাই মাঝে কিছু দেখা যায় না। সেলাইয়ে বেশি সময় লাগে।"
+msgid "Rays: rows run out from the middle"
+msgstr "রশ্মি: সারিগুলো মাঝখান থেকে বাইরে যায়"
 
 #: src/studio/dock.rs
 msgid "Distance between the rows"
 msgstr "সারির মাঝের দূরত্ব"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "গোল"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "তীক্ষ্ণ"
-
-#: src/studio/dock.rs
-msgid "The rows go round the corners of the holes in a curve"
-msgstr "সারিগুলো ফাঁকার কোণগুলো বাঁকা পথে ঘুরে যায়"
-
-#: src/studio/dock.rs
-msgid "The rows keep the corners of the holes sharp"
-msgstr "সারিগুলো ফাঁকার কোণগুলো তীক্ষ্ণ রাখে"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "সারিগুলো ভেতরের কোণ বাঁক নিয়ে ঘোরে, যেমন হৃদয়ের ওপরে"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "সারিগুলো ভেতরের কোণ তীক্ষ্ণ রাখে। সর্পিল সেখানে ভাগ হতে পারে, হৃদয় দুটিতে।"
-
-#: src/studio/dock.rs
-msgid "Join at"
-msgstr "সংযোগের স্থান"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "অটো"
-
-#: src/studio/dock.rs
-msgid "Each ring is joined to the next where they're close together"
-msgstr "প্রতিটি বলয় পরেরটির সঙ্গে যেখানে কাছাকাছি সেখানে যুক্ত হয়"
-
-#: src/studio/dock.rs
-msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
-msgstr "রূপরেখার যেখানে বলয়গুলো যুক্ত হবে সেখানে ক্লিক করুন (সরাতে চিহ্নটি টানুন)"
-
-#: src/studio/dock.rs
-msgid "The rays start in the middle of the shape"
-msgstr "রশ্মিগুলো আকৃতির মাঝখান থেকে শুরু হয়"
-
-#: src/studio/dock.rs
-msgid "Drag the marker in the shape to where the rays should start"
-msgstr "আকৃতির চিহ্নটি টেনে রশ্মিগুলো যেখান থেকে শুরু হবে সেখানে নিন"
-
-#: src/studio/dock.rs
-msgid "The circles go round the middle of the shape"
-msgstr "বৃত্তগুলো আকৃতির মাঝখান ঘিরে ঘোরে"
-
-#: src/studio/dock.rs
-msgid "Drag the marker in the shape to where the circles should have their center"
-msgstr "আকৃতির চিহ্নটি টেনে বৃত্তগুলোর কেন্দ্র যেখানে হবে সেখানে নিন"
 
 #: src/studio/dock.rs
 msgid "E stitch"
@@ -7110,6 +6965,10 @@ msgid "Fills the shape with rows of yarn"
 msgstr "আকৃতিটি সুতোর সারি দিয়ে ভরে"
 
 #: src/studio/dock.rs
+msgid "Spiral"
+msgstr "স্পাইরাল"
+
+#: src/studio/dock.rs
 msgid "Zigzag"
 msgstr "জিগজ্যাগ"
 
@@ -7121,9 +6980,29 @@ msgstr "সুতো আউটলাইন ধরে ঘুরে ঘুরে �
 msgid "The yarn goes back and forth in straight rows"
 msgstr "সুতো সোজা সারিতে এদিক-ওদিক চলে"
 
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "শুরু"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "কিনারা"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "আউটলাইন থেকে শুরু করে ভেতরের দিকে ঘোরে"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "মাঝখান থেকে শুরু করে বাইরের দিকে ঘোরে"
+
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "যে কোণে প্রথম সারি শুরু হয়, কোণ অনুযায়ী সারি ঘোরানোর পরে"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "অটো"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -7256,6 +7135,10 @@ msgstr "প্রথমে অ্যাপ্লিক কাপড়ে আউ
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
 msgstr "আঁকাবাঁকা লাইন নিজের কতটা কাছে আসে"
+
+#: src/studio/dock.rs
+msgid "Rows"
+msgstr "সারি"
 
 #: src/studio/dock.rs
 msgid "Includes both edges."
@@ -7597,6 +7480,10 @@ msgid "Stitches"
 msgstr "স্টিচ"
 
 #: src/studio/dock.rs
+msgid "Even"
+msgstr "সমান"
+
+#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "কলাম ধরে প্রতিটি ধাপ যাওয়ার ও ফেরার স্টিচে ভাগ হয়, তাই দুটোই সমান কাত হয়। বন্ধ থাকলে: একটি স্টিচ সোজা যায়, পরেরটি পুরো ধাপ নেয়।"
 
@@ -7721,6 +7608,130 @@ msgstr "উপরের পূরণের সাপেক্ষে নিচে
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
 msgstr "অথবা ফিল অ্যাঙ্গেল টুল (G) দিয়ে শেপের উপর ড্র্যাগ করুন"
+
+#: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
+msgid "Style"
+msgstr "স্টাইল"
+
+#: src/studio/dock.rs
+msgid "Rings"
+msgstr "রিং"
+
+#: src/studio/dock.rs
+msgid "Spiral: one line, wound round"
+msgstr "স্পাইরাল: একটিই রেখা, পেঁচিয়ে ঘোরে"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "নমনীয়"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "সারিগুলোর মধ্যে সব জায়গায় সমান দূরত্ব থাকে"
+
+#: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "প্রতিটি সারি ফাঁকার একটি বড় প্রতিরূপ। একাধিক ফাঁকার চারপাশে, বা স্পষ্ট মাঝখান নেই এমন ফাঁকার চারপাশে, সারিগুলো সমান দূরত্বে থাকে।"
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "প্রতিটি সারি রূপরেখার ছোট অনুলিপি, আকৃতি যেখানে সরু সেখানে কাছাকাছি। H-এর মতো স্পষ্ট কেন্দ্রহীন আকৃতি সমান সারি পায়।"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "গোল"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "তীক্ষ্ণ"
+
+#: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "সারিগুলো ফাঁকার কোণগুলো বাঁকা পথে ঘুরে যায়"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "সারিগুলো ফাঁকার কোণগুলো তীক্ষ্ণ রাখে"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "সারিগুলো ভেতরের কোণ বাঁক নিয়ে ঘোরে, যেমন হৃদয়ের ওপরে"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "সারিগুলো ভেতরের কোণ তীক্ষ্ণ রাখে। সর্পিল সেখানে ভাগ হতে পারে, হৃদয় দুটিতে।"
+
+#: src/studio/dock.rs
+msgid "Holes"
+msgstr "ফাঁকা"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "ফাঁকাগুলোর চারপাশ থেকে শুরু হয়ে বাইরের দিকে ঘোরে"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "রেখা থেকে শুরু হয়ে ফাঁকাগুলোর দিকে ভেতরে ঘোরে"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "সংযোগ"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Stitch"
+msgstr "ফোঁড়"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "একটি ছোট ফোঁড় প্রতিটি বলয় থেকে পরেরটিতে যায়"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "At a point"
+msgstr "এক জায়গায়"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "রূপরেখার যেখানে বলয়গুলো যুক্ত হবে সেখানে ক্লিক করুন (সরাতে চিহ্নটি টানুন)"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "কাটা"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "প্রতিটি বলয় বেঁধে কাটা হয়, তাই মাঝে কিছু দেখা যায় না। সেলাইয়ে বেশি সময় লাগে।"
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "রশ্মিগুলো আকৃতির মাঝখান থেকে শুরু হয়"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "আকৃতির চিহ্নটি টেনে রশ্মিগুলো যেখান থেকে শুরু হবে সেখানে নিন"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "বৃত্তগুলো আকৃতির মাঝখান ঘিরে ঘোরে"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "আকৃতির চিহ্নটি টেনে বৃত্তগুলোর কেন্দ্র যেখানে হবে সেখানে নিন"
+
+#: src/studio/dock.rs
+msgctxt "center"
+msgid "Middle"
+msgstr "মাঝখান"
+
+#: src/studio/dock.rs
+msgctxt "center"
+msgid "Place it"
+msgstr "নিজে বসান"
 
 #: src/studio/dock.rs
 msgctxt "row shape"

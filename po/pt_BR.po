@@ -6849,169 +6849,24 @@ msgid "Rays"
 msgstr "Raios"
 
 #: src/studio/dock.rs
-msgid "The rows follow the shape's outline"
-msgstr "As fileiras seguem o contorno da forma"
+msgid "Shape: rows follow the outline"
+msgstr "Forma: as fileiras seguem o contorno"
 
 #: src/studio/dock.rs
-msgid "The rows go round the holes in the shape"
-msgstr "As fileiras contornam os furos da forma"
+msgid "Echo: rows spread out from the holes"
+msgstr "Eco: as fileiras se espalham a partir dos furos"
 
 #: src/studio/dock.rs
-msgid "The rows go round in circles, cut off at the outline"
-msgstr "As fileiras giram em círculos, cortadas no contorno"
+msgid "Circle: rows go round a middle"
+msgstr "Círculo: as fileiras giram em torno de um meio"
 
 #: src/studio/dock.rs
-msgid "The rows run out from the middle, like rays of the sun"
-msgstr "As fileiras saem do meio, como os raios do sol"
-
-#: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
-msgid "Style"
-msgstr "Estilo"
-
-#: src/studio/dock.rs
-msgid "Rings"
-msgstr "Anéis"
-
-#: src/studio/dock.rs
-msgid "Spiral"
-msgstr "Espiral"
-
-#: src/studio/dock.rs
-msgid "Rows"
-msgstr "Fileiras"
-
-#: src/studio/dock.rs
-msgid "Even"
-msgstr "Uniforme"
-
-#: src/studio/dock.rs
-msgid "Flexible"
-msgstr "Flexível"
-
-#: src/studio/dock.rs
-msgid "The rows are the same distance apart everywhere"
-msgstr "As fileiras ficam à mesma distância em toda parte"
-
-#: src/studio/dock.rs
-msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
-msgstr "Cada fileira é uma cópia maior do furo. Em volta de mais de um furo, ou de um sem centro claro, as fileiras ficam uniformes."
-
-#: src/studio/dock.rs
-msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
-msgstr "Cada fileira é uma cópia menor do contorno, mais juntas onde a forma é estreita. Uma forma sem um centro claro, como um H, recebe fileiras uniformes."
-
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "Iniciar"
-
-#: src/studio/dock.rs
-msgid "Holes"
-msgstr "Furos"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "Borda"
-
-#: src/studio/dock.rs
-msgid "Starts round the holes and winds outward"
-msgstr "Começa em volta dos furos e se enrola para fora"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds in to the holes"
-msgstr "Começa no contorno e se enrola para dentro até os furos"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "Começa no centro e se enrola para fora"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "Começa no contorno e se enrola para dentro"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Join"
-msgstr "União"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Sewn"
-msgstr "Costurada"
-
-#: src/studio/dock.rs
-msgctxt "rings"
-msgid "Cut"
-msgstr "Corte"
-
-#: src/studio/dock.rs
-msgid "A short stitch leads from each ring to the next"
-msgstr "Um ponto curto leva de cada anel ao próximo"
-
-#: src/studio/dock.rs
-msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
-msgstr "Cada anel é arrematado e cortado, e nada aparece entre eles. Leva mais tempo para bordar."
+msgid "Rays: rows run out from the middle"
+msgstr "Raios: as fileiras saem do meio"
 
 #: src/studio/dock.rs
 msgid "Distance between the rows"
 msgstr "Distância entre as fileiras"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "Redondos"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "Vivos"
-
-#: src/studio/dock.rs
-msgid "The rows go round the corners of the holes in a curve"
-msgstr "As fileiras contornam os cantos dos furos em curva"
-
-#: src/studio/dock.rs
-msgid "The rows keep the corners of the holes sharp"
-msgstr "As fileiras mantêm os cantos dos furos vivos"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "As fileiras contornam os cantos internos em curva, como no topo de um coração"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "As fileiras mantêm vivos os cantos internos. Uma espiral pode se dividir ali, um coração em duas."
-
-#: src/studio/dock.rs
-msgid "Join at"
-msgstr "Unir em"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "Auto"
-
-#: src/studio/dock.rs
-msgid "Each ring is joined to the next where they're close together"
-msgstr "Cada anel se une ao próximo onde estão perto"
-
-#: src/studio/dock.rs
-msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
-msgstr "Clique no contorno onde os anéis devem se unir (arraste o marcador para movê-lo)"
-
-#: src/studio/dock.rs
-msgid "The rays start in the middle of the shape"
-msgstr "Os raios começam no meio da forma"
-
-#: src/studio/dock.rs
-msgid "Drag the marker in the shape to where the rays should start"
-msgstr "Arraste o marcador na forma até onde os raios devem começar"
-
-#: src/studio/dock.rs
-msgid "The circles go round the middle of the shape"
-msgstr "Os círculos giram em torno do meio da forma"
-
-#: src/studio/dock.rs
-msgid "Drag the marker in the shape to where the circles should have their center"
-msgstr "Arraste o marcador na forma até onde deve ficar o centro dos círculos"
 
 #: src/studio/dock.rs
 msgid "E stitch"
@@ -7110,6 +6965,10 @@ msgid "Fills the shape with rows of yarn"
 msgstr "Preenche a forma com fileiras de fio"
 
 #: src/studio/dock.rs
+msgid "Spiral"
+msgstr "Espiral"
+
+#: src/studio/dock.rs
 msgid "Zigzag"
 msgstr "Zigue-zague"
 
@@ -7121,9 +6980,29 @@ msgstr "O fio dá voltas e voltas seguindo o contorno"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "O fio vai e volta em fileiras retas"
 
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Iniciar"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "Borda"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "Começa no contorno e se enrola para dentro"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "Começa no centro e se enrola para fora"
+
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "O canto onde começa a primeira fileira, conforme o ângulo gira as fileiras"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "Auto"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -7256,6 +7135,10 @@ msgstr "Primeiro borda o contorno no tecido da aplicação e para: tire o tecido
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
 msgstr "O quanto a linha sinuosa se aproxima de si mesma"
+
+#: src/studio/dock.rs
+msgid "Rows"
+msgstr "Fileiras"
 
 #: src/studio/dock.rs
 msgid "Includes both edges."
@@ -7597,6 +7480,10 @@ msgid "Stitches"
 msgstr "Pontos"
 
 #: src/studio/dock.rs
+msgid "Even"
+msgstr "Uniforme"
+
+#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "Cada passo ao longo da coluna é dividido entre o ponto de ida e o de volta, então os dois ficam com a mesma inclinação. Desativado: um ponto vai reto e o seguinte leva o passo inteiro."
 
@@ -7721,6 +7608,130 @@ msgstr "Ângulo das fileiras da base em relação ao preenchimento superior; 90�
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
 msgstr "Ou arraste sobre a forma com a ferramenta Ângulo do preenchimento (G)"
+
+#: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
+msgid "Style"
+msgstr "Estilo"
+
+#: src/studio/dock.rs
+msgid "Rings"
+msgstr "Anéis"
+
+#: src/studio/dock.rs
+msgid "Spiral: one line, wound round"
+msgstr "Espiral: uma linha só, enrolada"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "Flexível"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "As fileiras ficam à mesma distância em toda parte"
+
+#: src/studio/dock.rs
+msgid "Each row is a larger copy of the hole. Round more than one hole, or one without a clear middle, the rows are even."
+msgstr "Cada fileira é uma cópia maior do furo. Em volta de mais de um furo, ou de um sem centro claro, as fileiras ficam uniformes."
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "Cada fileira é uma cópia menor do contorno, mais juntas onde a forma é estreita. Uma forma sem um centro claro, como um H, recebe fileiras uniformes."
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Redondos"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Vivos"
+
+#: src/studio/dock.rs
+msgid "The rows go round the corners of the holes in a curve"
+msgstr "As fileiras contornam os cantos dos furos em curva"
+
+#: src/studio/dock.rs
+msgid "The rows keep the corners of the holes sharp"
+msgstr "As fileiras mantêm os cantos dos furos vivos"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "As fileiras contornam os cantos internos em curva, como no topo de um coração"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "As fileiras mantêm vivos os cantos internos. Uma espiral pode se dividir ali, um coração em duas."
+
+#: src/studio/dock.rs
+msgid "Holes"
+msgstr "Furos"
+
+#: src/studio/dock.rs
+msgid "Starts round the holes and winds outward"
+msgstr "Começa em volta dos furos e se enrola para fora"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds in to the holes"
+msgstr "Começa no contorno e se enrola para dentro até os furos"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "União"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Stitch"
+msgstr "Ponto"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "Um ponto curto leva de cada anel ao próximo"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "At a point"
+msgstr "Em um lugar"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "Clique no contorno onde os anéis devem se unir (arraste o marcador para movê-lo)"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "Corte"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "Cada anel é arrematado e cortado, e nada aparece entre eles. Leva mais tempo para bordar."
+
+#: src/studio/dock.rs
+msgid "The rays start in the middle of the shape"
+msgstr "Os raios começam no meio da forma"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the rays should start"
+msgstr "Arraste o marcador na forma até onde os raios devem começar"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "Os círculos giram em torno do meio da forma"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "Arraste o marcador na forma até onde deve ficar o centro dos círculos"
+
+#: src/studio/dock.rs
+msgctxt "center"
+msgid "Middle"
+msgstr "Meio"
+
+#: src/studio/dock.rs
+msgctxt "center"
+msgid "Place it"
+msgstr "Posicionar"
 
 #: src/studio/dock.rs
 msgctxt "row shape"
