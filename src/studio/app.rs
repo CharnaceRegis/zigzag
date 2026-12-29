@@ -3292,6 +3292,9 @@ impl Studio {
             || self.trace.is_some()
             || self.template.is_some()
             || (self.dock_ui.flyout.is_some() && self.renaming.is_none()))
+            // (A menu or the fabric's colors open over the trace: closes
+            // them, and the trace stays.)
+            && !(self.trace.is_some() && egui::Popup::is_any_open(ctx))
             && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape))
         {
             if self.trace.as_mut().is_some_and(crate::trace_ui::TraceUi::step_back) {

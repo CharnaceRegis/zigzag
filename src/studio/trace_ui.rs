@@ -2435,6 +2435,19 @@ mod tests {
         h.run_steps(4);
         let none = h.get_by_role_and_label(Role::Button, "None").rect();
         assert_eq!((fabric(&h), asked(&h)), (None, first));
+        // Escape closes the colors, and a menu, not the window.
+        h.key_press(Key::Escape);
+        h.run_steps(4);
+        assert!(h.query_by_role_and_label(Role::Button, "None").is_none());
+        assert!(h.state().trace.is_some(), "the colors' Escape");
+        h.get_by_role_and_label(Role::ComboBox, "Colors").click();
+        h.run_steps(4);
+        assert!(egui::Popup::is_any_open(&h.ctx));
+        h.key_press(Key::Escape);
+        h.run_steps(4);
+        assert!(!egui::Popup::is_any_open(&h.ctx) && h.state().trace.is_some(), "a menu's Escape");
+        h.get_by_label("Fabric: None").click();
+        h.run_steps(4);
         // The color it opened at is chosen by a click on it: here the
         // design's own, and nothing in this picture is that.
         let colors = none.left_bottom() + Vec2::new(60., 14.);

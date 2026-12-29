@@ -63,6 +63,8 @@
   with a slash, for none: click it to choose a color, or use the eyedropper to
   pick it from the picture. **Tolerance** says how near a color has to be, and
   the preview shows the design on that fabric. Agents can do the same.
+- In Trace Image, Escape closes a menu or the colors open in it. It used to
+  close the window too, and the trace was lost.
 - On Linux, ZigZag's interface now looks the same on every computer. Its
   font, Inter, comes built in, so there's nothing to install. Before, ZigZag
   used whichever font it found, and in a wide one long names were cut short
