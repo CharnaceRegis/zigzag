@@ -2355,9 +2355,7 @@ impl Studio {
         }
 
         group(ui, tr("Shortcuts"), false);
-        if crate::dialog::secondary(ui, tr("Keyboard Shortcuts…")).clicked() {
-            open_keys = true;
-        }
+        row(ui, "", |ui, _| open_keys = ui.button(tr("Keyboard Shortcuts…")).clicked());
 
         group(ui, tr("Zoom Keys"), false);
         for n in 0..2 {
