@@ -111,7 +111,8 @@
   the panel's header). It starts with 150 shapes: hearts, flowers, animals,
   food, sports, vehicles, badges for appliqué, the pieces of a jigsaw puzzle
   and more, many of them from Phosphor Icons, and with the Pattern menu's
-  patterns. The panel is hidden until you open it.
+  patterns, which are only lines and so are listed under **Outline**. The
+  panel is hidden until you open it.
 - The Pattern menu lists the same library, with a search field, to fill with:
   patterns first, then shapes for a Texture. One you choose is saved in the
   design too, and a pattern you make is kept in the library.
