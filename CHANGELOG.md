@@ -2,6 +2,14 @@
 
 ## 0.1.29
 
+- Editing a cross-stitch trace keeps stops, trims and links on the colors
+  that remain. Resizing a placed cross-stitch SVG scales its grid too.
+  Drawing crosses uses less undo memory, and scattered crosses plan faster.
+- Complex joined outlines redraw in the background as their distance changes.
+- The Library keeps individually selected outlines. Picking a pattern again
+  after editing a copy in another design keeps both drawings separate.
+  Library tools distinguish shapes by key and report unfinished saves.
+
 - **Layers** shows a link on every layer the **Background** goes around.
   Click it to remove that layer’s gap. Point at the row and click again
   to restore it. A group’s link covers everything in it, and with several

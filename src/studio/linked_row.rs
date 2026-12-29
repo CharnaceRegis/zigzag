@@ -18,6 +18,8 @@ use zigzag::svg::Shape;
 /// replaces a newer edit, a different document or a Save As.
 pub(crate) struct BackgroundEdit {
     tab: u32,
+    /// For an edit to a surround's sliders, whether to join the preceding undo step.
+    surround: Option<bool>,
     rx: std::sync::mpsc::Receiver<anyhow::Result<(Document, Document)>>,
 }
 
@@ -312,15 +314,23 @@ impl Studio {
             self.apply_background_links(|d| d.link_to_background(&of, on));
             return;
         }
-        let before = doc.clone();
+        self.start_linked_edit(None, move |d| d.link_to_background(&of, on));
+    }
+
+    pub(crate) fn start_linked_edit(
+        &mut self, surround: Option<bool>,
+        edit: impl FnOnce(&mut Document) -> anyhow::Result<()> + Send + 'static,
+    ) {
+        if self.dock_ui.background_edit.is_some() { return; }
+        let before = self.ed.doc.clone();
         let (tx, rx) = std::sync::mpsc::channel();
         let work = move || {
             let mut next = before.clone();
-            let result = next.link_to_background(&of, on).map(|()| (before, next));
+            let result = edit(&mut next).map(|()| (before, next));
             let _ = tx.send(result);
         };
         match std::thread::Builder::new().name("background-links".into()).spawn(work) {
-            Ok(_) => self.dock_ui.background_edit = Some(BackgroundEdit { tab: self.session.rec, rx }),
+            Ok(_) => self.dock_ui.background_edit = Some(BackgroundEdit { tab: self.session.rec, surround, rx }),
             Err(e) => self.ws.status = tr!("Couldn't change it: {error}", error = e),
         }
     }
@@ -361,10 +371,15 @@ impl Studio {
             self.ws.status = tr("Cancelled.").into();
             return;
         }
-        self.apply_background_links(|doc| {
+        let replace = |doc: &mut Document| {
             *doc = next;
             Ok(())
-        });
+        };
+        if let Some(joins) = job.surround {
+            self.apply_around(joins, replace);
+        } else {
+            self.apply_background_links(replace);
+        }
     }
 
     fn apply_background_links(&mut self, edit: impl FnOnce(&mut Document) -> anyhow::Result<()>) {
@@ -426,6 +441,42 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
         panic!("Background edit did not finish");
+    }
+
+    #[test]
+    fn a_large_surround_previews_the_latest_distance_and_commits_once() {
+        let mut s = Studio::with_file(None, None);
+        let path: String = (0..64).map(|k| format!("M{} {}h1v1h-1z", 4 * (k % 8), 4 * (k / 8))).collect();
+        let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40"><path d="{path}"/></svg>"#);
+        let mut d = Document::from_svg(&svg, "test", None).unwrap();
+        let i = d.add_shape_around(&[0], 5., None, None).unwrap();
+        s.set_document(d);
+        s.set_selection(&[i]);
+        s.ws.around_distances(&s.ed, &[i]);
+        assert!(s.ws.large_around());
+        let mut expected = s.ed.doc.clone();
+        s.ws.show_around_joined(&mut s.ed, true);
+        s.ws.show_around(&mut s.ed, 6.);
+        s.ws.show_around(&mut s.ed, 7.);
+        let start = std::time::Instant::now();
+        while s.ws.poll_around(&mut s.ed) {
+            assert!(start.elapsed().as_secs() < 15);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        let path = expected.arounds(&[i])[0].drawn(7., None, zigzag::document::Fit { joined: true, smooth: 0. });
+        expected.preview_path(i, &path);
+        let points = |d: &Document| d.shapes[i].geometry.points().copied().collect::<Vec<_>>();
+        assert_eq!(points(&s.ed.doc), points(&expected));
+        s.keep_around();
+        assert!(s.previewing());
+        let mut h = Harness::builder().build_ui_state(|ui, s: &mut Studio| s.finish_background_links(ui.ctx()), s);
+        finish(&mut h);
+        let a = &h.state().ed.doc.arounds(&[i])[0];
+        assert!(a.fit.joined && (a.by - 7.).abs() < 1e-6);
+        assert_eq!(h.state().sel_indices(), [i]);
+        assert!(h.state_mut().apply_history(zigzag::editor::History::Undo));
+        let old = &h.state().ed.doc.arounds(&[i])[0];
+        assert!(!old.fit.joined && (old.by - 5.).abs() < 1e-6);
     }
 
     #[test]

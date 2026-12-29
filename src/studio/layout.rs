@@ -1520,13 +1520,8 @@ impl Studio {
         let indices: Vec<usize> = (0..self.ed.doc.shapes.len())
             .filter(|&i| uids.contains(&self.ed.doc.shapes[i].uid))
             .collect();
-        let selected: Vec<usize> =
-            self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
-        // (Double-clicked back to its default: one step with the click that
-        // moved it.)
         let joins = self.ed.join_burst && self.ed.last_burst == Some(self.ed.undo.len());
-        let first = joins.then(|| self.ed.undo.pop()).flatten();
-        let done = self.structural(|d| {
+        let edit = move |d: &mut Document| {
             match (by, gap) {
                 (Some(by), Some(gap)) => d.set_around_and_gap(&indices, by, gap)?,
                 (Some(by), None) => d.set_around(&indices, by)?,
@@ -1540,7 +1535,22 @@ impl Studio {
                 d.set_around_fit(&indices, joined, smooth)?;
             }
             Ok(())
-        });
+        };
+        if self.ws.large_around() {
+            self.start_linked_edit(Some(joins), edit);
+        } else {
+            self.apply_around(joins, edit);
+        }
+    }
+
+    pub(crate) fn apply_around(
+        &mut self, joins: bool, edit: impl FnOnce(&mut Document) -> anyhow::Result<()>,
+    ) {
+        let selected: Vec<usize> =
+            self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
+        // A double-click back to default joins the first click's edit.
+        let first = joins.then(|| self.ed.undo.pop()).flatten();
+        let done = self.structural(edit);
         match (first, &done) {
             (Some(first), Ok(())) => {
                 if let Some(step) = self.ed.undo.last_mut() {

@@ -86,7 +86,7 @@ const BY_HAND: &[(&str, &str)] = &[
     ("add_text", "The **Type** tool: click on the canvas and type. (**Type › Add Text…** asks for the words in a window instead.)"),
     ("edit_text", "Click the text with the **Type** tool to change its letters. Its font, height, spacing, case and baseline are in the **Lettering** panel."),
     ("list_fonts", "The font menu at the top of the **Lettering** panel."),
-    ("list_library", "The **Library** panel (**Window › Library**): its folder menu and search field."),
+    ("list_library", "Search **Window › Library** by name or folder. Use the returned key for an exact match. Check save_status after a pending change."),
     ("add_from_library", "Drag the shape from the **Library** panel (**Window › Library**) onto the canvas, or double-click it, with Solid or Outline chosen at the top of the panel."),
     ("save_to_library", "Select the objects, then **Object › Add to Library**, and type a name."),
     ("edit_library", "Right-click one of your own shapes in the **Library** panel: Rename, Move to Folder or Delete."),

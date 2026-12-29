@@ -3571,6 +3571,24 @@ mod tests {
         assert!(cols.len() > 4 && cols.iter().all(|c| (14..26).contains(c)), "{cols:?}");
     }
 
+    #[test]
+    fn release_review_apply_cross_trace_keeps_the_users_stop() {
+        let mut h = crosses_open("review-cross-stop");
+        place_crosses(&mut h, "Place");
+        let d = &mut h.state_mut().ed.doc;
+        assert_eq!(d.shapes.len(), 2);
+        d.settings.group_colors = false;
+        d.shapes[1].color = d.shapes[0].color;
+        d.shapes[0].params.stop = Some(true);
+        let before = d.plan().block_shapes;
+        assert_eq!(before.len(), 2);
+        reopen_crosses(&mut h);
+        place_crosses(&mut h, "Apply");
+        let d = &h.state().ed.doc;
+        assert_eq!(d.shapes[0].color, d.shapes[1].color);
+        assert_eq!(d.plan().block_shapes, before, "the machine stop disappeared");
+    }
+
     /// The size and how often they're sewn are the Stitch panel's, when
     /// they've been changed there, and stay so.
     #[test]

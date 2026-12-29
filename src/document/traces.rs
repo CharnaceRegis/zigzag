@@ -278,7 +278,41 @@ impl Document {
                 }
             },
         };
-        let pos = self.trace_members(&id).first().copied();
+        let previous = self.trace_members(&id);
+        let pos = previous.first().copied();
+        // A Cross trace has one object per original paint. Two can have
+        // the same thread now. Match by paint before rebuilding the XML
+        // so dependents never see an intermediate set of unkeyed objects.
+        let mut crosses = HashMap::new();
+        for &i in &previous {
+            let s = &self.shapes[i];
+            if s.params.kind == Some(Kind::Cross) {
+                crosses.insert(s.paint, (i, s.params.clone()));
+            }
+        }
+        let range = child.range();
+        let mut keys = Vec::new();
+        if !crosses.is_empty() {
+            let mut matched = HashSet::new();
+            for s in &self.shapes {
+                let Some(&(i, _)) = crosses.get(&s.paint) else { continue };
+                let Some(node) = by_id.get(s.id.as_str()).copied() else { continue };
+                if s.params.kind != Some(Kind::Cross) || !range.contains(&node.range().start) {
+                    continue;
+                }
+                matched.insert(s.paint);
+                if let Some(key) = by_id.get(self.shapes[i].id.as_str()).and_then(|n| n.attribute(around::KEY)) {
+                    let (at, value) = self.key_write(node, key);
+                    keys.push((at.start - range.start..at.end - range.start, value));
+                }
+            }
+            for (paint, (_, p)) in &crosses {
+                anyhow::ensure!(matched.contains(paint) || !(p.stop == Some(true) || p.trim == Some(true)
+                    || p.trim_before == Some(true) || p.join.is_some() || p.via.is_some()),
+                    "This change removes a traced color with a stop, trim or join. Clear its sewing commands first.");
+            }
+        }
+        let contents = apply_edits(&self.xml[range], keys);
         let flags = pos.map(|i| (self.shapes[i].params.lock, self.shapes[i].params.hide));
         let recolored: HashMap<[u8; 3], [u8; 3]> = self
             .trace_members(&id)
@@ -315,7 +349,7 @@ impl Document {
             xml_escape(&saved.settings),
             self.next_group,
             edit::fmt_matrix(normalize),
-            &self.xml[child.range()]
+            contents
         );
         let edits = if let Some(old) = old {
             vec![(old.range(), body), (child.range(), String::new())]
@@ -345,6 +379,9 @@ impl Document {
             m[1] /= w;
             m[2] /= h;
             m[3] /= h;
+            if !crosses.is_empty() {
+                new.sort_by_key(|s| crosses.get(&s.paint).map_or(usize::MAX, |(i, _)| *i));
+            }
             for s in &mut new {
                 s.params.turn_grid(m);
                 if s.photo.is_none()
@@ -352,7 +389,21 @@ impl Document {
                 {
                     s.color = color;
                 }
-                if let Some((lock, hide)) = flags {
+                if s.params.kind == Some(Kind::Cross)
+                    && let Some((_, old)) = crosses.get(&s.paint)
+                {
+                    let p = &mut s.params;
+                    p.stop = old.stop;
+                    p.piece_stop = old.piece_stop;
+                    p.trim = old.trim;
+                    p.trim_before = old.trim_before;
+                    p.join = old.join;
+                    p.via = old.via.clone();
+                    p.agent_set = old.agent_set;
+                    p.keep = old.keep;
+                    p.lock = old.lock;
+                    p.hide = old.hide;
+                } else if let Some((lock, hide)) = flags {
                     s.params.lock = lock;
                     s.params.hide = hide;
                 }

@@ -1488,13 +1488,18 @@ impl Document {
         self.xml = xml;
         let uids = self.uid_map(&HashMap::new());
         self.import(&uids)?;
-        Ok(self
-            .shapes
-            .iter()
-            .enumerate()
-            .filter(|(_, s)| !before.contains(&(s.id.clone(), s.part)))
-            .map(|(i, _)| i)
-            .collect())
+        let mut added = Vec::new();
+        for (i, shape) in self.shapes.iter_mut().enumerate() {
+            if !before.contains(&(shape.id.clone(), shape.part)) {
+                // The grid vectors are in mm already. Only the requested
+                // scale changes them, never the root's SVG units.
+                if s != 1.0 {
+                    shape.params.turn_grid([s, 0., 0., s, 0., 0.]);
+                }
+                added.push(i);
+            }
+        }
+        Ok(added)
     }
 
     /// Place a design ZigZag saved. Its objects are copied from it and

@@ -2806,6 +2806,9 @@ impl Studio {
         self.free_held = ctx.input(|i| free.held(i));
         self.poll_images(&ctx);
         self.finish_background_links(&ctx);
+        if self.ws.poll_around(&mut self.ed) {
+            ctx.request_repaint_after(std::time::Duration::from_millis(16));
+        }
         // Settings that follow you, while signed in (see `sync`).
         self.take_account_news();
         self.sync_tick(&ctx);

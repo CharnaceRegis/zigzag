@@ -1195,7 +1195,7 @@ impl Document {
     }
 
     /// What to write for element `n` to have `keys` ([`KEY`]).
-    fn key_write(&self, n: roxmltree::Node, keys: &str) -> (std::ops::Range<usize>, String) {
+    pub(super) fn key_write(&self, n: roxmltree::Node, keys: &str) -> (std::ops::Range<usize>, String) {
         let keys = xml_escape(keys.trim());
         if let Some(a) = n.attributes().find(|a| a.name() == KEY) {
             return (a.range_value(), keys);

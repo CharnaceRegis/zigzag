@@ -559,7 +559,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "list_library",
-            "description": "The shape library (Window › Library): the person's own shapes, kept between designs, and a set that comes with ZigZag (hearts, flowers, animals, badges, a jigsaw puzzle's pieces, the Pattern Fill patterns, …). Each has its name, folder and size; `mine` is one of the person's own.",
+            "description": "The shape library (Window › Library): the person's own shapes, kept between designs, and a set that comes with ZigZag (hearts, flowers, animals, badges, a jigsaw puzzle's pieces, the Pattern Fill patterns, …). Each has a key, name, folder and size. Use the key for an exact match. `mine` marks personal shapes. save_status is ready, pending or failed. Check save_error after a failure.",
             "inputSchema": { "type": "object", "properties": { "search": { "type": "string", "description": "Only those with these words in their name or folder." } } },
             "annotations": { "readOnlyHint": true }
         }),
@@ -567,7 +567,7 @@ pub fn tool_specs() -> Value {
             "name": "add_from_library",
             "description": "Put a shape from the library in the design, as a new object: a fill, or its outline as a line in running stitch (which satin then follows). It takes the selected object's thread, or the last one used; set its thread and stitches with set_object. The puzzle's pieces fit each other as long as all of them are the same scale: leave their size out, and place their bodies 25 mm apart.",
             "inputSchema": { "type": "object", "properties": {
-                "shape": { "type": "string", "description": "Its name, as list_library gives it." },
+                "shape": { "type": "string", "description": "Its key or name from list_library." },
                 "x_mm": { "type": "number", "description": "Where its middle goes, mm from the hoop's center (right is positive; default 0)." },
                 "y_mm": { "type": "number", "description": "Down is positive; default 0." },
                 "width_mm": { "type": "number", "description": "How wide it is, in proportion. Default: its own size." },
@@ -588,7 +588,7 @@ pub fn tool_specs() -> Value {
             "name": "edit_library",
             "description": "Rename one of the person's own shapes in the library, or move it to another folder. The shapes that come with ZigZag can't be changed, and only the person can delete one of their own (right-click it in the Library panel).",
             "inputSchema": { "type": "object", "properties": {
-                "shape": { "type": "string", "description": "Its name now." },
+                "shape": { "type": "string", "description": "Its key or current name from list_library." },
                 "name": { "type": "string", "description": "Its new name: one no other shape in the library has." },
                 "folder": { "type": "string", "description": "The folder to put it in: one there is, or a new one's name." }
             }, "required": ["shape"] }

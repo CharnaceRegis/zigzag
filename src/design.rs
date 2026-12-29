@@ -1341,8 +1341,12 @@ const RING_HOP: f64 = 15.0;
 /// [`route_inside`] along rings already worked out by [`travel_ring`].
 fn route_along(inset: &TravelRings, from: P, to: P, max_len: f64) -> Option<Polyline> {
     // Both ends must be nearest the same inset ring.
-    let (ia, a) = inset.pick(from)?;
-    let (ib, b) = inset.pick(to)?;
+    route_between(inset, from, to, max_len, inset.pick(from)?, inset.pick(to)?)
+}
+
+fn route_between(
+    inset: &TravelRings, from: P, to: P, max_len: f64, (ia, a): (usize, f64), (ib, b): (usize, f64),
+) -> Option<Polyline> {
     if ia != ib {
         return None;
     }
@@ -7713,6 +7717,9 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 kept.travel_ring(rings, rule)
             }
         };
+        // Different candidate connections share the same corners. The
+        // inset and its nearest edge at a corner are fixed for this shape.
+        let mut corners = HashMap::new();
         let mut connect =
             |prev: P, start: P, force_trim: bool, same_shape: bool| -> (Option<Vec<P>>, bool) {
                 let gap = prev.dist(start);
@@ -7748,12 +7755,13 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                     && opt.travel_route > 0.0
                     && let Some((rings, rule)) = sr.area.as_ref()
                 {
-                    across = route_along(
-                        travel.get_or_init(|| ways_round(rings, *rule)),
-                        prev,
-                        start,
-                        opt.travel_route,
-                    );
+                    let inset = travel.get_or_init(|| ways_round(rings, *rule));
+                    across = if sr.crosses.is_some() {
+                        let mut pick = |p: P| *corners.entry((p.x.to_bits(), p.y.to_bits())).or_insert_with(|| inset.pick(p));
+                        pick(prev).zip(pick(start)).and_then(|(a, b)| route_between(inset, prev, start, opt.travel_route, a, b))
+                    } else {
+                        route_along(inset, prev, start, opt.travel_route)
+                    };
                     how.set(TravelHow::Edge);
                     // (Not over rows already sewn, there either: at the
                     // edge it shows less, but it shows.)
@@ -12298,31 +12306,40 @@ fn cross_lines(
     onward: &dyn Fn(&crosses::Part) -> Vec<usize>,
 ) -> Vec<Piece> {
     let mut left: Vec<usize> = (0..parts.len()).collect();
-    let mut boxes: Vec<Bounds> = parts.iter().map(|part| near::within(&part.corners)).collect();
-    // The few nearest to a place, and where each is come to.
-    let few = |p: P, left: &[usize], boxes: &[Bounds]| {
-        nearest_few(NEXT_TRIED, boxes, p, |i| {
-            let part = &parts[left[i]];
-            let (d, v) = part.nearest(p);
-            [(d, part.corners[v])]
-        })
+    let mut boxes = Boxes::new(parts.iter().map(|part| near::within(&part.corners)).collect());
+    let mut rank = left.clone();
+    // The first visible connection is only a fallback if none are hidden.
+    let mut choose = |p: P, same: bool, boxes: &Boxes, rank: &[usize]| {
+        let near = boxes.few(p, NEXT_TRIED, |k| {
+            let (d, v) = parts[k].nearest(p);
+            (d, rank[k], parts[k].corners[v])
+        });
+        let mut first = (0, None, false);
+        for (j, (_, i, q)) in near.into_iter().enumerate() {
+            let way = goes(p, q, same);
+            if way == Some(false) {
+                return (i, Some(q), true);
+            }
+            if j == 0 {
+                first = (i, way.map(|_| q), false);
+            }
+        }
+        first
     };
     let beside = crosses_a_hop_apart(parts, opt.max_jump_no_trim);
     let mut done = vec![false; parts.len()];
     let mut out: Vec<Piece> = Vec::with_capacity(parts.len());
     let mut here = from;
+    let mut next = None;
     while !left.is_empty() {
-        let same = !out.is_empty();
-        let near = here.map_or(Vec::new(), |p| few(p, &left, &boxes));
-        let (i, begin) = match (here, near.first()) {
-            (Some(p), Some(first)) => match near.iter().find(|n| goes(p, n.2, same) == Some(false)) {
-                Some(n) => (n.1, Some(n.2)),
-                None => (first.1, goes(p, first.2, same).map(|_| first.2)),
-            },
-            _ => (0, None),
-        };
+        let (i, begin, _) = next.take().unwrap_or_else(|| {
+            here.map_or((0, None, false), |p| choose(p, !out.is_empty(), &boxes, &rank))
+        });
         let k = left.swap_remove(i);
-        boxes.swap_remove(i);
+        if let Some(&moved) = left.get(i) {
+            rank[moved] = i;
+        }
+        boxes.remove(k);
         done[k] = true;
         let part = &parts[k];
         let begin = begin.map(|p| part.nearest(p).1);
@@ -12336,12 +12353,24 @@ fn cross_lines(
             hops.dedup();
             let best = part.ends(begin, &hops, most);
             // (Back where it began, if it's from there that it goes on.)
-            let mut on = |v: usize| {
-                let q = part.corners[v];
-                few(q, &left, &boxes).iter().any(|n| goes(q, n.2, true) == Some(false))
-            };
-            let back = begin.or(here.map(|p| part.nearest(p).1)).unwrap_or(best.0);
-            if hops.is_empty() && !on(best.1) && on(back) { (back, back) } else { best }
+            if hops.is_empty() {
+                // Nothing else is sewn between testing this exit and
+                // taking it. Reuse the whole choice, including a cut.
+                let forward = choose(part.corners[best.1], true, &boxes, &rank);
+                let back = begin.or_else(|| here.map(|p| part.nearest(p).1)).unwrap_or(best.0);
+                if !forward.2 && back != best.1
+                    && let alternate = choose(part.corners[back], true, &boxes, &rank)
+                    && alternate.2
+                {
+                    next = Some(alternate);
+                    (back, back)
+                } else {
+                    next = Some(forward);
+                    best
+                }
+            } else {
+                best
+            }
         };
         let line = part.line(times, from, to);
         here = line.last().copied();

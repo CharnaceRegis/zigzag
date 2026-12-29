@@ -770,3 +770,134 @@ fn a_library_of_thousands_is_listed_once_and_drawn_in_view() {
     assert!(round.drawn().lines[0].0.len() < 200, "{}", round.drawn().lines[0].0.len());
     assert!((area(&round.path) - std::f64::consts::PI * 900.0).abs() < 6.0);
 }
+
+#[test]
+fn release_review_selected_outline_without_its_fill_is_kept() {
+    let d = Document::from_svg(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">
+        <rect id="Body" x="5" y="5" width="10" height="10"/>
+        <circle id="Mark" cx="55" cy="55" r="10" fill="red" stroke="blue"/>
+    </svg>"#,
+        "drawing",
+        None,
+    )
+    .unwrap();
+    assert_eq!(d.shapes.len(), 3);
+    let outline = d.shapes.iter().position(|s| s.outline).unwrap();
+    assert_eq!(outline_of(&d, &[outline]).len(), 1);
+    let both = outline_of(&d, &[0, outline]);
+    assert_eq!(both.len(), 2, "unrelated fill plus selected outline");
+}
+
+#[test]
+fn release_review_implicit_library_name_does_not_hide_starter() {
+    let mut s = Studio::with_file(None, None);
+    s.set_document(doc());
+    let place = s.run_tool("add_from_library", &serde_json::json!({"shape":"Heart","width_mm":11}));
+    assert!(!place.is_error);
+    let keep = s.run_tool("save_to_library", &serde_json::json!({"objects":[3]}));
+    assert!(!keep.is_error);
+    let reply = s.run_tool("list_library", &serde_json::json!({"search":"Heart"}));
+    let text = zigzag::editor::tools::agent::text_of(&reply);
+    let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let hearts = v["shapes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|item| item["name"] == "Heart")
+        .count();
+    assert_eq!(hearts, 1, "two keys cannot both be placed by name: {text}");
+}
+
+#[test]
+fn release_review_library_save_waits_for_writer_confirmation() {
+    let file = file_for("locked-save-review");
+    let mut s = Studio::with_file(None, None);
+    s.set_document(doc());
+    s.shapes = ShapeLibrary::load_from(file.clone());
+    let lock = std::fs::File::create(file.with_extension("lock")).unwrap();
+    lock.lock().unwrap();
+    let result = s.run_tool(
+        "save_to_library",
+        &serde_json::json!({"objects":["Ball"],"name":"Delayed"}),
+    );
+    let pending = s.shapes.file.as_ref().unwrap().saving();
+    let list = |s: &mut Studio| {
+        let result = s.run_tool("list_library", &serde_json::json!({"search":"Delayed"}));
+        let text = zigzag::editor::tools::agent::text_of(&result);
+        serde_json::from_str::<serde_json::Value>(&text).unwrap()
+    };
+    let during = list(&mut s);
+    // While the writer waits, another version writes a file this one must leave intact.
+    std::fs::write(&file, r#"{"version":999,"shapes":[]}"#).unwrap();
+    drop(lock);
+    let actual = settle(&mut s.shapes);
+    assert_eq!(during["save_status"], "pending");
+    assert_eq!(list(&mut s)["save_status"], "failed");
+    assert!(actual.is_err());
+    s.shapes.finish();
+    std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
+    assert!(
+        result.is_error || actual.is_ok(),
+        "agent got success with pending={pending}, eventual save={actual:?}"
+    );
+}
+
+#[test]
+fn release_review_reusing_a_pattern_after_a_local_edit_keeps_both() {
+    let mut s = Studio::with_file(None, None);
+    s.set_document(doc());
+    let mut p = Pattern {
+        id: 0,
+        name: "Tent".into(),
+        folder: String::new(),
+        lines: vec![vec![(0., 0.), (3., 4.), (6., 0.)]],
+    };
+    p.id = s.ed.doc.save_pattern(p.clone()).unwrap();
+    s.keep_pattern(&p, Vec::new(), true);
+    let entry = mine(&s.shapes)[0];
+    let saved = s.shapes.as_pattern(Key::Mine(entry.id)).unwrap();
+    let mut other = Document::empty();
+    let local = add_pattern(&mut other, saved.clone(), entry.pattern).unwrap();
+    assert_ne!(local, p.id);
+    let mut edited = other.pattern(local).unwrap().clone();
+    edited.lines[0][1].1 = 2.;
+    other.save_pattern(edited).unwrap();
+    let fresh = add_pattern(&mut other, saved.clone(), entry.pattern).unwrap();
+    assert_ne!(local, fresh, "reimport aliases the edited pattern");
+    assert_eq!(other.pattern(fresh).unwrap().lines, saved.lines);
+}
+
+#[test]
+fn release_review_failed_lock_does_not_allow_an_unprotected_write() {
+    let file = file_for("no-lock-review");
+    let mut library = ShapeLibrary::load_from(file.clone());
+    // Make only the lock path unavailable, leaving the library itself writable.
+    std::fs::create_dir(file.with_extension("lock")).unwrap();
+    library.add("Pond", "", square(10.0), None).unwrap();
+    let result = settle(&mut library);
+    library.finish();
+    let wrote = file.exists();
+    std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
+    assert!(result.is_err() && !wrote, "writer result={result:?}, wrote={wrote}");
+}
+
+#[test]
+fn library_keys_reach_every_starter_and_survive_a_rename() {
+    use serde_json::json;
+    let mut s = Studio::with_file(None, None);
+    s.set_document(doc());
+    let list = s.run_tool("list_library", &json!({}));
+    let text = zigzag::editor::tools::agent::text_of(&list);
+    let list: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let keys: std::collections::HashSet<_> = list["shapes"].as_array().unwrap().iter()
+        .map(|item| item["key"].as_str().unwrap()).collect();
+    assert_eq!(keys.len(), STARTERS.len());
+    let saved = s.run_tool("save_to_library", &json!({"objects":["Ball"],"name":"Library sample"}));
+    let text = zigzag::editor::tools::agent::text_of(&saved);
+    let shape: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let key = &shape["key"];
+    assert!(!s.run_tool("edit_library", &json!({"shape":key,"name":"Round test"})).is_error);
+    assert!(!s.run_tool("add_from_library", &json!({"shape":key})).is_error);
+    assert!(!s.run_tool("add_from_library", &json!({"shape":"shape:Heart"})).is_error);
+}
