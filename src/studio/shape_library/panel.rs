@@ -267,7 +267,9 @@ impl ShapeLibrary {
                 }
             }
         } else {
-            let font = egui::FontId::proportional(11.0);
+            // (Into half the gap on either side, less a hair.)
+            let label = label.expand2(Vec2::new(GAP / 2.0 - 0.5, 0.0));
+            let font = egui::FontId::proportional(10.0);
             let mut job = egui::text::LayoutJob::simple_singleline(name.clone(), font, p.text);
             job.wrap = egui::text::TextWrapping::truncate_at_width(label.width());
             let galley = ui.painter().layout_job(job);
