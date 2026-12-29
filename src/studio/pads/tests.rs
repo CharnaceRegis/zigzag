@@ -140,7 +140,8 @@ fn a_mixed_selection_keeps_its_own() {
 }
 
 /// A satin so wide it's sewn as a fill gets no layers, and the menu item
-/// can't be chosen. Nor for what isn't a satin.
+/// can't be chosen; nor when that note about it is ignored. Nor for what
+/// isn't a satin.
 #[test]
 fn a_satin_sewn_as_a_fill_takes_no_layers() {
     let nose = r##"<path id="nose_satin_pads=2" fill="#222" d="M12 13H28C31 14 30 19 28 21L23 26C21 27.5 19 27.5 17 26L12 21C10 19 9 14 12 13Z"/>"##;
@@ -154,6 +155,11 @@ fn a_satin_sewn_as_a_fill_takes_no_layers() {
         h.state_mut().set_selection(&[0]);
         h.run_steps(20);
         assert!(!h.state().action_enabled(Action::Layers3d), "{id}");
+        let issues = h.state().ed.issues.clone();
+        h.state_mut().ignore_issues(&issues);
+        h.run_steps(20);
+        assert!(h.state().ed.issues.is_empty());
+        assert!(!h.state().action_enabled(Action::Layers3d), "{id}, ignored");
     }
 }
 

@@ -1030,8 +1030,10 @@ impl Studio {
     /// The satins selected that can have layers under them (Stitch › 3D
     /// Layers…): not those sewn as a fill, nor any with its stitches edited.
     pub(crate) fn raisable(&self) -> Vec<usize> {
+        // (Said, or told not to say it.)
         let filled = |i: usize| {
-            self.ed.issues.iter().any(|x| x.shape == Some(i) && x.message.starts_with(zigzag::checks::SAID_FILLED))
+            let mut said = self.ed.issues.iter().chain(&self.ed.ignored);
+            said.any(|x| x.shape == Some(i) && x.message.starts_with(zigzag::checks::SAID_FILLED))
         };
         self.subjects()
             .into_iter()
