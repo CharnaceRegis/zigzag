@@ -16,9 +16,11 @@ for appearance in AppIcon AppIcon-dark; do
     mkdir -p "$iconset"
     # A Mac's icon fills 824 of its 1024 pixels: at any other size, macOS 26
     # shows the small ones on a gray tile or cuts off their edge. The pictures
-    # have less room around them (1024 of 1106), for Windows and Linux.
+    # have less room around them, for Windows and Linux, and are a little wider
+    # than tall (1167 by 1149 of 1254 pixels). Both sides are brought to 824
+    # here: left at 812 tall, macOS zooms in and cuts off the edge at 64 pixels.
     mac="$icon_work/$appearance-mac.png"
-    sips -z 890 890 "$appearance.png" --out "$mac" >/dev/null
+    sips -z 899 886 "$appearance.png" --out "$mac" >/dev/null
     sips -p 1024 1024 "$mac" >/dev/null
     for size in 16 32 128 256 512; do
         sips -z "$size" "$size" "$mac" --out "$iconset/icon_${size}x${size}.png" >/dev/null
