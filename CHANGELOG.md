@@ -350,6 +350,9 @@
   default, with a step to undo. With several selected, it could replace a
   value one of them had. It happened on fabrics other than Standard, such
   as to fills on **Thin cotton cap** and **Leather and vinyl**.
+- In **Trace Image**, opening a line drawing's **Advanced** settings no
+  longer sets **Blur** or **Threshold** by itself. They follow **Detail**
+  until you change them, and again once they're put back at their mark.
 - In light mode, the empty part of a slider's bar has a thin edge, so it's
   easier to see. So do the sewing timeline and the color picker's bars.
 - On a Mac, ZigZag's icon is the same size as other apps' icons. It was a

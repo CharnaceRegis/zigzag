@@ -2841,6 +2841,50 @@ mod tests {
         assert!(t.models.choice.is_none() && t.cleanup.is_none());
     }
 
+    /// Only opening the line methods' Advanced settings (or the picture's)
+    /// changes nothing: the drawing isn't traced again, and moving Detail
+    /// afterwards still moves the settings with it.
+    #[test]
+    fn opening_the_line_settings_leaves_them_following_detail() {
+        use zigzag::trace::LineMethod;
+        use egui::accesskit::Role;
+        for method in LineMethod::ALL {
+            let mut h = Harness::builder()
+                .with_size(Vec2::new(1400., 1000.))
+                .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+            let mut image = egui::ColorImage::filled([200, 100], Color32::WHITE);
+            for y in 20..80 {
+                for x in 40..160 {
+                    image[(x, y)] = Color32::DARK_RED;
+                }
+            }
+            h.state_mut().open_pasted_image(&image);
+            let t = h.state_mut().trace.as_mut().unwrap();
+            t.drawing = true;
+            t.line_settings.method = Some(method);
+            wait_for_trace(&mut h);
+            let t = h.state().trace.as_ref().unwrap();
+            let (want, asked) = (t.want(), t.asked);
+            assert_eq!(want.finder, Some(LineFinder::new(method, 60.)));
+
+            for name in ["Adjust image", "Advanced"] {
+                h.get_by_label(name).click();
+                h.run_steps(30);
+            }
+            assert!(h.query_by_role_and_label(Role::Slider, "Blur").is_some());
+            let t = h.state().trace.as_ref().unwrap();
+            assert_eq!(t.want().finder, want.finder, "{method:?}: only opened");
+            assert!(t.want() == want && t.asked == asked, "{method:?}: not traced again");
+
+            let bar = h.get_by_role_and_label(Role::Slider, "Detail").rect();
+            drag_between(&mut h, bar.center(), bar.right_center() - egui::vec2(12., 0.));
+            wait_for_trace(&mut h);
+            let t = h.state().trace.as_ref().unwrap();
+            assert!(t.opts.detail > 80., "{}", t.opts.detail);
+            assert_eq!(t.want().finder, Some(LineFinder::new(method, t.opts.detail)), "{method:?}: it follows");
+        }
+    }
+
     /// On a Mac, Vision finds the subject: there's no model to choose.
     #[test]
     #[cfg(target_os = "macos")]
