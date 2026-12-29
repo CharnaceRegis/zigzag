@@ -267,8 +267,8 @@ pub(crate) struct ShapeLibrary {
 struct Lists {
     /// The language it was all listed in: names are searched as shown.
     language: &'static str,
-    /// By folder and search.
-    keys: HashMap<(Option<String>, String), Rc<[Key]>>,
+    /// By folder and search, and whether only what can be filled is.
+    keys: HashMap<(Option<String>, String, bool), Rc<[Key]>>,
     /// With all of the folders, and with only those that patterns are in.
     folders: [Option<Rc<[String]>>; 2],
 }
@@ -369,14 +369,20 @@ impl ShapeLibrary {
     /// All of them, yours first, that are in `folder` (`None`: any) and
     /// match what's typed.
     pub fn list(&self, folder: Option<&str>, query: &str) -> Rc<[Key]> {
+        self.list_of(folder, query, false)
+    }
+
+    /// [`Self::list`]; if `solid`, only those that can be filled.
+    fn list_of(&self, folder: Option<&str>, query: &str, solid: bool) -> Rc<[Key]> {
         let mut lists = self.lists();
-        let asked = (folder.map(str::to_owned), query.trim().to_owned());
-        let made = lists.keys.entry(asked).or_insert_with_key(|(_, query)| {
+        let asked = (folder.map(str::to_owned), query.trim().to_owned(), solid);
+        let made = lists.keys.entry(asked).or_insert_with_key(|(_, query, _)| {
             let mine = self.shelf.shapes().map(|s| (Key::Mine(s.id), s, &*s.name));
             let starters = STARTERS.iter().enumerate().map(|(k, s)| (Key::Starter(k), s, tr(&s.name)));
             mine.chain(starters)
                 .filter(|(_, s, name)| {
                     folder.is_none_or(|f| s.folder == f)
+                        && (!solid || s.fills())
                         && (query.is_empty() || found(query, name, folder_label(&s.folder)))
                 })
                 .map(|(key, ..)| key)

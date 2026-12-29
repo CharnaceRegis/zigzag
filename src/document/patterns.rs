@@ -222,6 +222,16 @@ impl Params {
             k => k,
         }
     }
+    /// Change stitch type without carrying a blanket or couching pitch
+    /// over to fill rows (or vice versa). Apply explicit spacing after this.
+    pub fn change_kind(&mut self, kind: Kind) {
+        let was = self.stitch_style();
+        if ![was, kind].contains(&Kind::Skip) && was.spaced_as() != kind.spaced_as() {
+            self.spacing = None;
+        }
+        self.kind = Some(kind);
+    }
+
     pub fn clear_pattern(&mut self) {
         self.pattern_id = None;
         self.motif = None;

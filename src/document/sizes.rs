@@ -14,7 +14,7 @@
 use super::personalise::{panic_message, smallest_letter_mm, spread, LEGIBLE_MM};
 use super::{Document, format_hoop};
 use crate::design::{Design, PlanCache};
-use crate::formats::{bundle, worksheet::WorksheetInfo};
+use crate::formats::{bundle, worksheet::{LengthUnit, WorksheetInfo}};
 use crate::geom::{Bounds, P, affine_mul, scale_about, translation};
 use crate::hoop::{Hoop, HoopShape};
 use crate::params::Kind;
@@ -77,10 +77,10 @@ pub struct Fit {
 }
 
 impl Fit {
-    fn shape_label(&self) -> String {
+    fn shape_label(&self, unit: LengthUnit) -> String {
         match self.hoop.shape {
             HoopShape::Rect => String::new(),
-            HoopShape::Rounded { radius } => format!(" rounded (R{radius} mm)"),
+            HoopShape::Rounded { radius } => format!(" rounded (R{})", unit.length(radius)),
             shape => format!(" {}", shape.id()),
         }
     }
@@ -195,7 +195,7 @@ impl Document {
         let current = self.settings.hoop();
         let mut parts = std::collections::BTreeMap::new();
         let mut kept = std::collections::HashSet::new();
-        for s in &self.shapes {
+        for (i, s) in self.shapes.iter().enumerate() {
             // (A Background is drawn again in each hoop: it's no part of
             // the design's size.)
             if s.params.kind == Some(Kind::Skip) || s.params.hidden() || s.background {
@@ -231,7 +231,13 @@ impl Document {
             if current.shape != HoopShape::Rect {
                 part.outline.extend(s.geometry.points().map(|p| (p.x, p.y)));
             }
-            if s.stitches.is_some() || s.params.kind == Some(Kind::Manual) {
+            // (A BX font's letters are laid again at the spacing they had.)
+            let laid_again = || {
+                self.lettering(i).is_some_and(|t| {
+                    crate::formats::bx::font(&t.font).is_some_and(|f| f.resizes(&t.text))
+                })
+            };
+            if s.stitches.is_some() && !laid_again() || s.params.kind == Some(Kind::Manual) {
                 kept.insert(s.id.as_str());
             }
         }
@@ -412,12 +418,7 @@ pub fn make_sizes(
                 .as_ref()
                 .map(|info| {
                     let mut info = info.clone();
-                    let size = format!(
-                        "{} × {} mm{}",
-                        crate::params::fmt_num(hoop_mm.0),
-                        crate::params::fmt_num(hoop_mm.1),
-                        fit.shape_label()
-                    );
+                    let size = info.unit.size(hoop_mm.0, hoop_mm.1) + &fit.shape_label(info.unit);
                     info.hoop = Some((size, hoop_mm.0, hoop_mm.1));
                     info.names = sized.object_names();
                     crate::formats::worksheet::html(&design, &info)
@@ -513,7 +514,7 @@ fn readme(name: &str, made: &[Outcome]) -> String {
     let rows: Vec<[String; 4]> = made
         .iter()
         .map(|o| {
-            let shape = o.fit.as_ref().map(Fit::shape_label).unwrap_or_default();
+            let shape = o.fit.as_ref().map(|f| f.shape_label(LengthUnit::Mm)).unwrap_or_default();
             let hoop = format!("{} mm{shape} hoop", format_hoop(o.hoop_mm).replace('x', " x "));
             let size = o.fit.as_ref().map_or(String::new(), |f| format!("{:.0} x {:.0} mm", f.width_mm, f.height_mm));
             let first = o.files.first().map_or("", |f| f.0.as_str());
@@ -764,5 +765,28 @@ mod tests {
             assert!(row.contains(&format!("{} stitches", o.stitches)), "{row}");
         }
         assert!(text.contains("130 x 180 mm hoop"), "{text}");
+    }
+
+    /// Each worksheet has its own hoop, in the unit asked for; the README
+    /// is in millimetres.
+    #[test]
+    fn each_sizes_worksheet_is_in_the_unit_asked_for() {
+        let mut d = patch();
+        d.settings.set_hoop(Hoop::new(100., 100., HoopShape::Rounded { radius: 12.7 }), None);
+        for (unit, hoops) in [
+            (LengthUnit::Mm, ["100 × 100 mm rounded (R12.7 mm)", "130 × 180 mm", "200 × 200 mm"]),
+            (LengthUnit::In, ["3.937 × 3.937 in rounded (R0.5 in)", "5.118 × 7.087 in", "7.874 × 7.874 in"]),
+        ] {
+            let info = WorksheetInfo { unit, ..Default::default() };
+            let out = made(&d, &Batch { format: Some("pes".into()), worksheet: Some(info) });
+            for (o, hoop) in out.iter().zip(hoops) {
+                let (_, page) = o.files.iter().find(|(name, _)| name.ends_with(".html")).expect("a worksheet");
+                let page = std::str::from_utf8(page).unwrap();
+                assert!(page.contains(&format!("<dt>Hoop</dt><dd>{hoop}</dd>")), "{unit:?}: {hoop}");
+                let size = page.split("<dt>Size</dt><dd>").nth(1).unwrap().split("</dd>").next().unwrap();
+                assert!(size.ends_with(if unit == LengthUnit::In { " in" } else { " mm" }), "{size}");
+            }
+            assert!(readme("Rose Bud", &out).contains("100 x 100 mm rounded (R12.7 mm) hoop"));
+        }
     }
 }

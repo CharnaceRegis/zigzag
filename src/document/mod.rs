@@ -15,6 +15,7 @@ use anyhow::{Context, Result, anyhow, bail};
 
 mod applique;
 mod around;
+mod basting;
 mod bucket;
 mod build;
 mod carry;
@@ -24,12 +25,15 @@ mod cut;
 mod edit;
 mod effects;
 mod embrilliance;
+mod filled;
 mod glyphs;
 mod groups;
 pub mod lettering;
 mod merge;
 mod pathfinder;
 mod paths;
+mod pressure;
+mod redwork;
 pub mod patterns;
 mod guides;
 pub use guides::Guide;
@@ -43,10 +47,12 @@ mod stitches;
 mod traces;
 pub use traces::SavedTrace;
 mod uses;
+pub mod ways;
 pub use stitch_trace::{Apart, CELL as TRACE_CELL, Doubt, Needle, Picture, Reading, SeenText, SewnAs, SewnText, StitchReader, StitchTrace, TextReader, TextReaders, TracedRun, TracedText, differing_cells};
 pub use stitches::NoStitchEdit;
 pub use applique::Sewn;
 pub use around::{Around, BACKGROUND_GAP, BACKGROUND_MARGIN, BAND as AROUND_BAND, Fit, Link, around_path, grown};
+pub use basting::Basting;
 pub use build::Face;
 pub use bucket::enclosed;
 pub use cleanup::{CleanUp, CleanUpReport};
@@ -319,6 +325,18 @@ impl Settings {
             m.hoops.iter().copied().find(|h| profile::same_hoop(h.size(), self.hoop))
         };
         preset().or_else(machine).map_or(crate::hoop::HoopShape::Rect, |h| h.shape)
+    }
+
+    // Stitch settings can rename the SVG element on save (card → card_fill).
+    // Keep a warning tied to its part, including a separate stroke ("~").
+    fn remap_ignored(&mut self, renames: &HashMap<String, String>) {
+        for key in &mut self.ignored {
+            let Some((part, message)) = key.rsplit_once(':') else { continue };
+            let (id, suffix) = part.strip_suffix('~').map_or((part, ""), |id| (id, "~"));
+            if let Some(new_id) = renames.get(id) {
+                *key = format!("{new_id}{suffix}:{message}");
+            }
+        }
     }
 
     fn parse(v: &str) -> Settings {
@@ -621,6 +639,8 @@ pub struct Document {
     /// Imported stitch geometry; native image edits keep this revision.
     /// In-place params/colors/settings are compared separately by Studio.
     plan_rev: u64,
+    /// The individual layers left out by the Background.
+    bg_links: Option<around::BackgroundLinks>,
     /// The hoop a Background was last drawn in and the objects it was drawn
     /// round (see [`Document::follow_background`]).
     bg_from: Option<(crate::hoop::Hoop, Vec<usize>)>,
@@ -661,6 +681,32 @@ impl Document {
         d
     }
 
+    /// Open an embroidery file, keeping editable objects and import notes.
+    /// A local path also lets the reader find companion thread files.
+    pub fn open_embroidery(bytes: &[u8], ext: &str, name: &str, path: Option<&Path>) -> Result<Document> {
+        if ext == "be"
+            && let Some(d) = embrilliance::open(bytes, name)?
+        {
+            return Ok(d);
+        }
+        let file = match path {
+            Some(path) => crate::formats::read::read_stitch_file_at(bytes, path)?,
+            None => crate::formats::read::read_stitch_file(bytes, ext)?,
+        };
+        file.check_vp3_import(ext)?;
+        let svg = crate::formats::read::import_svg(&file, ext, None);
+        let mut d = Document::from_svg(&svg, name, None)?;
+        // A file brought in is sewn as it came: its stitches aren't
+        // merged to the usual shortest, only to what a file holds.
+        d.settings.min_stitch_mm = *MIN_STITCH_MM.start();
+        d.hoop_to_fit = true;
+        d.incomplete = file.incomplete;
+        if ext == "be" {
+            d.notes = file.notes;
+        }
+        Ok(d)
+    }
+
     /// Open an SVG, a machine file (PES/PEC/DST/EXP/JEF/VP3/ZHS/CSE) as manual stitches,
     /// an Embrilliance .be as the objects in it (see [`embrilliance`]),
     /// or a raster logo (PNG/JPEG/…) traced into shapes. Machine files and
@@ -678,24 +724,7 @@ impl Document {
         if crate::formats::READABLE_FORMATS.contains(&ext.as_str()) {
             let bytes =
                 std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-            if ext == "be"
-                && let Some(d) = embrilliance::open(&bytes, &name)?
-            {
-                return Ok(d);
-            }
-            let file = crate::formats::read::read_stitch_file_at(&bytes, path)?;
-            file.check_vp3_import(&ext)?;
-            let svg = crate::formats::read::import_svg(&file, &ext, None);
-            let mut d = Document::from_svg(&svg, &name, None)?;
-            // A file brought in is sewn as it came: its stitches aren't
-            // merged to the usual shortest, only to what a file holds.
-            d.settings.min_stitch_mm = *MIN_STITCH_MM.start();
-            d.hoop_to_fit = true;
-            d.incomplete = file.incomplete;
-            if ext == "be" {
-                d.notes = file.notes;
-            }
-            return Ok(d);
+            return Self::open_embroidery(&bytes, &ext, &name, Some(path));
         }
         if crate::trace::is_image(&ext) {
             // A raster logo is traced into shapes (default options); it gets
@@ -762,6 +791,7 @@ impl Document {
             renaming: None,
             rev: next_rev(),
             plan_rev: next_rev(),
+            bg_links: None,
             bg_from: None,
             bg_made: None,
             hoop_to_fit: false,
@@ -774,9 +804,7 @@ impl Document {
         d.import_xml(&HashMap::new())?;
         // (A Background is always the hoop's: it doesn't say where the
         // design is.)
-        let designed: Vec<Shape> = d.shapes.iter().filter(|s| !s.background).cloned().collect();
-        let mut b = svg::shapes_bounds(&designed);
-        drop(designed);
+        let mut b = svg::bounds_of(d.shapes.iter().filter(|s| !s.background));
         let mut on_hoop = false;
         if !d.traces.is_empty()
             || (b.is_empty() && !d.references.is_empty())
@@ -860,9 +888,14 @@ impl Document {
     }
 
     fn redraw_links(&mut self) -> Result<()> {
+        if !self.has_links() {
+            return Ok(());
+        }
         // (A shape around one that's around something else is drawn once
         // that one has been: again, as far as a chain of them goes.)
-        for _ in 0..around::DEEPEST {
+        // A Background depends on even the outermost allowed surround.
+        let passes = around::DEEPEST + usize::from(self.background().is_some());
+        for _ in 0..passes {
             if !self.refresh_links()? {
                 break;
             }
@@ -1005,14 +1038,12 @@ impl Document {
         }
         // (What a linked shape's rows follow.)
         let linked = self.linked_ids();
-        let backgrounds = self.background_ids();
         for s in &mut shapes {
             s.linked = linked.contains(&s.id);
-            s.background = backgrounds.contains(&s.id);
-            s.echo_holes = if s.background { self.bg_made.as_ref().map(|made| made.holes.clone()) } else { None };
         }
         translate(&mut shapes, -self.offset);
         self.shapes = shapes;
+        self.bg_links = self.read_background();
         Ok(())
     }
 
@@ -1080,6 +1111,7 @@ impl Document {
             return Ok(());
         }
         let uids = self.uid_map(&renames);
+        self.settings.remap_ignored(&renames);
         // A canvas that changed size (it follows the hoop) moves the px
         // origin, which is where shapes are measured from: move the offset
         // with it, so nothing moves on the hoop.
@@ -1270,7 +1302,7 @@ impl Document {
             self.plan_rev = self.rev;
         }
         if whole.is_empty() {
-            return Ok(());
+            return self.refresh_after_delete();
         }
         let doc = crate::svg::parse_xml(&self.xml).context("parsing document")?;
         let mut ranges = Vec::with_capacity(whole.len());
@@ -1301,6 +1333,25 @@ impl Document {
         }
         self.rev = next_rev();
         self.plan_rev = self.rev;
+        self.refresh_after_delete()
+    }
+
+    fn refresh_after_delete(&mut self) -> Result<()> {
+        // Deleting a whole element can skip reimport. Retire its links
+        // immediately, including the state reported to the agent.
+        if self.bg_links.is_some() && self.background().is_none() {
+            self.bg_links = None;
+            self.bg_from = None;
+            self.bg_made = None;
+        }
+        // A Background alone already tracks membership via follow_background.
+        // Ordinary links also need a redraw when only some sources survive.
+        if self.shapes.iter().any(|s| s.linked && !s.background) {
+            // Keep any settings still on the surviving objects before a
+            // redraw reads them back from their elements.
+            self.sync()?;
+            self.refresh_all_links()?;
+        }
         Ok(())
     }
 
@@ -1771,6 +1822,29 @@ impl Document {
                     _ => {}
                 }
             }
+            // The pen pressure along a painted line (its element's: a fill
+            // and its outline are one path).
+            {
+                let attr = crate::stitch::pressure::ATTR;
+                let had = n.attributes().find(|a| a.name() == attr);
+                let kept = [fill, stroke].into_iter().flatten().find_map(|i| self.shapes[i].pressure.as_deref());
+                match (had, kept.map(|p| p.text())) {
+                    (Some(a), Some(text)) if a.value() != text => edits.push((a.range_value(), text)),
+                    (Some(a), None) => {
+                        let r = a.range();
+                        let space = self.xml[..r.start].ends_with(|c: char| c.is_ascii_whitespace());
+                        edits.push((r.start - usize::from(space)..r.end, String::new()));
+                    }
+                    (None, Some(text)) => {
+                        let at = n.range().start
+                            + 1
+                            + n.tag_name().name().len()
+                            + root_prefix_len(&self.xml, n.range().start);
+                        edits.push((at..at, format!(" {attr}=\"{text}\"")));
+                    }
+                    _ => {}
+                }
+            }
             let own = |i: usize| -> Params {
                 let s = &self.shapes[i];
                 Params {
@@ -1947,7 +2021,13 @@ impl Document {
                 }
             }
         }
-        let settings = self.settings.format();
+        let settings = if renames.is_empty() || self.settings.ignored.is_empty() {
+            self.settings.format()
+        } else {
+            let mut settings = self.settings.clone();
+            settings.remap_ignored(&renames);
+            settings.format()
+        };
         match root.attributes().find(|a| a.name() == SETTINGS_ATTR) {
             Some(a) => edits.push((a.range_value(), settings)),
             None => match root.attributes().find(|a| a.name() == OLD_SETTINGS_ATTR) {

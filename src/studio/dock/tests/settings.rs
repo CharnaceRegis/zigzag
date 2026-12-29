@@ -576,6 +576,41 @@ fn spacing_row(value: Option<f64>) -> egui_kittest::Harness<'static, Option<f64>
     h
 }
 
+/// What's empty of a slider's bar has an edge in a light theme, from its
+/// handle on, and none in a dark one.
+#[test]
+fn an_empty_bar_has_an_edge_in_a_light_theme() {
+    // (Where the edge shows, along the bar.)
+    let edge = |mode: egui::Theme, value: f64, mixed: bool| {
+        let mut bar = egui::Rect::NOTHING;
+        let mut h = egui_kittest::Harness::new_ui(|ui| {
+            theme::apply_palettes(ui.ctx(), theme::LIGHT, theme::DARK);
+            ui.ctx().set_theme(mode);
+            let r = theme::slider_of(ui, &mut { value }, mixed, 0.0..=10.0, 1.0);
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Bar"));
+            bar = r.rect;
+        });
+        h.run_steps(3);
+        let color = theme::rail_edge_color(if mode == egui::Theme::Dark { &theme::DARK } else { &theme::LIGHT });
+        let seen: Vec<_> = h.output().shapes.iter().filter_map(|s| match &s.shape {
+            egui::Shape::Rect(r) if r.stroke.color == color && r.fill == egui::Color32::TRANSPARENT => {
+                Some(r.rect.intersect(s.clip_rect).x_range())
+            }
+            _ => None,
+        }).collect();
+        drop(h);
+        assert!(seen.len() <= 1, "{seen:?}");
+        seen.first().map(|x| ((x.min - bar.left()) / bar.width(), (x.max - bar.left()) / bar.width()))
+    };
+    let (from, to) = edge(egui::Theme::Light, 5.0, false).expect("an edge");
+    assert!((0.5..0.6).contains(&from) && (to - 1.0).abs() < 0.01, "{from} to {to}");
+    let (from, _) = edge(egui::Theme::Light, 0.0, false).expect("an edge");
+    assert!((0.0..0.2).contains(&from), "{from}");
+    assert_eq!(edge(egui::Theme::Light, 5.0, true).map(|(from, _)| from), Some(0.0), "all of it, with no handle");
+    assert_eq!(edge(egui::Theme::Light, 10.0, false), None, "nothing's empty");
+    assert_eq!(edge(egui::Theme::Dark, 5.0, false), None);
+}
+
 /// A slider dragged to its default is caught there, and unset once it's
 /// let go, not while it's dragged past; a little further off it isn't.
 #[test]
@@ -753,6 +788,131 @@ fn a_slider_reset_in_a_group_stays_reset_on_reopening() {
     let again = read(&xml);
     let q = &again.shapes[0].params;
     assert_eq!((q.fill_angle(), q.fill_spacing(&f)), shown, "reopened as it was saved");
+}
+
+/// Two squares of `kind` on `fabric`, in a group that has a stitch setting
+/// of its own or not, with every row of the Stitch panel there.
+fn two_on(fabric: &str, kind: Kind, grouped: bool) -> Harness<'static, Studio> {
+    let group = if grouped { "petals_fill_angle_x3D_30" } else { "petals" };
+    let svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="40mm" viewBox="0 0 100 40">
+            <g id="{group}">
+                <rect id="one" x="5" y="5" width="15" height="15" fill="#c00000"/>
+                <rect id="two" x="25" y="5" width="15" height="15" fill="#c00000"/>
+            </g>
+        </svg>"##
+    );
+    let mut doc = zigzag::document::Document::from_svg(&svg, "t", None).unwrap();
+    doc.settings.fabric = fabric.into();
+    for s in &mut doc.shapes {
+        s.params.kind = Some(kind);
+    }
+    let mut h = compact_harness(PanelId::Stitch, doc);
+    h.state_mut().prefs.compact = false;
+    h.state_mut().prefs.set_fold("more-stitch", true);
+    h.run_steps(5);
+    h
+}
+
+/// How both are sewn, and how many steps there are to undo.
+fn both_sewn(h: &Harness<'_, Studio>) -> ([zigzag::params::Params; 2], usize) {
+    let of = [0, 1].map(|i| h.state().ed.doc.shapes[i].params.clone());
+    (of, h.state().ed.undo.len())
+}
+
+/// Only selecting objects of a group that has settings sets nothing, on any
+/// fabric: a slider on its default can come back from its steps a hair off
+/// it (0.35 as 0.35000000000000003), which nobody set. Nor does it take the
+/// value one of them has of its own.
+#[test]
+fn selecting_an_object_in_a_group_with_settings_changes_nothing() {
+    for fabric in &zigzag::params::FABRICS {
+        for kind in [Kind::Fill, Kind::Satin, Kind::Contour, Kind::Run, Kind::Applique, Kind::Meander, Kind::Tartan] {
+            let mut h = two_on(fabric.id, kind, true);
+            for own in [[None, None], [None, Some(0.6)]] {
+                for (i, spacing) in own.into_iter().enumerate() {
+                    h.state_mut().ed.doc.shapes[i].params.spacing = spacing;
+                    // (As the design was opened: not an edit to undo.)
+                    h.state_mut().ed.stable.shapes[i].params.spacing = spacing;
+                }
+                let was = both_sewn(&h);
+                for picked in [&[0][..], &[1], &[0, 1], &[1, 0]] {
+                    h.state_mut().set_selection(picked);
+                    h.run_steps(10);
+                    let sliders = h.query_all_by_role(egui::accesskit::Role::Slider).count();
+                    assert!(sliders > 0, "{kind:?}: its rows are there");
+                    assert_eq!(both_sewn(&h), was, "{} {kind:?} {own:?} {picked:?}", fabric.id);
+                }
+                h.state_mut().set_selection(&[]);
+                h.run_steps(5);
+            }
+        }
+    }
+}
+
+/// Put back to its default, by a double-click or dragged there, a setting is
+/// unset, or in a group that has settings the default is said outright: of
+/// one, or of several that differ, the first with a value of its own or not.
+#[test]
+fn a_setting_put_back_says_its_default_only_in_a_group_with_settings() {
+    for (fabric, kind) in [("thin-cap", Kind::Fill), ("leather", Kind::Fill), ("leather", Kind::Contour)] {
+        let f = zigzag::params::Fabric::by_id(fabric).unwrap();
+        let (usual, t) = if kind == Kind::Contour {
+            // (Its small spacings are spread out along the bar.)
+            (0.45, (0.45_f64 / 0.25).ln() / (20.0_f64 / 0.25).ln())
+        } else {
+            (f.fill_spacing, (f.fill_spacing - 0.15) / (0.8 - 0.15))
+        };
+        for grouped in [true, false] {
+            for (picked, own) in [
+                (&[0][..], [Some(0.7), Some(0.75)]),
+                (&[0, 1], [Some(0.7), Some(0.75)]),
+                (&[0, 1], [None, Some(0.75)]),
+                (&[0, 1], [Some(0.7), None]),
+            ] {
+                for dragged in [false, true] {
+                    let what = format!("{fabric} {kind:?} grouped={grouped} {picked:?} {own:?} dragged={dragged}");
+                    let mut h = two_on(fabric, kind, grouped);
+                    for (i, spacing) in own.into_iter().enumerate() {
+                        h.state_mut().ed.doc.shapes[i].params.spacing = spacing;
+                        h.state_mut().ed.stable.shapes[i].params.spacing = spacing;
+                    }
+                    h.state_mut().set_selection(picked);
+                    h.run_steps(10);
+                    let was = both_sewn(&h);
+                    let home = on_bar(&h, "Spacing", t);
+                    if dragged {
+                        drag(&mut h, home + Vec2::new(30.0, 0.0), home);
+                    } else {
+                        crate::app::tests::double_click(&mut h, home + Vec2::new(30.0, 0.0));
+                    }
+                    h.run_steps(10);
+                    let (now, undo) = both_sewn(&h);
+                    for i in [0, 1] {
+                        let spacing = now[i].spacing;
+                        if !picked.contains(&i) {
+                            assert_eq!(spacing, own[i], "{what}: not selected");
+                        } else if grouped {
+                            assert!(spacing.is_some_and(|s| (s - usual).abs() < 1e-9), "{what}: {spacing:?}");
+                        } else {
+                            assert_eq!(spacing, None, "{what}");
+                        }
+                    }
+                    // (A double-click on several that differ can be two: their
+                    // slider's handle is narrower till its first click, and
+                    // the second comes out a hair off that.)
+                    let most = if picked.len() > 1 && !dragged { 2 } else { 1 };
+                    let steps = undo - was.1;
+                    assert!((1..=most).contains(&steps), "{what}: {steps} steps");
+                    for _ in 0..steps {
+                        h.state_mut().run_action(crate::commands::Action::Undo);
+                        h.run_steps(10);
+                    }
+                    assert_eq!(both_sewn(&h), was, "{what}: undone, and still selected");
+                }
+            }
+        }
+    }
 }
 
 /// A double-click on a slider is one change to undo, back to what it was.

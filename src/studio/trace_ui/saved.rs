@@ -234,6 +234,11 @@ impl Studio {
                 doc.settings.hoop = self.hoop_dims();
                 doc.settings.hoop_preset = self.ed.doc.settings.hoop_preset.clone();
                 doc.settings.set_hoop_shape(self.ed.doc.settings.hoop().shape);
+                // Made for that fabric, so it's shown on it. (A design it's
+                // placed in keeps its own.)
+                if let Some(c) = t.fabric() {
+                    doc.settings.cloth = c;
+                }
                 let added = t.place(&mut doc, made, saved)?;
                 let id = added.first().and_then(|&i| doc.trace_id(i)).map(str::to_owned);
                 self.open_document(doc);
@@ -310,6 +315,7 @@ impl Studio {
                 && (0.0..=100.).contains(&recipe.shape.detail)
                 && (0.0..=10.).contains(&recipe.shape.speckle_mm)
                 && (0.3..=5.).contains(&recipe.shape.line_width_mm)
+                && FABRIC_TOLERANCE.contains(&recipe.shape.fabric_tolerance)
                 && zigzag::photo::SPACING_MM.contains(&recipe.photo_spacing),
             "Invalid trace settings"
         );
@@ -325,6 +331,7 @@ impl Studio {
         t.editing = Some((id, rev));
         t.mode = recipe.mode;
         t.opts = recipe.shape;
+        t.fabric_color = t.opts.fabric.unwrap_or(t.fabric_color);
         t.initial_width = t.opts.width_mm;
         t.threads = threads;
         t.edits = recipe.edits;

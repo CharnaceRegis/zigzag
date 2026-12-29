@@ -234,14 +234,29 @@ pub struct Link {
     pub applique: Option<bool>,
     /// A Background (Object › Add Background): the hoop's sewing field
     /// this far in from its edge (design units) is its outline, with every
-    /// other object on the hoop cut out of it (`*;hoop;gap;margin`).
+    /// other object cut out of it by default. Keys after the star name
+    /// individual exceptions, e.g. `* k2:fill;hoop;30;50`.
     pub background: Option<f64>,
     /// How closely it follows them
     /// (`keys;distance;gap;shape;joined;60`).
     pub fit: Fit,
 }
 
-/// What a Background's link names in place of keys: everything else.
+/// The exceptions to following every sewn layer, resolved once on import.
+/// Use uids so reordering the Layers list leaves the links alone.
+#[derive(Clone, Debug, Default)]
+pub(super) struct BackgroundLinks {
+    off: HashSet<usize>,
+    basting: Option<usize>,
+}
+
+impl BackgroundLinks {
+    fn linked(&self, s: &svg::Shape) -> Option<bool> {
+        (!s.background && Some(s.uid) != self.basting && sewn(s)).then(|| !self.off.contains(&s.uid))
+    }
+}
+
+/// A Background follows new objects too.
 const EVERYTHING: &str = "*";
 /// A Background's edge margin and gap where none is said (design units).
 pub const BACKGROUND_MARGIN: f64 = 50.0;
@@ -262,7 +277,7 @@ impl Link {
         let n = |v: f64| format!("{}", (v * 1000.0).round() / 1000.0);
         let gap = self.gap.map_or("-".to_string(), n);
         if let Some(margin) = self.background {
-            return format!("{EVERYTHING};hoop;{gap};{}", n(margin));
+            return format!("{};hoop;{gap};{}", self.keys.join(" "), n(margin));
         }
         match &self.edge {
             Some(edge) => format!("{};edge;{gap};{edge}", self.keys.join(" ")),
@@ -351,7 +366,7 @@ fn last_key(doc: &roxmltree::Document) -> u64 {
             let own = n.attribute(KEY).unwrap_or("");
             own.split_whitespace().chain(named.split_whitespace())
         })
-        .filter_map(|k| k.strip_prefix('k')?.parse::<u64>().ok())
+        .filter_map(|k| k.split(':').next()?.strip_prefix('k')?.parse::<u64>().ok())
         .max()
         .unwrap_or(0)
 }
@@ -398,7 +413,9 @@ pub(super) fn rekey(here: &str, pieces: &mut [String]) {
             writes.push((r, keys.join(" ")));
         }
         for (r, v) in values_of(x, LINK) {
-            let link = Link::read(v).map(|mut l| {
+            // A copy of the Background is an ordinary shape, even if
+            // some of its excluded objects were copied along with it.
+            let link = Link::read(v).filter(|l| l.background.is_none()).map(|mut l| {
                 l.keys = l.keys.iter().filter_map(|k| new.get(k).cloned()).collect();
                 l
             });
@@ -445,8 +462,11 @@ pub fn cut_from(edge: &BezPath, outline: &BezPath, gap: Option<f64>) -> BezPath 
     if gap.is_none() {
         return edge.clone();
     }
-    let inner = cut_out_round(outline, gap);
-    let out = boolean::difference(&rings_of(edge), FillRule::NonZero, &inner);
+    cut_holes(edge, &cut_out_round(outline, gap))
+}
+
+fn cut_holes(edge: &BezPath, inner: &[Polyline]) -> BezPath {
+    let out = boolean::difference(&rings_of(edge), FillRule::NonZero, inner);
     bezier::from_rings(&out, RESULT_TOL)
 }
 
@@ -574,7 +594,8 @@ impl Document {
         let what = if kind == Some(Kind::Applique) { "an appliqué" } else { "a shape" };
         // (Around a shape that's around something, it follows that one;
         // but not past the deepest chain that's drawn again.)
-        if self.chain_depth(indices) >= DEEPEST {
+        let indices = self.but_background(indices)?;
+        if self.chain_depth(&indices) >= DEEPEST {
             bail!("too many shapes around shapes: unlink one of them first");
         }
         let indices: Vec<usize> = indices.iter().copied().filter(|&i| i < self.shapes.len()).collect();
@@ -632,23 +653,44 @@ impl Document {
     /// does. None if none does, or there's nothing else.
     pub fn edge_for(&self, indices: &[usize]) -> Option<usize> {
         let picked: Vec<usize> = indices.iter().copied().filter(|&i| i < self.shapes.len()).collect();
-        let bounds = |i: usize| svg::shapes_bounds(std::slice::from_ref(&self.shapes[i]));
+        if picked.len() < 2 || picked.iter().any(|&i| self.shapes[i].background) {
+            return None;
+        }
+        // A candidate must contain the whole selection except its own
+        // other parts. Measure once, before collecting any polygons.
+        let mut all = crate::geom::Bounds::empty();
+        let mut seen = HashSet::new();
+        let mut repeated = HashSet::new();
+        let bounds: Vec<_> = picked.iter().map(|&i| {
+            let s = &self.shapes[i];
+            if !seen.insert(s.id.as_str()) {
+                repeated.insert(s.id.as_str());
+            }
+            let b = svg::shapes_bounds(std::slice::from_ref(s));
+            if !b.is_empty() {
+                all.add(b.min);
+                all.add(b.max);
+            }
+            b
+        }).collect();
         let mut best: Option<(usize, f64)> = None;
-        for &e in &picked {
+        for (&e, b) in picked.iter().zip(&bounds) {
             let s = &self.shapes[e];
             if s.part != svg::Part::Fill || s.id.is_empty() || !matches!(s.geometry, svg::Geometry::Fill { .. }) {
                 continue;
             }
-            let others: Vec<usize> = picked.iter().copied().filter(|&i| self.shapes[i].id != s.id).collect();
-            if others.is_empty() || self.lettering(e).is_some() || self.trace_id(e).is_some() {
-                continue;
-            }
-            let b = bounds(e);
-            let within = |i: usize| {
-                let o = bounds(i);
+            let within = |o: &crate::geom::Bounds| {
                 o.min.x >= b.min.x - 1.0 && o.min.y >= b.min.y - 1.0 && o.max.x <= b.max.x + 1.0 && o.max.y <= b.max.y + 1.0
             };
-            if !others.iter().all(|&i| within(i)) {
+            if !within(&all) && !(repeated.contains(s.id.as_str()) && picked.iter().zip(&bounds)
+                .all(|(&i, o)| self.shapes[i].id == s.id || within(o))) {
+                continue;
+            }
+            if self.is_lettering(e) || self.trace_id(e).is_some() {
+                continue;
+            }
+            let others: Vec<usize> = picked.iter().copied().filter(|&i| self.shapes[i].id != s.id).collect();
+            if others.is_empty() {
                 continue;
             }
             // (Its holes filled: it goes round what's in them too.)
@@ -777,11 +819,11 @@ impl Document {
         if self.shapes.iter().any(|s| s.background) {
             bail!("there's a Background already: select it in Layers");
         }
-        let edge = self.hoop_edge(margin).ok_or_else(|| anyhow!("the edge margin leaves nothing of the hoop"))?;
         self.sync()?;
-        let sources = self.on_background();
-        let path = cut_from(&edge, &self.outline_of(&sources), Some(gap));
-        if path.is_empty() {
+        let sources = self.on_background(&self.background_defaults());
+        let made = self.background_made(&sources, margin, Some(gap))
+            .ok_or_else(|| anyhow!("the edge margin leaves nothing of the hoop"))?;
+        if made.path.is_empty() {
             bail!("there's no room left on the hoop for a background");
         }
         let link = Link {
@@ -793,13 +835,17 @@ impl Document {
             background: Some(margin),
             fit: Fit::default(),
         };
-        let color = self.shapes.first().map_or([0x8a, 0x86, 0x7c], |s| s.color);
-        let first = self.shapes.first().map(|s| s.uid);
+        // (A basting box stays first: it holds the fabric for all the rest.)
+        let basting = self.basting_box();
+        let first = (0..self.shapes.len()).find(|&i| Some(i) != basting).map(|i| &self.shapes[i]);
+        let color = first.or(self.shapes.first()).map_or([0x8a, 0x86, 0x7c], |s| s.color);
+        let first = first.map(|s| s.uid);
         let paint = format!(
             "fill=\"#000\" fill-rule=\"evenodd\" stroke=\"none\" {LINK}=\"{}\"",
             xml_escape(&link.text())
         );
-        let id = self.insert_shape_in(&path, None, None, "Background", &paint, 3)?;
+        let id = self.insert_shape_in(&made.path, None, None, "Background", &paint, 3)?;
+        self.bg_made = Some(made);
         let map = self.uid_map(&HashMap::new());
         self.import(&map)?;
         let at = match first {
@@ -834,15 +880,120 @@ impl Document {
         })
     }
 
-    /// What a Background goes round: every object that's sewn.
-    fn on_background(&self) -> Vec<usize> {
-        (0..self.shapes.len()).filter(|&i| !self.shapes[i].background && sewn(&self.shapes[i])).collect()
+    /// A basting box would take the whole field with it.
+    fn background_defaults(&self) -> BackgroundLinks {
+        BackgroundLinks {
+            basting: self.basting_box().map(|i| self.shapes[i].uid),
+            ..Default::default()
+        }
     }
 
-    /// The objects (by uid) sewn with a Background, which it's drawn again
-    /// for when there are others.
+    fn on_background(&self, links: &BackgroundLinks) -> Vec<usize> {
+        self.shapes.iter().enumerate()
+            .filter(|(_, s)| links.linked(s) == Some(true))
+            .map(|(i, _)| i)
+            .collect()
+    }
+
+    /// Whether a sewn layer cuts a hole in the Background. None for
+    /// layers that cannot participate, or a design with no Background.
+    pub fn background_linked(&self, i: usize) -> Option<bool> {
+        self.bg_links.as_ref()?.linked(self.shapes.get(i)?)
+    }
+
+    /// The objects the Background follows (asked every frame).
     fn sewn_on_background(&self) -> impl Iterator<Item = usize> + '_ {
-        self.shapes.iter().filter(|s| !s.background && sewn(s)).map(|s| s.uid)
+        self.shapes.iter().enumerate()
+            .filter(|(i, _)| self.background_linked(*i) == Some(true))
+            .map(|(_, s)| s.uid)
+    }
+
+    /// Change one layer's cutout, keeping the hoop and all the other
+    /// cutouts live. An outline and its fill can share an SVG element.
+    pub fn set_background_linked(&mut self, i: usize, on: bool) -> Result<()> {
+        self.background_linked(i).ok_or_else(|| anyhow!("select a sewn object with a Background"))?;
+        self.link_to_background(&[i], on)
+    }
+
+    /// [`Document::set_background_linked`] for the layers `of`, all at once:
+    /// those of them the Background can go round.
+    pub fn link_to_background(&mut self, of: &[usize], on: bool) -> Result<()> {
+        let uids: HashSet<usize> = of
+            .iter()
+            .filter(|&&i| self.background_linked(i) == Some(!on))
+            .map(|&i| self.shapes[i].uid)
+            .collect();
+        if uids.is_empty() {
+            return Ok(());
+        }
+        if self.background().is_some_and(|bg| self.shapes[bg].params.locked()) {
+            bail!("the Background is locked");
+        }
+        self.write_background_links(uids, on)
+    }
+
+    /// Like following a moved object, a change of paint part must keep
+    /// existing exceptions even when the Background itself is locked.
+    pub(super) fn write_background_links(&mut self, uids: HashSet<usize>, on: bool) -> Result<()> {
+        self.sync()?;
+        let bg = self.background().ok_or_else(|| anyhow!("there's no Background"))?;
+        // Rebuild the short exception list from the surviving parts. If
+        // a split left two pieces sharing a key, give the remaining one
+        // its own. Keep hidden and temporarily unsewn parts.
+        let mut links = self.bg_links.clone().ok_or_else(|| anyhow!("there's no Background"))?;
+        if on {
+            links.off.retain(|id| !uids.contains(id));
+        } else {
+            links.off.extend(uids);
+        }
+        let mut ids = HashMap::new();
+        let mut indices = Vec::new();
+        let mut parts = Vec::new();
+        for (j, s) in self.shapes.iter().enumerate() {
+            if !links.off.contains(&s.uid) {
+                continue;
+            }
+            let slot = *ids.entry(&s.id).or_insert_with(|| {
+                indices.push(j);
+                indices.len() - 1
+            });
+            parts.push((slot, s.part));
+        }
+        let mut writes = Vec::new();
+        let keys = self.prepare_keys(&indices, &mut writes)?;
+        let mut except = vec![EVERYTHING.to_string()];
+        for (slot, part) in parts {
+            let key = keys.get(slot).ok_or_else(|| anyhow!("object has no key"))?;
+            let paint = match part { svg::Part::Fill => "fill", svg::Part::Stroke => "stroke" };
+            except.push(format!("{key}:{paint}"));
+        }
+        // Only the Background changes geometry. Compute its path once
+        // and write it, the exceptions and any new keys in one import.
+        let id = &self.shapes[bg].id;
+        let doc = svg::parse_xml(&self.xml).context("parsing document")?;
+        let node = doc.descendants().find(|n| n.attribute("id") == Some(id.as_str()))
+            .filter(|n| n.attribute(EFFECT).is_none()).context("the Background can't be edited")?;
+        let attr = node.attribute_node(LINK).context("the Background has no link")?;
+        let mut link = Link::read(attr.value()).context("invalid Background link")?;
+        let margin = link.background.context("missing Background margin")?;
+        link.keys = except;
+        let made = self.background_made(&self.on_background(&links), margin, link.gap)
+            .filter(|m| !m.path.is_empty()).context("there's no room left on the hoop for a background")?;
+        let tree = self.parsed()?;
+        let transform = tree.node_by_id(id).context("missing Background path")?.abs_transform();
+        let back = affine_inv(self.to_design(transform)).context("invalid Background transform")?;
+        let path = bezier::transform(&made.path, back);
+        let d = node.attribute_node("d").context("missing Background path")?;
+        if !same_path(d.value(), &path) {
+            writes.push((d.range_value(), bezier::to_svg_d_to(&path, 3)));
+        }
+        writes.push((attr.range_value(), xml_escape(&link.text())));
+        let map = self.uid_map(&HashMap::new());
+        self.xml = super::apply_edits(&self.xml, writes);
+        self.bg_made = Some(made);
+        self.import_xml(&map)?;
+        self.bg_from = Some(self.background_from());
+        Ok(())
     }
 
     /// Have the Background come `by` units further in from the hoop's edge.
@@ -858,18 +1009,48 @@ impl Document {
         self.shapes.iter().position(|s| s.background)
     }
 
-    /// A Background's ids ([`Link::background`]).
-    pub(super) fn background_ids(&self) -> HashSet<String> {
-        if !self.xml.contains(";hoop;") {
-            return HashSet::new();
+    /// Resolve the saved exceptions, including any pieces produced
+    /// by splitting an object. Never read the SVG for a Layers row.
+    fn resolve_background(&self, link: &Link, doc: &roxmltree::Document) -> BackgroundLinks {
+        let mut links = self.background_defaults();
+        if link.keys.len() <= 1 {
+            return links;
         }
-        let Ok(doc) = svg::parse_xml(&self.xml) else {
-            return HashSet::new();
-        };
-        doc.descendants()
-            .filter(|n| n.attribute(LINK).and_then(Link::read).is_some_and(|l| l.background.is_some()))
-            .filter_map(|n| n.attribute("id").map(str::to_string))
-            .collect()
+        let keyed = keyed(doc);
+        let mut off = HashSet::new();
+        for key in &link.keys {
+            let Some((k, paint)) = key.split_once(':') else { continue };
+            let part = match paint {
+                "fill" => svg::Part::Fill,
+                "stroke" => svg::Part::Stroke,
+                _ => continue,
+            };
+            if let Some(ids) = keyed.get(k) {
+                off.extend(ids.iter().map(|&id| (id, part)));
+            }
+        }
+        links.off.extend(self.shapes.iter()
+            .filter(|s| off.contains(&(s.id.as_str(), s.part))).map(|s| s.uid));
+        links
+    }
+
+    pub(super) fn read_background(&mut self) -> Option<BackgroundLinks> {
+        if !self.xml.contains(";hoop;") {
+            return None;
+        }
+        let doc = svg::parse_xml(&self.xml).ok()?;
+        let by_id = super::elements_by_id(&doc);
+        let mut found = None;
+        for s in &mut self.shapes {
+            if s.linked && let Some(link) = by_id.get(s.id.as_str())
+                .and_then(|n| Link::read(n.attribute(LINK)?)).filter(|l| l.background.is_some())
+            {
+                s.background = true;
+                s.echo_holes = self.bg_made.as_ref().map(|made| made.holes.clone());
+                found.get_or_insert(link);
+            }
+        }
+        Some(self.resolve_background(&found?, &doc))
     }
 
     /// Those of `indices` that are moved and shaped by hand: a Background
@@ -891,6 +1072,9 @@ impl Document {
         let hoop = self.settings.hoop();
         [hoop.w, hoop.h, margin, gap.unwrap_or(-1.0)].map(f64::to_bits).hash(&mut h);
         std::mem::discriminant(&hoop.shape).hash(&mut h);
+        if let crate::hoop::HoopShape::Rounded { radius } = hoop.shape {
+            radius.to_bits().hash(&mut h);
+        }
         for &i in sources {
             let s = &self.shapes[i];
             crate::design::geometry_key(&s.geometry).hash(&mut h);
@@ -905,7 +1089,8 @@ impl Document {
         // (Its Echo goes round each object, also one so near the edge that
         // what's cut out for it reaches it.)
         let holes = Arc::new(cut_out_round(&outline, gap));
-        Some(Arc::new(Made { key, path: cut_from(&edge, &outline, gap), holes }))
+        let path = if gap.is_some() { cut_holes(&edge, &holes) } else { edge };
+        Some(Arc::new(Made { key, path, holes }))
     }
 
     /// Whether a Background is drawn for another hoop, or round other objects,
@@ -962,6 +1147,21 @@ impl Document {
     /// The keys of the elements of `idx` ([`KEY`]), each given one that
     /// hasn't one yet.
     fn give_keys(&mut self, idx: &[usize]) -> Result<Vec<String>> {
+        let mut writes = Vec::new();
+        let keys = self.prepare_keys(idx, &mut writes)?;
+        if !writes.is_empty() {
+            let map = self.uid_map(&HashMap::new());
+            self.xml = super::apply_edits(&self.xml, writes);
+            self.import(&map)?;
+        }
+        Ok(keys)
+    }
+
+    /// Collect key edits without reimporting until the matching link is ready.
+    fn prepare_keys(&self, idx: &[usize], writes: &mut Vec<(std::ops::Range<usize>, String)>) -> Result<Vec<String>> {
+        if idx.is_empty() {
+            return Ok(Vec::new());
+        }
         let ids: Vec<String> = {
             let mut seen = HashSet::new();
             idx.iter()
@@ -970,7 +1170,6 @@ impl Document {
                 .collect()
         };
         let mut keys = Vec::new();
-        let mut writes: Vec<(std::ops::Range<usize>, String)> = Vec::new();
         {
             let doc = svg::parse_xml(&self.xml).context("parsing document")?;
             let by_id = super::elements_by_id(&doc);
@@ -984,18 +1183,13 @@ impl Document {
                 match had.split_whitespace().find(|k| keyed.get(k).is_some_and(|with| with.len() == 1)) {
                     Some(k) => keys.push(k.to_string()),
                     None => {
-                        next += 1;
+                        next = next.checked_add(1).ok_or_else(|| anyhow!("no more link keys available"))?;
                         let key = format!("k{next}");
                         writes.push(self.key_write(n, &format!("{had} {key}")));
                         keys.push(key);
                     }
                 }
             }
-        }
-        if !writes.is_empty() {
-            let map = self.uid_map(&HashMap::new());
-            self.xml = super::apply_edits(&self.xml, writes);
-            self.import(&map)?;
         }
         Ok(keys)
     }
@@ -1101,7 +1295,7 @@ impl Document {
     /// with its keys, an element's outline only where it's sewn.
     fn sources(&self, link: &Link, keyed: &HashMap<&str, Vec<&str>>) -> Vec<usize> {
         if link.background.is_some() {
-            return self.on_background();
+            return self.bg_links.as_ref().map(|l| self.on_background(l)).unwrap_or_default();
         }
         let ids: HashSet<&str> =
             link.keys.iter().filter_map(|k| keyed.get(k.as_str())).flatten().copied().collect();
@@ -1175,13 +1369,9 @@ impl Document {
             };
             let path = match (&link.edge, link.background) {
                 (_, Some(margin)) => {
+                    self.bg_made = self.background_made(&sources, margin, link.gap);
                     self.bg_from = Some(self.background_from());
-                    let Some(made) = self.background_made(&sources, margin, link.gap) else {
-                        continue;
-                    };
-                    let path = made.path.clone();
-                    self.bg_made = Some(made);
-                    path
+                    self.bg_made.as_ref().map(|made| made.path.clone()).unwrap_or_default()
                 }
                 (Some(edge), _) => {
                     let edge = bezier::transform(&bezier::from_svg_d(edge), m);
@@ -1190,10 +1380,21 @@ impl Document {
                 (None, _) => around_path(&self.outline_of(&sources), link.by, link.gap, link.fit),
             };
             if path.is_empty() {
+                // A smaller hoop or a larger design can leave no area.
+                // Keep the element and its link for the next edit, but
+                // never plan stitches from its previous, now invalid path.
+                for s in self.shapes.iter_mut().filter(|s| s.id == id) {
+                    match &mut s.geometry {
+                        svg::Geometry::Fill { rings, .. } => rings.clear(),
+                        svg::Geometry::Stroke { lines, .. } => lines.clear(),
+                    }
+                }
                 continue;
             }
             let path = bezier::transform(&path, back);
-            if same_path(d, &path) {
+            // An area suppressed for lack of room can come back with
+            // exactly the same path the element kept for it.
+            if same_path(d, &path) && self.shapes[index].geometry.points().next().is_some() {
                 continue;
             }
             if let Some(a) = n.attributes().find(|a| a.name() == "d") {
@@ -1310,6 +1511,71 @@ impl Document {
         Ok(done.len())
     }
 
+    /// Have the linked shapes among `indices` go around the objects `of` no
+    /// longer; those stay as they are. Whether they all go around, or
+    /// follow, something still: a shape around with nothing left to go
+    /// around is an ordinary shape ([`Document::unlink`]), and a Background
+    /// fills all of the hoop.
+    pub fn unlink_from(&mut self, indices: &[usize], of: &[usize]) -> Result<bool> {
+        let uids_of = |d: &Self, idx: &[usize]| -> Vec<usize> {
+            idx.iter().filter_map(|&i| d.shapes.get(i)).map(|s| s.uid).collect()
+        };
+        let (shapes, gone) = (uids_of(self, indices), uids_of(self, of));
+        self.sync()?;
+        let mut linked = true;
+        for uid in shapes {
+            let Some(&at) = self.uid_indices(&[uid]).first() else { continue };
+            if !self.shapes[at].background {
+                linked &= self.unlink_shape_from(uid, &gone)?;
+                continue;
+            }
+            self.link_to_background(&self.uid_indices(&gone), false)?;
+        }
+        Ok(linked)
+    }
+
+    /// [`Document::unlink_from`] for a shape around that's no Background, all
+    /// by uid.
+    fn unlink_shape_from(&mut self, uid: usize, gone: &[usize]) -> Result<bool> {
+        let at = |d: &Self| d.uid_indices(&[uid]).first().copied().ok_or_else(|| anyhow!("the shape went away"));
+        let ids: HashSet<String> = self.uid_indices(gone).into_iter().map(|i| self.shapes[i].id.clone()).collect();
+        // (A key can be several objects', pieces of one there was: the
+        // others are named by keys of their own from here on.)
+        let (mut keys, rest, still) = {
+            let doc = svg::parse_xml(&self.xml).context("parsing document")?;
+            let by_id = super::elements_by_id(&doc);
+            let keyed = keyed(&doc);
+            let link = by_id.get(self.shapes[at(self)?].id.as_str()).and_then(|n| Link::read(n.attribute(LINK)?));
+            let Some(link) = link else { return Ok(true) };
+            let of = |k: &String| keyed.get(k.as_str()).map_or(&[][..], Vec::as_slice);
+            let (cut, keep): (Vec<String>, Vec<String>) =
+                link.keys.into_iter().partition(|k| of(k).iter().any(|id| ids.contains(*id)));
+            if cut.is_empty() {
+                return Ok(true);
+            }
+            let rest: HashSet<String> =
+                cut.iter().flat_map(of).filter(|id| !ids.contains(**id)).map(|id| id.to_string()).collect();
+            let still = !rest.is_empty() || keep.iter().any(|k| !of(k).is_empty());
+            (keep, rest, still)
+        };
+        if !still {
+            let at = at(self)?;
+            self.unlink(&[at])?;
+            return Ok(false);
+        }
+        let rest: Vec<usize> = (0..self.shapes.len()).filter(|&i| rest.contains(&self.shapes[i].id)).collect();
+        for k in self.give_keys(&rest)? {
+            if !keys.contains(&k) {
+                keys.push(k);
+            }
+        }
+        let at = at(self)?;
+        if self.edit_links(&[at], |link| link.keys.clone_from(&keys))? == 0 {
+            bail!("the shape can't be edited");
+        }
+        Ok(true)
+    }
+
     /// Change the links of the linked shapes among `indices` with `f`, and
     /// draw them again. Returns how many there were.
     fn edit_links(&mut self, indices: &[usize], f: impl Fn(&mut Link)) -> Result<usize> {
@@ -1339,6 +1605,14 @@ impl Document {
                     continue;
                 }
                 f(&mut link);
+                if let Some(margin) = link.background {
+                    let links = self.resolve_background(&link, &doc);
+                    let made = self.background_made(&self.on_background(&links), margin, link.gap);
+                    if made.as_ref().is_none_or(|m| m.path.is_empty()) {
+                        bail!("there's no room left on the hoop for a background");
+                    }
+                    self.bg_made = made;
+                }
                 writes.push((a.range_value(), xml_escape(&link.text())));
             }
         }
@@ -1358,40 +1632,40 @@ impl Document {
     pub(super) fn group_around(&self, idx: &[usize]) -> Result<Option<String>> {
         let doc = svg::parse_xml(&self.xml).context("parsing document")?;
         let by_id = super::elements_by_id(&doc);
-        let node = |i: &usize| by_id.get(self.shapes[*i].id.as_str()).copied();
-        let picked: HashSet<_> = idx.iter().filter_map(node).collect();
-        let Some(first) = idx.first().and_then(node) else {
-            return Ok(None);
-        };
+        let nodes: Vec<_> = self.shapes.iter().map(|s| by_id.get(s.id.as_str()).copied()).collect();
+        Ok(self.group_around_in(&nodes, idx))
+    }
+
+    /// [`Document::group_around`] in a file that's been read already:
+    /// `nodes` are the objects' elements in it.
+    pub(super) fn group_around_in(&self, nodes: &[Option<roxmltree::Node>], idx: &[usize]) -> Option<String> {
+        let picked: HashSet<_> = idx.iter().filter_map(|&i| nodes[i]).collect();
+        let first = idx.first().and_then(|&i| nodes[i])?;
+        let root = first.document().root_element();
         let up: Vec<roxmltree::Node> = first
             .ancestors()
             .skip(1)
-            .take_while(|a| a.is_element() && *a != doc.root_element())
+            .take_while(|a| a.is_element() && *a != root)
             .collect();
         // (In a <symbol>, say: not a place to draw in.)
         if up.iter().any(|a| a.tag_name().name() != "g") {
-            return Ok(None);
+            return None;
         }
         let inside = |a: roxmltree::Node, g: roxmltree::Node| {
             a.range().start >= g.range().start && a.range().end <= g.range().end
         };
-        let others: Vec<roxmltree::Node> = (0..self.shapes.len())
-            .filter_map(|i| node(&i))
-            .filter(|n| !picked.contains(n))
-            .collect();
         let traced = |g: &roxmltree::Node| {
             g.ancestors().any(|a| a.attribute("id").is_some_and(|id| self.traces.contains(id)))
         };
-        Ok(up
-            .into_iter()
+        up.into_iter()
             .find(|g| {
                 picked.iter().all(|n| inside(*n, *g))
-                    && others.iter().any(|n| inside(*n, *g))
+                    && nodes.iter().flatten().any(|n| inside(*n, *g) && !picked.contains(n))
                     && !traced(g)
                     && g.attribute("id").is_some_and(|id| !super::lettering::has_type_tokens(id))
             })
             .and_then(|g| g.attribute("id"))
-            .map(str::to_string))
+            .map(str::to_string)
     }
 
     /// The pieces among `indices` that still know the design they were put
@@ -2510,6 +2784,169 @@ mod tests {
     }
 
 
+    #[test]
+    fn background_links_follow_only_the_chosen_layers_through_edits_and_reopen() {
+        let mut d = doc(ART);
+        d.settings.set_hoop(crate::hoop::Hoop::rect(100.0, 100.0), None);
+        d.transform(&[0], [1.0, 0.0, 0.0, 1.0, -250.0, 0.0]).unwrap();
+        assert_eq!(d.background_linked(0), None);
+        let bg = d.add_background(BACKGROUND_MARGIN, BACKGROUND_GAP).unwrap();
+        let leaf = named(&d, "leaf");
+        let dot = named(&d, "dot");
+        assert!(d.xml.contains("*;hoop;"));
+        assert_eq!(d.background_linked(bg), None);
+        assert_eq!(d.linked_to(&[bg]), [(bg, vec![leaf, dot])]);
+        assert_eq!(rings(&d, "Background").len(), 3);
+        d.set_background_linked(leaf, false).unwrap();
+        assert_eq!(d.linked_to(&[bg]), [(bg, vec![dot])]);
+        assert_eq!(rings(&d, "Background").len(), 2);
+        assert_eq!(d.shapes[bg].echo_holes.as_ref().unwrap().len(), 1);
+        let path = rings(&d, "Background");
+        d.transform(&[leaf], [1.0, 0.0, 0.0, 1.0, 30.0, 0.0]).unwrap();
+        assert_eq!(rings(&d, "Background"), path);
+        d.rename(leaf, "renamed").unwrap();
+        d.set_background_margin(&[bg], 70.0).unwrap();
+        d.set_around_gap(&[bg], Some(15.0)).unwrap();
+        let mut d = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+        let leaf = named(&d, "renamed");
+        let dot = named(&d, "dot");
+        assert_eq!(d.background_linked(leaf), Some(false));
+        assert_eq!(d.background_linked(dot), Some(true));
+        assert_eq!(rings(&d, "Background").len(), 2);
+        d.shapes[leaf].params.hide = Some(true);
+        d.set_background_linked(dot, false).unwrap();
+        d.shapes[leaf].params.hide = None;
+        d.sync().unwrap();
+        assert_eq!(d.linked_to(&[bg]), [(bg, vec![])]);
+        assert_eq!(rings(&d, "Background").len(), 1);
+        let copy = d.duplicate(&[leaf], P::new(50.0, 0.0)).unwrap()[0];
+        assert_eq!(d.background_linked(copy), Some(true), "new layers follow by default");
+        let leaf = named(&d, "renamed");
+        d.set_background_linked(leaf, true).unwrap();
+        assert_eq!(d.background_linked(leaf), Some(true));
+        assert_eq!(d.background_linked(named(&d, "dot")), Some(false));
+        d.unlink(&[bg]).unwrap();
+        assert_eq!(d.background_linked(leaf), None);
+    }
+
+    #[test]
+    fn background_links_end_with_the_background_and_a_new_one_starts_fresh() {
+        let mut d = doc(ART);
+        let bg = d.add_background(BACKGROUND_MARGIN, BACKGROUND_GAP).unwrap();
+        d.set_background_linked(named(&d, "leaf"), false).unwrap();
+        d.delete(bg).unwrap();
+        assert_eq!(d.background_linked(named(&d, "leaf")), None);
+        assert_eq!(d.background_linked(named(&d, "dot")), None);
+        let bg = d.add_background(BACKGROUND_MARGIN, BACKGROUND_GAP).unwrap();
+        assert_eq!(d.linked_to(&[bg]), [(bg, vec![1, 2])]);
+        d.shapes[bg].params.lock = Some(true);
+        assert!(d.set_background_linked(1, false).is_err());
+        assert_eq!(d.background_linked(1), Some(true));
+    }
+
+    #[test]
+    fn background_links_keep_a_fill_and_its_outline_independent() {
+        let mut d = doc(r##"<rect id="tile_fill_stroke.run" x="22" y="22" width="20" height="16"
+            fill="#336699" stroke="#220000" stroke-width="0.8"/>"##);
+        let bg = d.add_background(BACKGROUND_MARGIN, BACKGROUND_GAP).unwrap();
+        assert_eq!(d.shapes.len(), 3);
+        let outline = d.shapes.iter().position(|s| s.part == svg::Part::Stroke).unwrap();
+        let fill = (1..3).find(|&i| i != outline).unwrap();
+        assert_eq!(d.shapes[fill].id, d.shapes[outline].id);
+        d.set_background_linked(outline, false).unwrap();
+        assert_eq!(d.linked_to(&[bg]), [(bg, vec![fill])]);
+        d.set_background_linked(fill, false).unwrap();
+        d.set_background_linked(outline, true).unwrap();
+        assert_eq!(d.linked_to(&[bg]), [(bg, vec![outline])]);
+        d.set_background_linked(fill, true).unwrap();
+        assert!(d.xml.contains("*;hoop;"));
+    }
+
+    #[test]
+    fn background_links_reconnect_one_piece_of_a_split_layer() {
+        let mut d = doc(LEAF);
+        let bg = d.add_background(BACKGROUND_MARGIN, BACKGROUND_GAP).unwrap();
+        let leaf = named(&d, "leaf");
+        d.set_background_linked(leaf, false).unwrap();
+        let x = bounds(&d, "leaf").center().x;
+        d.knife(&[leaf], &[P::new(x, -900.0), P::new(x, 900.0)]).unwrap();
+        assert_eq!(d.shapes.len(), 3);
+        assert_eq!(d.linked_to(&[bg]), [(bg, vec![])]);
+        d.set_background_linked(1, true).unwrap();
+        assert_eq!(d.linked_to(&[bg]), [(bg, vec![1])]);
+        d.add_basting_box(3.0).unwrap();
+        assert_eq!(d.background_linked(0), None);
+        assert!(d.set_background_linked(0, false).is_err());
+    }
+
+    /// One object unlinked: a shape around it and others goes around
+    /// the others; with none left it's an ordinary shape. Other shapes
+    /// around the object keep it, and a Background closes over it.
+    #[test]
+    fn an_object_is_unlinked_from_what_goes_around_it() {
+        let mut d = doc(ART);
+        d.settings.set_hoop(crate::hoop::Hoop::rect(100.0, 100.0), None);
+        let leaf = named(&d, "leaf");
+        d.transform(&[leaf], [1.0, 0.0, 0.0, 1.0, -250.0, 0.0]).unwrap();
+        let both = [named(&d, "leaf"), named(&d, "dot")];
+        d.add_shape_around(&both, 30.0, None, None).unwrap();
+        let piece = d.shapes.iter().position(|s| s.linked).unwrap();
+        let (uid, name) = (d.shapes[piece].uid, names(&d)[piece].clone());
+        let wide = bounds(&d, &name).width();
+        // Nothing it's around: nothing's changed.
+        assert!(d.unlink_from(&[piece], &[piece]).unwrap());
+        assert_eq!(d.linked_to(&[named(&d, &name)])[0].1.len(), 2);
+        let (piece, leaf) = (named(&d, &name), named(&d, "leaf"));
+        assert!(d.unlink_from(&[piece], &[leaf]).unwrap());
+        let at = |d: &Document| d.shapes.iter().position(|s| s.uid == uid).unwrap();
+        assert_eq!(d.linked_to(&[at(&d)]), [(at(&d), vec![named(&d, "dot")])]);
+        assert!(bounds(&d, &name).width() < wide / 2.0, "round the dot alone");
+        assert!(names(&d).contains(&"leaf".to_string()));
+        // It follows the dot still, and once opened again.
+        let from = bounds(&d, &name).min.x;
+        let dot = named(&d, "dot");
+        d.transform(&[dot], [1.0, 0.0, 0.0, 1.0, 40.0, 0.0]).unwrap();
+        assert!((bounds(&d, &name).min.x - from - 40.0).abs() < 0.5);
+        let again = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+        let there = named(&again, &name);
+        assert_eq!(again.linked_to(&[there]), [(there, vec![named(&again, "dot")])]);
+        // A Background goes round what's left, the piece among it.
+        let bg = d.add_background(BACKGROUND_MARGIN, BACKGROUND_GAP).unwrap();
+        let uid_bg = d.shapes[bg].uid;
+        let leaf = named(&d, "leaf");
+        assert!(d.unlink_from(&[bg], &[leaf]).unwrap());
+        assert_eq!(d.background_linked(named(&d, "leaf")), Some(false));
+        assert_eq!(d.background_linked(named(&d, "dot")), Some(true));
+        assert_eq!(d.linked_to(&[at(&d)]).len(), 1, "the piece's own link is as it was");
+        // The last one: an ordinary shape, where it is.
+        let (piece, dot) = (at(&d), named(&d, "dot"));
+        let was = bounds(&d, &name);
+        assert!(!d.unlink_from(&[piece], &[dot]).unwrap());
+        assert!(d.linked_to(&[at(&d)]).is_empty() && !d.shapes[at(&d)].linked);
+        assert!((bounds(&d, &name).min.x - was.min.x).abs() < 0.5);
+        assert!(d.shapes.iter().any(|s| s.uid == uid_bg && s.background));
+    }
+
+    /// A piece of an object cut in two, unlinked: the other piece isn't,
+    /// though they'd one key between them.
+    #[test]
+    fn one_piece_of_two_is_unlinked_alone() {
+        let mut d = doc(LEAF);
+        let leaf = named(&d, "leaf");
+        d.add_shape_around(&[leaf], 30.0, None, None).unwrap();
+        let uid = d.shapes.iter().find(|s| s.linked).unwrap().uid;
+        let at = |d: &Document| d.shapes.iter().position(|s| s.uid == uid).unwrap();
+        let x = bounds(&d, "leaf").center().x;
+        d.knife(&[named(&d, "leaf")], &[P::new(x, -900.0), P::new(x, 900.0)]).unwrap();
+        let src = d.linked_to(&[at(&d)])[0].1.clone();
+        assert_eq!(src.len(), 2);
+        let (gone, stays) = (d.shapes[src[0]].uid, d.shapes[src[1]].uid);
+        assert!(d.unlink_from(&[at(&d)], &[src[0]]).unwrap());
+        let left: Vec<usize> = d.linked_to(&[at(&d)])[0].1.iter().map(|&i| d.shapes[i].uid).collect();
+        assert_eq!(left, [stays]);
+        assert!(d.shapes.iter().any(|s| s.uid == gone));
+    }
+
     /// An object deleted, hidden or not sewn leaves no hole in a Background;
     /// with the Background gone there's nothing to draw again.
     #[test]
@@ -2540,6 +2977,29 @@ mod tests {
         d.delete(named(&d, "Background")).unwrap();
         d.settings.set_hoop(Hoop::rect(200.0, 100.0), None);
         assert!(!d.background_behind() && !d.follow_background().unwrap());
+    }
+
+    /// A basting box holds the fabric for all of it: the Background is sewn
+    /// after it and fills what's in it, whichever was added first.
+    #[test]
+    fn a_background_and_a_basting_box_keep_out_of_each_others_way() {
+        use crate::hoop::Hoop;
+        for basted_first in [true, false] {
+            let mut d = doc(LEAF);
+            d.settings.set_hoop(Hoop::rect(100.0, 100.0), None);
+            if basted_first {
+                d.add_basting_box(3.0).unwrap();
+            }
+            d.add_background(BACKGROUND_MARGIN, BACKGROUND_GAP).unwrap();
+            d.add_basting_box(3.0).unwrap();
+            assert_eq!(names(&d), ["basting_box", "Background", "leaf"], "{basted_first}");
+            assert_eq!(rings(&d, "Background").len(), 2, "round the leaf alone");
+            let Geometry::Stroke { lines, .. } = &d.shapes[0].geometry else { panic!("a line") };
+            let mut b = Bounds::empty();
+            lines[0].0.iter().for_each(|&p| b.add(p));
+            let bg = bounds(&d, "Background");
+            assert!([bg.min.x - b.min.x, b.max.y - bg.max.y].iter().all(|by| (9.0..=21.0).contains(by)), "just outside it: {b:?} {bg:?}");
+        }
     }
 
     /// Object › Add Background: the hoop's field 5 mm in, everything on it

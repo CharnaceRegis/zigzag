@@ -81,7 +81,7 @@ fn area(path: &BezPath) -> f64 {
 }
 
 /// How many shapes come with ZigZag, not counting the patterns.
-const SHAPES: usize = 150;
+const SHAPES: usize = 250;
 
 #[test]
 fn every_starter_can_be_a_shape_and_a_pattern() {
@@ -538,8 +538,8 @@ fn an_agent_places_keeps_and_changes_shapes() {
         assert!(s.run_tool("add_from_library", &bad).is_error, "{bad}");
     }
     ok(s.run_tool("save_to_library", &serde_json::json!({ "objects": ["Ball"], "folder": "Toys" })));
-    ok(s.run_tool("edit_library", &serde_json::json!({ "shape": "Ball", "name": "Globe", "folder": "Nature" })));
-    assert_eq!((&*mine(&s.shapes)[0].name, &*mine(&s.shapes)[0].folder), ("Globe", "Nature"));
+    ok(s.run_tool("edit_library", &serde_json::json!({ "shape": "Ball", "name": "Juggling Ball", "folder": "Nature" })));
+    assert_eq!((&*mine(&s.shapes)[0].name, &*mine(&s.shapes)[0].folder), ("Juggling Ball", "Nature"));
     assert!(s.run_tool("edit_library", &serde_json::json!({ "shape": "Heart", "name": "x" })).is_error);
 }
 
@@ -663,6 +663,64 @@ fn a_tile_is_used_from_the_keyboard() {
     h.key_press(egui::Key::Enter);
     h.run_steps(3);
     assert_eq!(h.state().ed.doc.shapes.len(), n + 1);
+}
+
+/// Six go in a row in a dock as wide as it is to begin with.
+#[test]
+fn six_tiles_go_across() {
+    let h = harness(false);
+    let l = &h.state().shapes;
+    let top = |k: usize| h.get_by_label(l.name(l.listed().0[k])).rect().top();
+    assert!((1..6).all(|k| top(k) == top(0)) && top(6) > top(0));
+}
+
+/// Solid lists only what can be filled, Outline the line drawings too (the
+/// patterns, and one's own with an open line).
+#[test]
+fn solid_leaves_out_the_line_drawings() {
+    let mut h = harness(false);
+    let count = |h: &Harness<Studio>| h.state().shapes.listed().0.len();
+    let shows = |h: &mut Harness<'_, Studio>, query: &str| {
+        h.state_mut().shapes.ui.query = query.into();
+        h.run_steps(3);
+        (count(h), h.state().shapes.listed().1)
+    };
+    let patterns = zigzag::document::patterns::STARTERS.len();
+    assert_eq!(shows(&mut h, ""), (SHAPES, true));
+    // Found by name or in their own folder, the line drawings are there,
+    // which doesn't change what was chosen.
+    assert_eq!(shows(&mut h, "scallops"), (1, false));
+    assert!(h.query_by_label("Scallops").is_some() && !h.state().shapes.outline());
+    assert_eq!(shows(&mut h, "no such shape"), (0, true));
+    h.state_mut().shapes.ui.folder = Some("Borders".into());
+    let (borders, choice) = shows(&mut h, "");
+    assert!(borders > 0 && !choice && !h.state().shapes.outline());
+    h.state_mut().shapes.ui.folder = None;
+    h.run_steps(3);
+    assert_eq!(count(&h), SHAPES);
+    h.get_by_label("Outline").click();
+    h.run_steps(3);
+    assert_eq!(count(&h), SHAPES + patterns);
+    h.get_by_label("Solid").click();
+    h.run_steps(3);
+    assert_eq!(count(&h), SHAPES);
+
+    // A line drawing just kept is shown, to be named.
+    let line = bezier::from_svg_d("M0 0L300 100L500 0");
+    let l = &mut h.state_mut().shapes;
+    let key = l.add("Zigzag", "", line, None).unwrap();
+    l.show_new(key, String::new());
+    h.run_steps(5);
+    assert!(h.state().shapes.outline() && h.query_by_label("Shape name").is_some());
+    // A solid one leaves it as it was.
+    h.get_by_label("Solid").click();
+    h.run_steps(3);
+    let l = &mut h.state_mut().shapes;
+    let key = l.add("Box", "", square(20.0), None).unwrap();
+    l.show_new(key, String::new());
+    h.run_steps(5);
+    assert!(!h.state().shapes.outline() && h.query_by_label("Shape name").is_some());
+    assert_eq!(count(&h), SHAPES + 1);
 }
 
 /// Solid and Outline are for shapes: with only patterns listed, they're

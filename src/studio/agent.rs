@@ -10,12 +10,13 @@ mod models;
 use crate::agent_turn::{self, Turn};
 use crate::app::Studio;
 use crate::icons::{self, Icon};
+use crate::review::SentNotes;
 use crate::theme::{pal_ui, space};
 use eframe::egui::{self, Color32, Key, Pos2, Rect, Sense, Stroke, Vec2};
 use models::{Catalog, ModelInfo};
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
@@ -564,6 +565,36 @@ impl Role {
 /// The most turns of one agent's that are passed on to the other.
 const NEWS_KEPT: usize = 3;
 
+/// The contents of a send, independent of the next draft. These move
+/// together on Send Now, Stop, removing a queue row and switching tabs.
+#[derive(Debug, Default, PartialEq)]
+pub(crate) struct Submitted {
+    pub(crate) text: String,
+    images: Vec<PathBuf>,
+    notes: Option<SentNotes>,
+}
+
+impl From<&str> for Submitted {
+    fn from(text: &str) -> Self {
+        Self { text: text.into(), notes: Some(SentNotes::default()), ..Default::default() }
+    }
+}
+
+impl Submitted {
+    fn append(&mut self, next: Self) {
+        if !next.text.is_empty() {
+            if !self.text.is_empty() {
+                self.text.push_str("\n\n");
+            }
+            self.text.push_str(&next.text);
+        }
+        self.images.extend(next.images);
+        if let Some(more) = next.notes && self.notes.as_ref().is_none_or(|sent| more.at >= sent.at) {
+            self.notes = Some(more);
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct AgentState {
     pub kind: AgentKind,
@@ -636,7 +667,7 @@ pub struct AgentState {
     pub stopped: bool,
     /// Messages written while it worked, sent together when its turn ends
     /// (or put back in the prompt box, if it's stopped).
-    pub queued: Vec<String>,
+    pub(crate) queued: Vec<Submitted>,
     /// It was working last frame (this chat's), to tell when a turn ends.
     was_running: bool,
     /// The turn that's ending ran out of time (this chat's): told by this,
@@ -702,14 +733,8 @@ pub struct AgentState {
     pub drop_icons: Vec<Rect>,
     /// The one of them an image is held over.
     pub drop_icon: Option<Rect>,
-    /// A message sent while the stitches were still being planned on the
-    /// worker: it goes when they're in (the document it's for, and whether
-    /// the canvas's notes go with it). Sending needs the plan, and making it
-    /// here instead held the window still for as long as that takes.
-    pub(crate) held: Option<(u32, bool)>,
-    /// What the person had begun to write when they answered a Teach me /
-    /// Do it card whose answer is held: back in the box once it's sent.
-    pub(crate) set_aside: Option<String>,
+    /// A send waiting on this document's stitch plan.
+    pub(crate) held: Option<(u32, Submitted)>,
     /// The Issues list's Fix, pressed then: likewise, for that document.
     fix_held: Option<u32>,
     /// The design (its tab) whose sure fixes were just made off the
@@ -755,7 +780,9 @@ pub struct Chat {
     earlier: Option<crate::history::Meta>,
     show_earlier: bool,
     attach: Vec<PathBuf>,
-    queued: Vec<String>,
+    queued: Vec<Submitted>,
+    held: Option<(u32, Submitted)>,
+    chose: Option<bool>,
     was_running: bool,
     out_of_time: bool,
 }
@@ -1465,15 +1492,37 @@ fn install_dirs(os: Os, home: &str, appdata: Option<&str>, local: Option<&str>) 
     dirs
 }
 
+/// Whether ZigZag may start `program` as an agent. Always, except in its own
+/// tests: there only a stand-in the test made, a file in the temporary folder
+/// (and not a link from there to somewhere else). An agent installed on this
+/// computer runs on the developer's own sign-in, and spends their allowance.
+fn may_start(program: &Path) -> bool {
+    if !cfg!(test) {
+        return true;
+    }
+    match (program.canonicalize(), std::env::temp_dir().canonicalize()) {
+        (Ok(program), Ok(temp)) => program.starts_with(temp),
+        _ => false,
+    }
+}
+
+/// `program`, to start an agent with: every command that runs one is made
+/// with this. In a test, one it may not start (see [`may_start`]) is a path
+/// with nothing at it, so starting it fails as a missing program does.
+pub(crate) fn startable(program: &Path) -> &Path {
+    if may_start(program) { program } else { Path::new("/no-real-agent-is-started-in-a-test") }
+}
+
 /// Where `kind`'s program is: $ZIGZAG_<NAME> (for tests, if it's there), the login PATH,
-/// this process's PATH, then the usual install places.
+/// this process's PATH, then the usual install places. (In a test, only a
+/// stand-in is found: see [`may_start`].)
 fn locate(kind: AgentKind, login: Option<&str>) -> Option<PathBuf> {
     let env = format!("ZIGZAG_{}", kind.key().to_uppercase());
     // (Not there yet counts as not installed: a test copy watching for an
     // install to land there.)
     if let Some(p) = std::env::var_os(env) {
         let p = PathBuf::from(p);
-        return p.exists().then_some(p);
+        return (p.exists() && may_start(&p)).then_some(p);
     }
     let home = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
@@ -1505,7 +1554,7 @@ fn locate(kind: AgentKind, login: Option<&str>) -> Option<PathBuf> {
     names
         .iter()
         .flat_map(|n| dirs.iter().map(move |d| d.join(n)))
-        .find(|p| p.is_file())
+        .find(|p| p.is_file() && may_start(p))
 }
 
 impl AgentState {
@@ -1691,7 +1740,7 @@ impl AgentState {
         std::thread::spawn(move || {
             // List servers as runs see them. A plugin's own server named
             // on the command line would look like a broken config entry.
-            let mut cmd = Command::new(program);
+            let mut cmd = Command::new(startable(&program));
             crate::no_console(&mut cmd);
             if let Some(p) = path {
                 cmd.env("PATH", p);
@@ -1761,6 +1810,8 @@ impl AgentState {
         swap(&mut self.show_earlier, &mut c.show_earlier);
         swap(&mut self.attach, &mut c.attach);
         swap(&mut self.queued, &mut c.queued);
+        swap(&mut self.held, &mut c.held);
+        swap(&mut self.chose, &mut c.chose);
         swap(&mut self.was_running, &mut c.was_running);
         swap(&mut self.out_of_time, &mut c.out_of_time);
     }
@@ -1774,27 +1825,41 @@ impl AgentState {
         self.work = Default::default();
     }
 
-    /// Queue what's in the prompt box, if anything is.
-    fn queue_prompt(&mut self) {
-        let text = self.prompt.trim().to_string();
-        if !text.is_empty() {
-            self.queued.push(text);
-            self.prompt.clear();
+    fn take_message(&mut self, notes: Option<SentNotes>) -> Submitted {
+        Submitted {
+            text: std::mem::take(&mut self.prompt),
+            images: std::mem::take(&mut self.attach),
+            notes,
         }
     }
 
-    /// Put what was queued back in the prompt box, before anything being
-    /// written there now: it isn't sent.
+    fn queue_prompt(&mut self, notes: Option<SentNotes>) {
+        if !self.prompt.trim().is_empty() || !self.attach.is_empty() || notes.as_ref().is_some_and(|n| !n.text.is_empty()) {
+            let mut msg = self.take_message(notes);
+            msg.text = msg.text.trim().to_string();
+            self.queued.push(msg);
+        }
+    }
+
+    fn take_queue(&mut self) -> Submitted {
+        let mut message = Submitted::default();
+        for q in self.queued.drain(..) {
+            message.append(q);
+        }
+        message
+    }
+
+    fn restore_message(&mut self, mut message: Submitted) {
+        message.append(self.take_message(None));
+        self.prompt = message.text;
+        self.attach = message.images;
+    }
+
+    /// Put submitted messages back ahead of the current draft on Stop.
     pub fn unqueue(&mut self) {
-        if self.queued.is_empty() {
-            return;
-        }
-        let mut text = std::mem::take(&mut self.queued).join("\n\n");
-        if !self.prompt.trim().is_empty() {
-            text.push_str("\n\n");
-            text.push_str(&self.prompt);
-        }
-        self.prompt = text;
+        let mut message = self.held.take().map(|(_, m)| m).unwrap_or_default();
+        message.append(self.take_queue());
+        self.restore_message(message);
     }
 
     /// History was cleared: see [`Chat::forget_kept`].
@@ -1888,21 +1953,28 @@ impl AgentState {
     /// chat says so when it comes forward).
     pub fn stop_parked(&mut self, c: &mut Chat) {
         let stopped = self.stopped;
-        let (held, fix_held) = (self.held.take(), self.fix_held.take());
+        let fix_held = self.fix_held.take();
         self.swap_chat(c);
         self.stop();
         self.swap_chat(c);
         // (Not the chat in front's Stop: nor does what's waiting to be
         // sent in it go.)
         self.stopped = stopped;
-        (self.held, self.fix_held) = (held, fix_held);
+        self.fix_held = fix_held;
     }
 
     /// As if a prompt were running (a process that waits; `stop` ends it):
     /// for tests, and capture mode's pictures of the panel at work.
     pub fn start_fake_run(&mut self) {
-        // (Where there's no `sleep` to run, Windows say, nothing starts.)
-        let Ok(child) = Command::new("sleep").arg("30").spawn() else {
+        // Windows has PowerShell's Start-Sleep even without a console.
+        #[cfg(windows)]
+        let child = crate::no_console(&mut Command::new("powershell.exe"))
+            .args(["-NoProfile", "-NonInteractive", "-Command"])
+            .arg("Start-Sleep -Seconds 30")
+            .spawn();
+        #[cfg(not(windows))]
+        let child = Command::new("sleep").arg("30").spawn();
+        let Ok(child) = child else {
             return;
         };
         let (_tx, rx) = mpsc::channel();
@@ -1982,7 +2054,7 @@ impl AgentState {
 
     pub fn stop(&mut self) {
         self.unqueue();
-        self.held = None;
+        self.chose = None;
         self.fix_held = None;
         if self.deferred.take().is_some() {
             self.log.push(Entry::Error(tr("Stopped.").into()));
@@ -2180,7 +2252,7 @@ impl AgentState {
     ) -> Command {
         // Both roles inherit the CLI's defaults. Only an explicit choice
         // in Settings or the prompt should override the signed-in account.
-        let mut cmd = Command::new(program);
+        let mut cmd = Command::new(startable(&program));
         crate::no_console(&mut cmd);
         match self.kind {
             AgentKind::Claude => {
@@ -3356,7 +3428,7 @@ pub fn activity(tool: &str) -> &'static str {
         "break_into_columns" | "create_outlines" => tr("Breaking into parts"),
         "convert_trace" => tr("Convert to Stitches"),
         "get_path" | "get_stitches" => tr("Reading"),
-        "edit_path" | "narrow_to_satin" | "distort" => tr("Reshaping"),
+        "edit_path" | "narrow_to_satin" | "distort" | "make_redwork" | "make_filled_shape" => tr("Reshaping"),
         "edit_stitches" => tr("Edit Stitches"),
         "add_outline" => tr("Outlining"),
         "simplify_design" => tr("Simplifying"),
@@ -3436,30 +3508,15 @@ impl Studio {
         if !self.ed.planner.pending && !self.ed.dirty {
             let here = self.session.rec;
             if let Some(rec) = self.agent.fix_held.take() {
-                self.agent.held = None;
                 if rec == here && !self.ed.planner.failed {
                     self.fix_issues_with_agent(ctx);
                 }
-            } else if let Some((rec, notes)) = self.agent.held.take() {
-                let written = self.agent.set_aside.take();
+            } else if !self.agent.running() && let Some((rec, message)) = self.agent.held.take() {
                 if rec == here {
-                    self.agent_send_with(ctx, notes);
-                    if let Some(w) = written
-                        && self.agent.prompt.is_empty()
-                    {
-                        self.agent.prompt = w;
-                    }
+                    self.send_submitted(ctx, message, true);
                 } else {
-                    // (Held for a document that's no longer in front:
-                    // not sent, and restore any Agent panel draft set aside
-                    // on that tab so it isn't lost.)
-                    if let Some(w) = written
-                        && let Some(tab_i) = self.tab_of(rec)
-                        && let Some(tab) = self.tabs.list.get_mut(tab_i)
-                    {
-                        tab.chat.prompt = w;
-                    }
                     self.agent.chose = None;
+                    self.agent.restore_message(message);
                 }
             }
         }
@@ -3484,7 +3541,7 @@ impl Studio {
             }
         }
         let stopped = std::mem::take(&mut self.agent.stopped);
-        if stopped && self.review.queued == Some(self.session.rec) {
+        if stopped && self.review.queued_for(self.session.rec).is_some() {
             self.review.queued = None;
         }
         if self.take_attached() {
@@ -3563,9 +3620,9 @@ impl Studio {
     /// its stitches, to go when they're in: the agent isn't done yet.
     pub(crate) fn follow_up_waits(&self) -> bool {
         let here = self.session.rec;
-        self.agent.held.is_some_and(|(rec, _)| rec == here)
+        self.agent.held.as_ref().is_some_and(|(rec, _)| *rec == here)
             || self.agent.fix_held == Some(here)
-            || ((!self.agent.queued.is_empty() || self.review.queued == Some(here)) && !self.agent.running())
+            || ((!self.agent.queued.is_empty() || self.review.queued_for(here).is_some()) && !self.agent.running())
     }
 
     /// Whether an agent turn is running, finishing or about to start, so
@@ -3629,27 +3686,42 @@ impl Studio {
         }
     }
 
-    /// Its turn is over: what was written meanwhile goes now, as one
-    /// message (with the notes pinned for it, as a send would take them),
-    /// and anything being written in the box stays there. With the stitches
-    /// still being planned it stays queued until they're in: held in the box
-    /// instead (see `AgentState::held`), it would take in what's being typed.
+    /// Send a captured message while leaving the composer, including any
+    /// later attachments, entirely with the next draft.
+    fn send_submitted(&mut self, ctx: &egui::Context, message: Submitted, retry: bool) -> bool {
+        let draft = self.agent.take_message(None);
+        self.agent.prompt = message.text;
+        self.agent.attach = message.images;
+        self.send_captured(ctx, message.notes);
+        let sent = self.agent.running() || self.agent.held.is_some();
+        if sent || !retry {
+            self.agent.prompt = draft.text;
+            self.agent.attach = draft.images;
+        } else {
+            let mut failed = self.agent.take_message(None);
+            failed.append(draft);
+            self.agent.prompt = failed.text;
+            self.agent.attach = failed.images;
+        }
+        sent
+    }
+
+    /// A command, lesson question or canvas note has no panel attachments.
+    pub(crate) fn send_separate(&mut self, ctx: &egui::Context, text: String, notes: bool) -> bool {
+        let notes = notes.then(|| self.review.capture(self.session.rec));
+        self.send_submitted(ctx, Submitted { text, notes, ..Default::default() }, false)
+    }
+
+    pub(crate) fn send_captured_notes(&mut self, ctx: &egui::Context, notes: SentNotes) {
+        self.send_submitted(ctx, Submitted { notes: Some(notes), ..Default::default() }, false);
+    }
+
     fn send_queued(&mut self, ctx: &egui::Context) {
-        if self.agent.queued.is_empty() || self.agent.running() || self.ed.planner.pending {
+        if self.agent.queued.is_empty() || self.agent.running() || self.ed.planner.pending || self.agent.held.is_some() {
             return;
         }
-        let draft = std::mem::take(&mut self.agent.prompt);
-        self.agent.prompt = std::mem::take(&mut self.agent.queued).join("\n\n");
-        self.agent_send(ctx);
-        if self.agent.running() {
-            self.agent.prompt = draft;
-        } else {
-            // (It couldn't go: it's in the box to send again.)
-            if !draft.trim().is_empty() {
-                self.agent.prompt.push_str("\n\n");
-                self.agent.prompt.push_str(&draft);
-            }
-        }
+        let message = self.agent.take_queue();
+        self.send_submitted(ctx, message, true);
     }
 
     /// A queued message's Send Now: the turn running ends, and that
@@ -3665,10 +3737,13 @@ impl Studio {
         if k >= self.agent.queued.len() {
             return;
         }
-        let text = self.agent.queued.remove(k);
+        let mut message = self.agent.queued.remove(k);
+        if !notes {
+            message.notes = None;
+        }
         // (Waiting to start, not started: it just goes first.)
         if self.agent.deferred.is_some() {
-            self.agent.queued.insert(0, text);
+            self.agent.queued.insert(0, message);
             return;
         }
         let rest = std::mem::take(&mut self.agent.queued);
@@ -3676,19 +3751,10 @@ impl Studio {
             self.agent.interrupt();
             self.end_turn();
         }
-        let draft = std::mem::replace(&mut self.agent.prompt, text);
-        self.agent_send_with(ctx, notes);
-        if self.agent.running() {
-            self.agent.prompt = draft;
-        } else if self.agent.held.is_some() {
-            // Waiting for stitches: keep the panel's draft separate instead
-            // of concatenating it onto the held prompt.
-            self.agent.set_aside = Some(draft);
-        } else if !draft.trim().is_empty() {
-            // (It couldn't go: it's in the box to send again.)
-            self.agent.prompt.push_str("\n\n");
-            self.agent.prompt.push_str(&draft);
+        if let Some((_, waiting)) = self.agent.held.take() {
+            self.agent.queued.push(waiting);
         }
+        self.send_submitted(ctx, message, true);
         self.agent.queued.extend(rest);
     }
 
@@ -4005,14 +4071,8 @@ impl Studio {
         if !objects.is_empty() {
             self.set_selection(&objects);
         }
-        let draft = std::mem::replace(&mut self.agent.prompt, prompt);
         self.ask_agent();
-        // (On their own: notes pinned on the canvas wait for a message of
-        // the user's.)
-        self.agent_send_with(ctx, false);
-        // What was being written goes back in the box, sent or not (an
-        // agent that didn't start says so in the chat).
-        self.agent.prompt = draft;
+        self.send_separate(ctx, prompt, false);
     }
 
     /// Whether the agent can be asked about an issue: one is set up, and
@@ -4039,10 +4099,8 @@ impl Studio {
             "Fix this problem the studio found in the design (in its Issues list):\n\n{what}: {}\n\nChange only what it needs, and keep the design looking as it does. If it can't be fixed without making something else worse, leave it and say why.",
             issue.message
         );
-        let draft = std::mem::replace(&mut self.agent.prompt, prompt);
         self.ask_agent();
-        self.agent_send_with(ctx, false);
-        self.agent.prompt = draft;
+        self.send_separate(ctx, prompt, false);
     }
 
     /// Whether the Agent panel is out where you can use it.
@@ -4477,6 +4535,7 @@ impl Studio {
         let has_notes = self.review.pending(self.session.rec) > 0;
         let annotating = self.review.annotating;
         let mut annotate = false;
+        let mut attach_pick = false;
         let teaching = self.prefs.teaching;
         let mut teach = false;
         // Out of time, near enough: how long it has, and Keep Going.
@@ -4585,9 +4644,11 @@ impl Studio {
                 // The images going with it, each with a × to take it off.
                 if !a.attach.is_empty() {
                     let mut gone = None;
-                    ui.horizontal(|ui| {
-                        ui.add_space(space::S);
-                        ui.spacing_mut().item_spacing.x = space::S;
+                    // (In as many rows as they take: several can be chosen
+                    // at once.)
+                    let inset = egui::Margin { left: space::S as i8, ..egui::Margin::ZERO };
+                    egui::Frame::new().inner_margin(inset).show(ui, |ui| ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing = Vec2::splat(space::S);
                         for (k, path) in a.attach.iter().enumerate() {
                             let r = crate::attach::show(ui, path, crate::attach::THUMB);
                             let x = Rect::from_center_size(
@@ -4608,7 +4669,7 @@ impl Studio {
                                 gone = Some(k);
                             }
                         }
-                    });
+                    }));
                     if let Some(k) = gone {
                         // (The copy made to send goes with it.)
                         let gone = a.attach.remove(k);
@@ -4616,12 +4677,13 @@ impl Studio {
                     }
                     ui.add_space(space::XS);
                 }
+                // What's written has the panel's whole width, and the buttons a
+                // row of their own under it: beside it, each one took from
+                // the words, and there wasn't room for them all.
                 ui.horizontal(|ui| {
-                    let button_w = crate::review::BUTTON;
                     let button_h = crate::review::BUTTON;
                     ui.add_space(space::S);
-                    // (Room for Teach, Annotate and Send at the right.)
-                    let field_w = ui.available_width() - 3.0 * button_w - 3.0 * space::S;
+                    let field_w = ui.available_width() - space::S;
                     // (One hint, working or not, on one line, cut short in a
                     // narrow panel: one wrapped to two lines, and the box
                     // jumped when typed in. A multi-line field wraps its
@@ -4672,8 +4734,20 @@ impl Studio {
                     {
                         send = true;
                     }
-                    let ok = !a.prompt.trim().is_empty() || has_notes || !a.attach.is_empty();
-                    let running = a.running();
+                });
+                ui.add_space(space::XS);
+                ui.horizontal(|ui| {
+                    // (The first icon, not the button round it, under the
+                    // first letter.)
+                    ui.add_space(space::S - (crate::review::BUTTON - crate::review::ICON) / 2.0);
+                    // Images to go with the prompt (dropping them anywhere
+                    // on the panel, or pasting one, does the same).
+                    if crate::review::attach_button(ui)
+                        .on_hover_text(tr("Attach an image (or drop one anywhere on this panel, or paste one)"))
+                        .clicked()
+                    {
+                        attach_pick = true;
+                    }
                     // Teaching mode: shown how, not only done.
                     if crate::review::teach_button(ui, teaching)
                         .on_hover_text(tr("Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."))
@@ -4681,25 +4755,33 @@ impl Studio {
                     {
                         teach = true;
                     }
-                    // Beside Send: pin comments on the canvas.
+                    // Pin comments on the canvas.
                     if crate::review::annotate_button(ui, annotating)
                         .on_hover_text(tr("Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"))
                         .clicked()
                     {
                         annotate = true;
                     }
-                    if crate::review::send_button(ui, ok, running).clicked() {
-                        // (A Stop in the first moment of a run is the second
-                        // click of a Send, not a change of mind.)
-                        let just_sent = a
-                            .started
-                            .is_some_and(|t| t.elapsed() < Duration::from_millis(900));
-                        if running && !just_sent {
-                            a.stop();
-                        } else if !running {
-                            send = true;
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let loading = a.attaching.iter().any(|(rec, _)| *rec == self.session.rec);
+                        let ok = !loading && (!a.prompt.trim().is_empty() || has_notes || !a.attach.is_empty());
+                        if loading {
+                            ui.spinner();
                         }
-                    }
+                        let running = a.running();
+                        if crate::review::send_button(ui, ok, running).clicked() {
+                            // (A Stop in the first moment of a run is the second
+                            // click of a Send, not a change of mind.)
+                            let just_sent = a
+                                .started
+                                .is_some_and(|t| t.elapsed() < Duration::from_millis(900));
+                            if running && !just_sent {
+                                a.stop();
+                            } else if !running {
+                                send = true;
+                            }
+                        }
+                    });
                 });
             })
             .response
@@ -4736,6 +4818,12 @@ impl Studio {
         }
         if annotate {
             self.set_annotating(!annotating);
+        }
+        if attach_pick {
+            let req = crate::file_dialog::Request::open()
+                .filter(tr("Image"), &zigzag::trace::IMAGE_FORMATS)
+                .several();
+            self.file_dialog(req, crate::file_dialog::Then::AttachToAgent);
         }
         if teach {
             self.prefs.teaching = !teaching;
@@ -4782,11 +4870,14 @@ impl Studio {
     pub fn agent_send(&mut self, ctx: &egui::Context) {
         // What's queued is waiting for the stitches (see `send_queued`):
         // this goes with it, not ahead of it.
-        if self.ed.planner.pending && !self.agent.queued.is_empty() && !self.prompt_is_slash() {
-            self.agent.queue_prompt();
+        if self.agent.attaching.iter().any(|(rec, _)| *rec == self.session.rec) && !self.prompt_is_slash() {
             return;
         }
-        self.agent_send_with(ctx, true);
+        if (self.agent.held.is_some() || (self.ed.planner.pending && !self.agent.queued.is_empty())) && !self.prompt_is_slash() {
+            self.agent.queue_prompt(Some(self.review.capture(self.session.rec)));
+            return;
+        }
+        self.send_captured(ctx, Some(self.review.capture(self.session.rec)));
     }
 
     /// What's in the prompt box is a slash command: it runs here.
@@ -4819,19 +4910,7 @@ impl Studio {
         }
         self.agent.chose = Some(teach);
         let answer = if teach { tr("Teach me") } else { tr("Do it") };
-        let written = std::mem::replace(&mut self.agent.prompt, answer.to_string());
-        self.agent_send_with(ctx, false);
-        if self.agent.prompt.is_empty() {
-            // Sent.
-            self.agent.prompt = written;
-        } else if self.agent.held.is_some() {
-            // Waiting for the stitches: what they'd written waits too.
-            self.agent.set_aside = Some(written);
-        } else {
-            // Not sent (the agent is at work on another document): the
-            // card is still to answer, the box as they left it, and the
-            // next message is no one's choice.
-            self.agent.prompt = written;
+        if !self.send_separate(ctx, answer.to_string(), false) {
             self.agent.chose = None;
             if let Some(Entry::TeachOrDo { asked, .. }) = self.agent.log.get_mut(k) {
                 *asked = Asked::Open;
@@ -4845,9 +4924,8 @@ impl Studio {
         self.ed.selected_names()
     }
 
-    /// Send the prompt, with the canvas's notes or (`notes` false) on its
-    /// own, the notes left open for a later message.
-    pub(crate) fn agent_send_with(&mut self, ctx: &egui::Context, notes: bool) {
+    /// None leaves all canvas notes open for a later message.
+    fn send_captured(&mut self, ctx: &egui::Context, mut notes: Option<SentNotes>) {
         if !self.ai() {
             return;
         }
@@ -4856,7 +4934,13 @@ impl Studio {
             return;
         }
         let here = self.session.rec;
-        let has_notes = notes && self.review.pending(here) > 0;
+        // A separate, explicit Send Notes can go with the waiting message.
+        if let (Some(sent), Some(more)) = (&mut notes, self.review.queued_for(here)) && more.at > sent.at {
+            sent.clone_from(more);
+        }
+        let has_notes = notes.as_ref().is_some_and(|sent| {
+            self.review.live(here).any(|n| sent.text.contains_key(&n.id) && n.state == crate::review::NoteState::Open)
+        });
         // A slash command runs here (it isn't sent), even while the agent works.
         if self.prompt_is_slash() {
             let text = self.agent.prompt.clone();
@@ -4875,16 +4959,20 @@ impl Studio {
         }
         // Written while it works: it goes when the turn is done.
         if self.agent.running() {
-            self.agent.queue_prompt();
+            self.agent.queue_prompt(notes);
             return;
         }
         if self.agent.prompt.trim().is_empty() && !has_notes && self.agent.attach.is_empty() {
             return;
         }
-        // The stitches are still with the worker: the message stays in the
-        // box and goes when they're in (see `AgentState::held`).
+        // Capture the send before another keystroke or file can join it.
         if self.ed.planner.pending {
-            self.agent.held = Some((here, notes));
+            let message = self.agent.take_message(notes);
+            if self.agent.held.is_some() {
+                self.agent.queued.push(message);
+            } else {
+                self.agent.held = Some((here, message));
+            }
             self.say_waiting();
             return;
         }
@@ -4907,8 +4995,8 @@ impl Studio {
             self.prefs.teaching || lesson.is_some() || crate::teach::asks_to_be_taught(&self.agent.prompt)
         });
         let role = if teaching { Role::Teacher } else { Role::Work };
-        let (shown, mut extra) = if notes {
-            self.notes_for_prompt(role)
+        let (shown, mut extra) = if let Some(sent) = &notes {
+            self.submitted_notes(role, sent)
         } else {
             (Vec::new(), String::new())
         };
@@ -4998,8 +5086,8 @@ impl Studio {
         if self.agent.running() {
             self.review.chose = self.review.chose.take().filter(|(tab, _)| *tab != here);
             self.agent.turn_prompt = (!prompt.is_empty()).then(|| prompt.clone());
-            if notes {
-                self.begin_turn(prompt, start);
+            if let Some(sent) = &notes {
+                self.begin_with_notes(prompt, start, sent);
             } else {
                 self.begin_turn_without_notes(prompt, start);
             }
@@ -5021,7 +5109,7 @@ const QUEUED_SHOWN: usize = 3;
 /// back on the one under the pointer), divided by hairlines; the first
 /// few, then how many more. Beside the ×, a send arrow (Send Now): the
 /// row it's clicked on, if it is.
-fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<String>, p: &crate::theme::Pal) -> Option<usize> {
+fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::Pal) -> Option<usize> {
     const ROW_H: f32 = 30.0;
     const MORE_H: f32 = 26.0;
     const X: f32 = 16.0;
@@ -5052,7 +5140,12 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<String>, p: &crate::theme::Pal
     let mut gone = None;
     let mut now = None;
     let mut y = r.top() + space::XS;
-    for (k, text) in queued.iter().enumerate().take(shown) {
+    for (k, message) in queued.iter().enumerate().take(shown) {
+        let text = if message.images.is_empty() {
+            message.text.clone()
+        } else {
+            format!("📎 {}  {}", message.images.len(), message.text)
+        };
         let row = Rect::from_min_max(egui::pos2(left, y), egui::pos2(right, y + ROW_H));
         // A hairline between each and the one above it.
         if k > 0 {
@@ -6471,7 +6564,67 @@ mod tests {
         );
         assert!(a.attach.is_empty(), "sent with it");
         assert_eq!(a.log[1], Entry::Images(vec![kept.clone()]));
+        assert!(a.run.is_none(), "the developer's own Codex isn't started");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// An agent installed on this computer is never started by a test: it
+    /// would run on the developer's own sign-in. Not when it's on the PATH,
+    /// and not when a test says itself that it's there.
+    #[cfg(unix)] // (The installed agent here is a shell script.)
+    #[test]
+    fn a_test_never_starts_an_installed_agent() {
+        use crate::agent_setup::Step;
+        let _env = AGENT_ENV.lock().unwrap_or_else(|e| e.into_inner());
+        // Installed: outside the temporary folder, where a stand-in would be.
+        let built = std::env::current_exe().unwrap().parent().unwrap().canonicalize().unwrap();
+        if built.starts_with(std::env::temp_dir().canonicalize().unwrap()) {
+            return; // (ZigZag was built in there: nowhere to put one.)
+        }
+        let bin = built.join(format!("zz-installed-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zz-not-started-{}", std::process::id()));
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::create_dir_all(&dir).unwrap();
+        let ran = dir.join("ran");
+        let ctx = egui::Context::default();
+        for kind in AgentKind::ALL {
+            let program = bin.join(kind.program());
+            std::fs::write(&program, format!("#!/bin/sh\necho \"$0 $*\" >> '{}'\n", ran.display())).unwrap();
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+            // A link to it in the temporary folder is still that one.
+            let link = dir.join(kind.program());
+            std::os::unix::fs::symlink(&program, &link).unwrap();
+            assert!(!may_start(&program) && !may_start(&link) && !may_start(Path::new(kind.program())));
+            let mut a = AgentState {
+                kind,
+                path: Some(Some(bin.display().to_string())),
+                config: Some(dir.join("agent.json")),
+                ..Default::default()
+            };
+            a.found = std::array::from_fn(|_| Some(Some(program.clone())));
+            a.prompt = "make it blue".into();
+            a.send(Some("127.0.0.1:1".parse().unwrap()), &ctx);
+            let t = Instant::now();
+            while a.deferred.is_some() && t.elapsed() < Duration::from_secs(10) {
+                a.poll();
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert!(!a.running(), "{kind:?}");
+            assert_eq!(a.log.last(), Some(&Entry::Error(kind.not_installed_message(Os::CURRENT))));
+            // Nor to sign in, or to say which models it has.
+            a.setup.sign_in(kind, &program, None, &ctx);
+            while matches!(a.setup.step, Step::SigningIn(_)) && t.elapsed() < Duration::from_secs(10) {
+                a.setup.poll(&ctx);
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert!(matches!(a.setup.step, Step::Failed { install: false, .. }), "{kind:?}");
+            assert!(models::lookup(kind, &program, None, &dir).models.is_empty());
+        }
+        let started = std::fs::read_to_string(&ran).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(&bin);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(started, "", "started");
     }
 
     #[test]
@@ -6705,6 +6858,86 @@ mod tests {
         h.run_steps(2);
         assert_eq!(h.get_by_label("Prompt").rect().height(), empty);
         assert_eq!(h.state().agent.chrome_h, chrome);
+        h.state_mut().agent.stop();
+    }
+
+    /// What's written has the panel's whole width, the buttons a row under
+    /// it: nothing's cut off, in the narrowest panel either.
+    #[test]
+    fn the_prompt_has_the_panels_width_and_its_buttons_a_row_under_it() {
+        use crate::dock::PanelId;
+        use egui_kittest::kittest::Queryable;
+        for compact in [true, false] {
+            let mut h = studio();
+            crate::theme::install_look(&h.ctx);
+            h.state_mut().agent.config = None;
+            h.state_mut().prefs.compact = compact;
+            h.state_mut().dock.reveal(PanelId::Agent);
+            h.state_mut().agent.start_fake_run();
+            h.run_steps(4);
+            let hints: Vec<(String, bool)> = h
+                .output()
+                .shapes
+                .iter()
+                .filter_map(|s| match &s.shape {
+                    egui::Shape::Text(t) if t.galley.text().starts_with("Describe") => {
+                        Some((t.galley.text().to_string(), t.galley.elided))
+                    }
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(hints, [("Describe a design…".to_string(), false)], "compact {compact}");
+            let panel = h.get_by_label("Agent panel").rect();
+            let prompt = h.get_by_label("Prompt").rect();
+            assert!(prompt.width() > panel.width() - 50.0, "{prompt:?} in {panel:?}");
+            // In this order, on one row, within the lines round the box.
+            let (mut left, row) = (prompt.left() - 8.0, h.get_by_label("Attach Image").rect());
+            for name in ["Attach Image", "Teaching Mode", "Annotate", "Stop"] {
+                let r = h.get_by_label(name).rect();
+                assert!(r.top() >= prompt.bottom() && (r.top() - row.top()).abs() < 1.0, "{name}: {r:?} under {prompt:?}");
+                assert!(r.left() >= left && r.right() <= prompt.right() + 8.5, "{name}: {r:?} from {left}");
+                left = r.right();
+            }
+            h.state_mut().agent.stop();
+        }
+    }
+
+    #[test]
+    fn images_chosen_with_attach_go_with_the_prompt() {
+        use crate::dock::PanelId;
+        use egui_kittest::kittest::Queryable;
+        let mut h = studio();
+        h.state_mut().agent.config = None;
+        h.state_mut().dock.reveal(PanelId::Agent);
+        h.state_mut().agent.start_fake_run();
+        h.run_steps(3);
+        let rev = h.state().ed.doc.rev();
+        let logo = std::env::temp_dir().join(format!("zigzag-attach-{}.png", std::process::id()));
+        let red = vectorcraft_trace::Raster::new(8, 8, [200, 30, 40, 255].repeat(64)).unwrap();
+        std::fs::write(&logo, red.encode_png()).unwrap();
+        h.state_mut().files_chosen(crate::file_dialog::Then::AttachToAgent, vec![logo.clone(), logo.clone()], None);
+        h.run_steps(3);
+        assert_eq!(h.state().agent.attach.len(), 2, "{}", h.state().ws.status);
+        assert_eq!(h.state().ed.doc.rev(), rev, "the design is as it was");
+        // Each with a × to take it off, over the prompt.
+        assert_eq!(h.query_all_by_label("Remove Image").count(), 2);
+        h.query_all_by_label("Remove Image").next().unwrap().click();
+        h.run_steps(3);
+        assert_eq!(h.state().agent.attach.len(), 1);
+        // More than fit side by side: in rows, within the panel.
+        h.state_mut().prefs.compact = true;
+        h.state_mut().files_chosen(crate::file_dialog::Then::AttachToAgent, vec![logo.clone(); 8], None);
+        h.run_steps(4);
+        let prompt = h.get_by_label("Prompt").rect();
+        let all: Vec<_> = h.query_all_by_label("Remove Image").map(|r| r.rect()).collect();
+        assert_eq!(all.len(), 9);
+        for r in &all {
+            assert!(r.right() <= prompt.right() + 8.0 && r.bottom() <= prompt.top(), "{r:?}, {prompt:?}");
+        }
+        assert!(all[8].top() > all[0].bottom(), "in rows: {all:?}");
+        for f in std::mem::take(&mut h.state_mut().agent.attach).into_iter().chain([logo]) {
+            let _ = std::fs::remove_file(f);
+        }
         h.state_mut().agent.stop();
     }
 
@@ -7218,26 +7451,28 @@ mod tests {
         h.state_mut().agent_send(&ctx);
         h.run_steps(2);
         assert!(!h.state().agent.running(), "not yet");
-        assert_eq!(h.state().agent.prompt, "make a badge", "still in the box");
+        assert_eq!(h.state().agent.held.as_ref().unwrap().1.text, "make a badge");
+        assert!(h.state().agent.prompt.is_empty());
+        h.state_mut().agent.prompt = "new draft".into();
         assert_eq!(h.state().ed.replans, replans, "nothing planned here meanwhile");
         // The plan's in.
         h.state_mut().ed.planner.pending = false;
         h.run_steps(2);
         assert!(h.state().agent.running(), "sent");
-        assert!(h.state().agent.prompt.is_empty());
+        assert_eq!(h.state().agent.prompt, "new draft");
         h.state_mut().agent.stop();
         unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
     }
 
     #[test]
     fn what_waits_for_the_stitches_goes_with_its_own_chats_stop_only() {
-        let mut a = AgentState { held: Some((1, true)), fix_held: Some(1), ..Default::default() };
+        let mut a = AgentState { held: Some((1, "held".into())), fix_held: Some(1), ..Default::default() };
         // Another document's chat stopped: this one's message still waits.
         a.stop_parked(&mut Chat::default());
-        assert_eq!((a.held, a.fix_held), (Some((1, true)), Some(1)));
+        assert_eq!((&a.held, a.fix_held), (&Some((1, "held".into())), Some(1)));
         a.stop();
-        assert_eq!((a.held, a.fix_held), (None, None));
-        a.held = Some((1, false));
+        assert_eq!((&a.held, a.fix_held), (&None, None));
+        a.held = Some((1, "held".into()));
         a.new_chat();
         assert_eq!(a.held, None);
     }
@@ -7278,7 +7513,7 @@ mod tests {
         assert!(h.state().agent.running());
         send(&mut h, "in blue");
         send(&mut h, "and bigger");
-        assert_eq!(h.state().agent.queued, ["in blue", "and bigger"]);
+        assert_eq!(h.state().agent.queued.iter().map(|q| q.text.as_str()).collect::<Vec<_>>(), ["in blue", "and bigger"]);
         assert!(h.state().agent.prompt.is_empty());
         h.state_mut().agent.prompt = "half wri".into();
         let said = |h: &egui_kittest::Harness<'static, Studio>| -> Vec<String> {
@@ -7329,7 +7564,7 @@ mod tests {
         s.agent.kind = AgentKind::Claude;
         s.agent.config = None;
         s.mcp = Some(crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap());
-        s.agent.queued = queued.iter().map(|q| q.to_string()).collect();
+        s.agent.queued = queued.iter().map(|&q| q.into()).collect();
         s.agent.prompt = draft.into();
         s.agent.was_running = true;
         s.ed.planner.pending = true;
@@ -7353,6 +7588,68 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
         said(h)
+    }
+
+    #[test]
+    fn stopping_a_queued_image_restores_it_to_its_document() {
+        let mut a = AgentState::default();
+        a.prompt = "queued".into();
+        a.attach.push("first.png".into());
+        a.queue_prompt(Some(SentNotes::default()));
+        assert!(a.attach.is_empty());
+        let mut tab = Chat::default();
+        a.swap_chat(&mut tab);
+        a.attach.push("other.png".into());
+        a.swap_chat(&mut tab);
+        a.prompt = "draft".into();
+        a.attach.push("next.png".into());
+        a.stop();
+        assert_eq!(a.prompt, "queued\n\ndraft");
+        assert_eq!(a.attach, [PathBuf::from("first.png"), PathBuf::from("next.png")]);
+        assert_eq!(tab.attach, [PathBuf::from("other.png")]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn review029_queue_leaves_the_next_drafts_image_alone() {
+        let (env, mut h) = turn_ends_while_planning(&["message A"], "draft B");
+        let image = std::env::temp_dir().join(format!("review029-draft-{}.png", std::process::id()));
+        let red = vectorcraft_trace::Raster::new(8, 8, [200, 30, 40, 255].repeat(64)).unwrap();
+        std::fs::write(&image, red.encode_png()).unwrap();
+        h.state_mut().files_chosen(crate::file_dialog::Then::AttachToAgent, vec![image.clone()], None);
+        let attachments = h.state().agent.attach.clone();
+        assert_eq!(attachments.len(), 1);
+        h.state_mut().ed.planner.pending = false;
+        let actual = sent(&mut h, 1);
+        let logged = h.state().agent.log.iter()
+            .any(|e| matches!(e, Entry::Images(paths) if paths == &attachments));
+        let kept = h.state().agent.attach.clone();
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        for f in attachments.iter().chain([&image]) {
+            let _ = std::fs::remove_file(f);
+        }
+        drop(env);
+        assert_eq!(actual, ["message A"]);
+        assert_eq!(h.state().agent.prompt, "draft B");
+        assert!(!logged, "message A included draft B's image, {} attachments left", kept.len());
+        assert_eq!(kept, attachments);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn review029_send_now_leaves_subsequent_keystrokes_in_the_draft() {
+        let (env, mut h) = turn_ends_while_planning(&["message A"], "draft B");
+        let ctx = h.ctx.clone();
+        h.state_mut().send_queued_now(0, &ctx);
+        h.state_mut().agent.prompt.push_str("extra draft");
+        h.state_mut().ed.planner.pending = false;
+        let actual = sent(&mut h, 1);
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        drop(env);
+        assert_eq!(actual, ["message A"]);
+        assert!(h.state().agent.prompt.contains("extra draft"));
     }
 
     /// Its turn over while the stitches are still being planned, what was
@@ -7403,11 +7700,11 @@ mod tests {
         h.run_steps(3);
         h.state_mut().ed.planner.pending = false;
         assert_eq!(sent(&mut h, 1), ["in blue"]);
-        assert_eq!(h.state().agent.queued, ["now a moon"]);
+        assert_eq!(h.state().agent.queued.iter().map(|q| q.text.as_str()).collect::<Vec<_>>(), ["now a moon"]);
         assert_eq!(h.state().agent.prompt, "half a thought");
         assert_eq!(sent(&mut h, 2), ["in blue", "now a moon"]);
         assert_eq!(h.state().agent.prompt, "half a thought");
-        assert_eq!(h.state().agent.set_aside, None);
+        assert!(h.state().agent.held.is_none());
         h.state_mut().agent.stop();
         unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
     }
@@ -7428,6 +7725,69 @@ mod tests {
         unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn later_note_stays_out_of_a_held_prompt() {
+        let (_env, mut h) = turn_ends_while_planning(&[], "first message");
+        let ctx = h.ctx.clone();
+        h.state_mut().agent_send(&ctx);
+        assert!(h.state().agent.held.is_some());
+        pin(h.state_mut(), "private work in progress");
+        h.state_mut().review.editing = h.state().review.notes.last().map(|n| n.id);
+        h.state_mut().ed.planner.pending = false;
+        let messages = sent(&mut h, 1);
+        let leaked = h.state().agent.log.iter().any(|e| {
+            matches!(e, Entry::Notes(notes) if notes.iter().any(|s| s.contains("private work in progress")))
+        });
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        assert_eq!(messages, ["first message"]);
+        assert!(!leaked, "the earlier send included a comment still being typed");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn editing_a_note_after_send_keeps_the_new_revision_open() {
+        let (_env, mut h) = turn_ends_while_planning(&[], "first message");
+        let ctx = h.ctx.clone();
+        pin(h.state_mut(), "original");
+        h.state_mut().agent_send(&ctx);
+        h.state_mut().review.notes.last_mut().unwrap().text = "revision".into();
+        h.state_mut().ed.planner.pending = false;
+        let messages = sent(&mut h, 1);
+        let shown = h.state().agent.log.iter().find_map(|e| match e {
+            Entry::Notes(notes) => Some(notes.join(" ")),
+            _ => None,
+        });
+        let pending = h.state().review.pending(h.state().session.rec);
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        assert_eq!(messages, ["first message"]);
+        let shown = shown.unwrap();
+        assert!(shown.contains("original") && !shown.contains("revision"));
+        assert_eq!(pending, 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_panel_send_after_send_notes_uses_the_latest_submitted_revision() {
+        let (_env, mut h) = turn_ends_while_planning(&[], "first message");
+        let ctx = h.ctx.clone();
+        pin(h.state_mut(), "earlier");
+        h.state_mut().send_notes(&ctx);
+        h.state_mut().review.notes.last_mut().unwrap().text = "later".into();
+        h.state_mut().agent_send(&ctx);
+        h.state_mut().ed.planner.pending = false;
+        let messages = sent(&mut h, 1);
+        let sent_later = h.state().agent.log.iter().any(|e| {
+            matches!(e, Entry::Notes(notes) if notes.iter().any(|s| s.contains("later")))
+        });
+        h.state_mut().agent.stop();
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
+        assert_eq!(messages, ["first message"]);
+        assert!(sent_later);
+    }
+
     /// A comment pinned on the canvas, written and not sent yet.
     fn pin(s: &mut Studio, text: &str) {
         s.add_note(zigzag::geom::P::new(0.0, 0.0), None);
@@ -7446,6 +7806,7 @@ mod tests {
             let ctx = h.ctx.clone();
             let s = h.state_mut();
             pin(s, "rounder here");
+            s.agent.attach.push("next-draft.png".into());
             s.send_notes(&ctx);
             s.agent.prompt.push_str(more);
             h.run_steps(2);
@@ -7470,6 +7831,7 @@ mod tests {
             assert!(!s.agent.log.iter().any(|e| matches!(e, Entry::You(_))), "only the comment: {:?}", s.agent.log);
             assert_eq!(s.agent.prompt, format!("{draft}{more}"), "the draft stays");
             assert_eq!(s.review.queued, None);
+            assert_eq!(h.state().agent.attach, [PathBuf::from("next-draft.png")]);
             h.state_mut().agent.stop();
             unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
         }
@@ -7592,7 +7954,7 @@ mod tests {
             h.state_mut().agent.prompt = text.into();
             h.state_mut().agent_send(&ctx);
         }
-        assert_eq!(h.state().agent.queued, ["in blue", "and bigger"]);
+        assert_eq!(h.state().agent.queued.iter().map(|q| q.text.as_str()).collect::<Vec<_>>(), ["in blue", "and bigger"]);
         h.state_mut().agent.prompt = "half wri".into();
         h.run_steps(3);
         // The first row's arrow, under the pointer.
@@ -7616,7 +7978,7 @@ mod tests {
         };
         assert_eq!(said(&h), ["make a badge", "in blue"]);
         assert!(h.state().agent.running());
-        assert_eq!(h.state().agent.queued, ["and bigger"]);
+        assert_eq!(h.state().agent.queued.iter().map(|q| q.text.as_str()).collect::<Vec<_>>(), ["and bigger"]);
         assert_eq!(h.state().agent.prompt, "half wri", "the draft stays");
         assert!(
             h.state().agent.log.iter().any(|e| matches!(e, Entry::Info(t) if t.starts_with("Stopped to send"))),
@@ -8693,7 +9055,7 @@ mod tests {
             s.agent.log = vec![Entry::You("a star".into()), Entry::Done("ok".into())];
             if case == "comment" {
                 pin(s, "rounder here");
-                s.review.queued = Some(s.session.rec);
+                s.review.queued = Some((s.session.rec, s.review.capture(s.session.rec)));
             } else {
                 s.agent.queued = vec!["now a moon".into()];
             }

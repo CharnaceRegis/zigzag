@@ -264,10 +264,13 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "use_as_shape_around"
             | "add_background"
             | "unlink_shape"
+            | "add_basting_box"
             | "create_outlines"
             | "convert_trace"
             | "edit_path"
             | "narrow_to_satin"
+            | "make_redwork"
+            | "make_filled_shape"
             | "distort"
             | "edit_stitches"
             | "round_corners"
@@ -426,7 +429,7 @@ pub fn tool_specs() -> Value {
                     "short_stitches": { "type": ["boolean", "null"] },
                     "repeats": { "type": ["integer", "null"], "description": "Running stitch passes over the line, 1 to 9: 1 is a single run, 2 a double run (out and back), 3 a triple run (bolder). An even number ends back where it started." },
                     "color": { "type": ["string", "null"], "description": "Thread color #rrggbb, or null for the SVG's color." },
-                    "start": { "type": ["number", "null"], "description": "Where sewing starts: 0–1 along the object's outline (fills: the outer ring from its first point; lines: from their start). Null: the planner chooses." },
+                    "start": { "type": ["number", "null"], "description": "Where sewing starts: 0–1 along the object's outline (fills: the outer ring from its first point; lines: from their start). Redwork can start on any of its lines: 1–2 is along the second, 2–3 the third, and so on. Null: the planner chooses." },
                     "end": { "type": ["number", "null"], "description": "Where sewing ends, 0–1 along the outline (the thread goes on from there to the next object)." },
                     "trim_before": { "type": ["boolean", "null"], "description": "Cut before this object if a thread is running, overriding route_mm. False allows automatic planning, overriding an inherited request if needed; null clears the explicit setting." },
                     "trim": { "type": ["boolean", "null"], "description": "Cut the thread after this object even if the next one is close. (To do the opposite, never cut after it, see join.)" },
@@ -952,6 +955,8 @@ pub fn tool_specs() -> Value {
                     "x_mm": { "type": "number", "description": "Center x (mm from hoop center). Default 0." },
                     "y_mm": { "type": "number", "description": "Center y. Default 0." },
                     "remove_background": { "type": "boolean", "description": "Leave out white areas. Default true." },
+                    "fabric_color": { "type": "string", "description": "The color of the cloth it's sewn on: #rrggbb, or \"design\" for the color this design is previewed on. Every area of the picture in that color is left unsewn, inside the artwork too, so the cloth shows there (black parts of a logo on a black hat). Default none: every color is sewn." },
+                    "fabric_tolerance": { "type": "number", "description": "With fabric_color: how different a color may look from it and still be left out, 0–40 (CIEDE2000: 2 barely visible, 10 a shade off, 20 clearly different). Default 10." },
                     "threads": { "type": "string", "enum": thread_chart_ids(true), "description": "Snap colors to this thread chart (madeira: Madeira Polyneon 40; the others by maker and line). Default none." },
                     "palette": { "description": "Threads to keep to: \"design\" (the threads the design already uses) or a list of #rrggbb. A traced color near one (within palette_reach) becomes it, so the trace adds no thread change for it; the rest are new colors (snapped to `threads` if given).", "oneOf": [{ "type": "string", "enum": ["design"] }, { "type": "array", "items": { "type": "string" } }] },
                     "palette_reach": { "type": "number", "description": "How different a color may look from a palette thread and still become it (CIEDE2000: 2 barely visible, 10 a shade off, 20 clearly different). Default 10." },
@@ -1034,7 +1039,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "add_background",
-            "description": "Fill the hoop around the design (Object › Add Background): one new shape, the hoop's sewing field `edge_margin_mm` in from its edge, with every object on the hoop cut out of it with `gap_mm` of room round it. It's linked to them all: whatever's added, moved or changed, and the hoop too, it's drawn again. It's sewn first, as a Meander; give it any stitch type with set_object (contour_follow echo rings everything, for echo quilting; arcs cut off at the hoop's edge go along it, or with a Contour's join Cut are each tied off). One a design. It's left out of the design's size (Fit to Hoop, export sizes), and on the canvas it's picked only in Layers. set_object's background_margin_mm and around_gap_mm change it afterwards.",
+            "description": "Fill the hoop around the design (Object › Add Background): one new shape, the hoop's sewing field `edge_margin_mm` in from its edge, with every object on the hoop cut out of it with `gap_mm` of room round it. It's linked to them all: whatever's added, moved or changed, and the hoop too, it's drawn again. It's sewn first, as a Meander; give it any stitch type with set_object (contour_follow echo rings everything, for echo quilting; arcs cut off at the hoop's edge go along it, or with a Contour's join Cut are each tied off). One a design. It's left out of the design's size (Fit to Hoop, export sizes), and on the canvas a click on its border selects it. Use set_object on the Background for background_margin_mm and around_gap_mm, or on an individual sewn object for background_linked.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1057,14 +1062,20 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "unlink_shape",
-            "description": "Stop shapes made by add_shape_around or add_applique_around following the objects they're around (Object › Unlink Shape): they stay where they are, as ordinary shapes.",
+            "description": "Unlink a surround or Background. With sources, remove only those objects from its Linked row and return the remaining links by object index. A surround with no sources left becomes an ordinary shape. A Background still follows the hoop. Omit sources for Object › Unlink Shape, which removes the entire link.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "sources": { "description": "Optional objects to stop following, by index or name.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "minItems": 1, "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] },
                     "objects": { "description": "The shapes: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
                 },
                 "required": ["objects"]
             }
+        }),
+        json!({
+            "name": "add_basting_box",
+            "description": "Put a basting box around the design (Stitch › Add Basting Box): a rectangle of long running stitches, 5 mm outside everything that's sewn, that holds the fabric on its stabilizer (or an item floated on a hooped stabilizer, or a topping) and is pulled out afterwards. It's sewn before everything else, in the first object's thread, with a stop after it. In a tight hoop it goes nearer, down to 1 mm; it's refused if there's no room for that. Called again, it fits the box there is to the design as it is now, and keeps its thread, settings and place in the order. It's an ordinary running-stitch object: set_object changes its length_mm, color or stop, transform_objects its size, and delete_object takes it away. The answer's `gap_mm` is how far outside the design it is, and `refitted` whether there was one already.",
+            "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({
             "name": "measure_stitching",
@@ -1152,6 +1163,28 @@ pub fn tool_specs() -> Value {
                 "type": "object",
                 "properties": {
                     "objects": { "description": "The shapes to narrow: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
+                },
+                "required": ["objects"]
+            }
+        }),
+        json!({
+            "name": "make_filled_shape",
+            "description": "Object › Path › Make Filled Shape joins loose lines and arcs, closes their outlines and replaces them with filled objects. Gaps up to 3 mm are bridged. Nested outlines of the same thread make holes. Returns the new objects and lines_left. Separate pieces at machine stops first.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "objects": { "description": "One line or a list of lines by index or name.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
+                },
+                "required": ["objects"]
+            }
+        }),
+        json!({
+            "name": "make_redwork",
+            "description": "Object › Path › Make Redwork: a line drawing sewn in one piece of thread. The lines given (running stitch, or satin along a line) become one object for each thread, each line still a subpath as it was drawn, and are sewn as redwork: out along them and back over them, so every line is sewn exactly twice, with no trims, finishing where it began. Lines that touch or are within redwork_gap_mm of each other (1 mm unless set) are joined; a part further away than that is sewn as a piece of its own, with a trim between. set_object start_mm says where it begins. Lines with a stop, or something sewn between that they lie on, stay apart. For a drawing that's one object already, set_object redwork true does the same.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "objects": { "description": "The lines: a list of them (index or name), or one.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] }
                 },
                 "required": ["objects"]
             }
@@ -5942,7 +5975,11 @@ mod tests {
         };
         let read = names(&remote_specs(&all, Scope::Read));
         let edit = names(&remote_specs(&all, Scope::Edit));
-        assert_eq!((read.len(), edit.len()), (17, 63), "{read:?} {edit:?}");
+        assert_eq!((read.len(), edit.len()), (17, 66), "{read:?} {edit:?}");
+        assert!(!read.iter().any(|t| t == "make_filled_shape"));
+        assert!(edit.iter().any(|t| t == "make_filled_shape"));
+        assert!(remote_refuses(Scope::Read, "make_filled_shape").is_some());
+        assert!(remote_refuses(Scope::Edit, "make_filled_shape").is_none());
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
             "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",
@@ -6305,6 +6342,44 @@ mod tests {
             )
             .is_error
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn trace_image_leaves_the_fabrics_color_unsewn() {
+        let dir = std::env::temp_dir().join(format!("tl-tools-fabric-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let png = dir.join("hat.png");
+        // A red square with a hole in it, on black.
+        let img = vectorcraft_trace::Raster::from_fn(80, 80, |x, y| {
+            let within = |a, b| (a..b).contains(&x) && (a..b).contains(&y);
+            if within(10, 70) && !within(30, 50) { [200, 20, 30, 255] } else { [8, 8, 10, 255] }
+        });
+        std::fs::write(&png, img.encode_png()).unwrap();
+        let mut s = Studio::with_file(None, None);
+        let trace = |s: &mut Studio, more: Value| {
+            let mut args = json!({ "path": png.to_str().unwrap(), "width_mm": 60.0, "replace": true });
+            args.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            s.run_tool("trace_image", &args)
+        };
+        let colors = |r: ToolResult| ok(r)["colors"].as_array().unwrap().len();
+        // (Every color is sewn unless it's asked.)
+        assert_eq!(colors(trace(&mut s, json!({}))), 2);
+        assert_eq!(colors(trace(&mut s, json!({ "fabric_color": "#000000" }))), 1);
+        assert_eq!(colors(trace(&mut s, json!({ "fabric_color": "#000000", "fabric_tolerance": 0 }))), 2);
+        // The design's own: the color it's previewed on, which stays its own.
+        assert_eq!(colors(trace(&mut s, json!({ "fabric_color": "design" }))), 2);
+        s.ed.doc.settings.cloth = [0, 0, 0];
+        assert_eq!(colors(trace(&mut s, json!({ "fabric_color": "design" }))), 1);
+        assert_eq!(s.ed.doc.settings.cloth, [0, 0, 0]);
+        let r = trace(&mut s, json!({ "fabric_color": "black" }));
+        assert!(r.is_error && text(&r).contains("#rrggbb"), "{}", text(&r));
+        // Nothing left to sew: it says so, and the design's as it was.
+        let before = s.ed.doc.to_svg().unwrap();
+        std::fs::write(&png, vectorcraft_trace::Raster::from_fn(40, 40, |_, _| [0, 0, 0, 255]).encode_png()).unwrap();
+        let r = trace(&mut s, json!({ "fabric_color": "#000000" }));
+        assert!(r.is_error && text(&r).contains("nothing to sew"), "{}", text(&r));
+        assert_eq!(s.ed.doc.to_svg().unwrap(), before);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -6937,6 +7012,58 @@ mod tests {
         }
         let r = s.run_tool("set_object", &json!({ "object": "leaf", "direction_mm": [[0, 0]] }));
         assert!(r.is_error);
+    }
+
+    #[test]
+    fn agents_make_filled_shapes_from_selected_lines() {
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60">
+            <path id="first" d="M10 10 H50 V50" stroke="blue" fill="none"/>
+            <path id="second" d="M50 50 H10 V10" stroke="blue" fill="none"/></svg>"#;
+        let mut s = Studio::with_file(None, None);
+        ok(s.run_tool("add_svg", &json!({ "svg": svg, "replace": true })));
+        let r = ok(s.run_tool("make_filled_shape", &json!({ "objects": ["first", "second"] })));
+        assert_eq!(r["lines_left"], 0);
+        assert_eq!(r["objects"].as_array().unwrap().len(), 1);
+        assert_eq!(s.ed.doc.shapes.len(), 1);
+        assert_eq!(s.ed.doc.shapes[0].params.kind, Some(zigzag::params::Kind::Fill));
+        assert!(s.run_tool("make_filled_shape", &json!({ "objects": [0] })).is_error);
+    }
+
+    #[test]
+    fn agents_make_redwork_of_lines() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="50mm" viewBox="0 0 60 50">
+            <path id="stem" d="M30 45 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="left" d="M30 25 L15 15" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="right" d="M31.5 25 L45 15" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <rect id="pot" x="25" y="45" width="10" height="4" fill="#885533"/></svg>"##;
+        let mut s = Studio::with_file(None, None);
+        ok(s.run_tool("add_svg", &json!({ "svg": svg, "replace": true })));
+        assert!(s.run_tool("make_redwork", &json!({ "objects": "pot" })).is_error, "not a line");
+        let r = ok(s.run_tool("make_redwork", &json!({ "objects": ["stem", "left", "right"] })));
+        assert_eq!((r["lines"].as_u64(), r["objects"].as_array().map(Vec::len)), (Some(3), Some(1)));
+        let set = |s: &mut Studio, args: Value| ok(s.run_tool("set_object", &args));
+        let now = object(&mut s, "stem");
+        assert_eq!(now["settings"]["redwork"], true);
+        assert_eq!(now["settings"]["redwork_gap_mm"], 1.0);
+        let runs = |s: &Studio| s.ed.doc.plan().blocks.iter().find(|b| b.color[0] == 0xcc).unwrap().runs.len();
+        assert_eq!(runs(&s), 2, "one is 1.5 mm away");
+        set(&mut s, json!({ "object": "stem", "redwork_gap_mm": 2.0 }));
+        assert_eq!(runs(&s), 1);
+        // Where it starts, on the last of its lines, and as it's given back.
+        let end = s.ed.doc.shapes.iter().find(|x| x.params.is_redwork()).map(|x| match &x.geometry {
+            zigzag::svg::Geometry::Stroke { lines, .. } => *lines[2].0.last().unwrap(),
+            _ => panic!("lines"),
+        });
+        let end = end.unwrap();
+        set(&mut s, json!({ "object": "stem", "start_mm": [end.x / 10.0, end.y / 10.0] }));
+        let now = object(&mut s, "stem");
+        let start = now["settings"]["start"].as_f64().or(now["start"].as_f64()).expect("said");
+        assert!((2.0..3.0).contains(&start), "{start}");
+        set(&mut s, json!({ "object": "stem", "start": start }));
+        assert_eq!(object(&mut s, "stem")["start_mm"], now["start_mm"]);
+        set(&mut s, json!({ "object": "stem", "redwork": false, "repeats": 2 }));
+        let now = object(&mut s, "stem");
+        assert_eq!((&now["settings"]["redwork"], &now["settings"]["repeats"]), (&json!(false), &json!(2)));
     }
 
     #[test]

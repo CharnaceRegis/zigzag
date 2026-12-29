@@ -101,6 +101,8 @@ pub struct LayoutState {
     pub simplify_dialog: Option<crate::path_tools::SimplifyDialog>,
     /// A Distort & Transform window, when open.
     pub distort_dialog: Option<crate::distort::DistortDialog>,
+    /// The 3D Layers window, when open.
+    pub layers_dialog: Option<crate::pads::LayersDialog>,
     /// The Simplify Design window, when open.
     pub design_dialog: Option<crate::simplify::DesignDialog>,
     /// The Clean Up window, when open.
@@ -322,6 +324,15 @@ pub fn panel_transform(b: &Bounds, r: (i8, i8), at: P, w: f64, h: f64) -> Affine
 pub use zigzag::editor::selection::one_thing;
 #[allow(unused_imports)]
 pub use zigzag::editor::tools::layout::*;
+
+/// Native menus ask about the same selection on every sync. Cache misses
+/// as well as matches, including the case of many disjoint objects.
+#[derive(Default)]
+pub(crate) struct AroundMenu {
+    rev: u64,
+    selection: Vec<usize>,
+    edge: Option<usize>,
+}
 
 impl Studio {
     /// Open the groups that a document just opened would show in Layers as
@@ -812,6 +823,44 @@ impl Studio {
         }
     }
 
+    /// Object › Path › Make Redwork: the selected lines in one thread as one
+    /// object, sewn in one piece, each line twice.
+    pub fn make_redwork_selected(&mut self) {
+        let idx = self.subjects();
+        let (mut made, mut lines) = (Vec::new(), 0);
+        match self.structural(|d| {
+            (made, lines) = d.make_redwork(&idx)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                self.set_selection(&made);
+                self.ws.status = trn!("Made redwork of {n} line.", "Made redwork of {n} lines.", n = lines);
+            }
+            Err(e) => self.ws.status = tr!("Couldn't make redwork: {error}", error = format!("{e:#}")),
+        }
+    }
+
+    /// Object › Path › Make Filled Shape: the selected lines joined end to
+    /// end, closed and filled.
+    pub fn make_filled_shape_selected(&mut self) {
+        let idx = self.subjects();
+        let (mut made, mut left) = (Vec::new(), 0);
+        match self.structural(|d| {
+            (made, left) = d.make_filled_shape(&idx)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                self.set_selection(&made);
+                self.ws.status = trn!("Made {n} filled shape.", "Made {n} filled shapes.", n = made.len());
+                if left > 0 {
+                    self.ws.status.push(' ');
+                    self.ws.status += &trn!("Left {n} line as it was.", "Left {n} lines as they were.", n = left);
+                }
+            }
+            Err(e) => self.ws.status = tr!("Couldn't make a filled shape: {error}", error = format!("{e:#}")),
+        }
+    }
+
     /// The Merge Run Segments error window, with only OK / Enter / Escape
     /// to close it.
     pub fn merge_error_window(&mut self, ctx: &egui::Context) {
@@ -979,10 +1028,12 @@ impl Studio {
     }
 
     /// The satins selected that can have layers under them (Stitch › 3D
-    /// Layers): not those sewn as a fill, nor any with its stitches edited.
+    /// Layers…): not those sewn as a fill, nor any with its stitches edited.
     pub(crate) fn raisable(&self) -> Vec<usize> {
+        // (Said, or told not to say it.)
         let filled = |i: usize| {
-            self.ed.issues.iter().any(|x| x.shape == Some(i) && x.message.starts_with(zigzag::checks::SAID_FILLED))
+            let mut said = self.ed.issues.iter().chain(&self.ed.ignored);
+            said.any(|x| x.shape == Some(i) && x.message.starts_with(zigzag::checks::SAID_FILLED))
         };
         self.subjects()
             .into_iter()
@@ -995,30 +1046,6 @@ impl Studio {
                     && (!filled(i) || zigzag::design::satin_rails(s).iter().any(|r| r.is_ok()))
             })
             .collect()
-    }
-
-    /// Stitch › 3D Layers: two layers under each satin selected that has
-    /// none, or none under any when they all have some.
-    pub(crate) fn toggle_layers_3d(&mut self) {
-        let of = self.raisable();
-        if of.is_empty() {
-            return;
-        }
-        let on = of.iter().any(|&i| self.ed.doc.shapes[i].params.satin_pads() == 0);
-        let done = self.structural(|d| {
-            for &i in &of {
-                let p = &mut d.shapes[i].params;
-                p.pads = match p.satin_pads() {
-                    0 if on => Some(2),
-                    now if on => Some(now),
-                    _ => None,
-                };
-            }
-            Ok(())
-        });
-        if let Err(e) = done {
-            self.ws.status = format!("{e:#}");
-        }
     }
 
     /// Whether object `i` is a shape that can have an outline.
@@ -1372,7 +1399,7 @@ impl Studio {
         }) {
             Ok(()) => {
                 self.set_selection(&[new]);
-                self.ws.status = tr("Background added: select it in Layers.").to_string();
+                self.ws.status = tr("Background added: click its border to select it.").to_string();
             }
             Err(e) => {
                 self.ws.status = tr!("Couldn't add the background: {error}", error = format!("{e:#}"))
@@ -1380,15 +1407,19 @@ impl Studio {
         }
     }
 
-    /// Object › Use as Shape Around: of the selected objects, the shape
-    /// that holds the others, and the others (see `Document::edge_for`).
-    pub fn shape_around_edge(&self) -> Option<(usize, Vec<usize>)> {
-        let idx = self.subjects();
+    pub(crate) fn shape_around_edge(&self, idx: &[usize]) -> Option<usize> {
         if idx.len() < 2 {
             return None;
         }
-        let e = self.ed.doc.edge_for(&idx)?;
-        Some((e, idx.into_iter().filter(|&i| i != e).collect()))
+        let mut cached = self.around_menu.borrow_mut();
+        let rev = self.ed.doc.rev();
+        if cached.rev != rev || cached.selection != idx {
+            cached.edge = self.ed.doc.edge_for(idx);
+            cached.selection.clear();
+            cached.selection.extend_from_slice(idx);
+            cached.rev = rev;
+        }
+        cached.edge
     }
 
     /// The names of the objects the first of shapes `idx` that's linked
@@ -1412,7 +1443,7 @@ impl Studio {
     pub fn menu_label(&self, a: crate::commands::Action) -> Option<String> {
         match a {
             crate::commands::Action::UseAsShapeAround => {
-                let (e, _) = self.shape_around_edge()?;
+                let e = self.shape_around_edge(&self.subjects())?;
                 let name = self.ed.names.get(e).cloned().unwrap_or_default();
                 let name = name.strip_suffix(" (outline)").unwrap_or(&name).to_string();
                 (!name.is_empty()).then(|| tr!("Use “{shape}” as Shape Around", shape = name))
@@ -2593,6 +2624,24 @@ mod tests {
             snapped.abs() < 1e-3,
             "snapped to the hoop center: {snapped}"
         );
+
+        // Let go 0.7 mm short of the hoop's edge, where there's nothing else:
+        // it goes to the edge, and stays put when the hoop isn't drawn.
+        let edge = h.state().ed.doc.settings.hoop.0 * 5.0;
+        for (shown, right) in [(true, edge), (false, edge - 7.0)] {
+            h.state_mut().prefs.show_hoop = shown;
+            h.run_steps(1);
+            let b = h.state().selection_bounds();
+            let to = b.center() + P::new(edge - 7.0 - b.max.x, 0.0);
+            gesture(&mut h, None, b.center(), to, mods(false, false, true));
+            let at = h.state().selection_bounds().max.x;
+            assert!((at - right).abs() < 1e-3, "hoop shown {shown}: {at}, not {right}");
+            // (Back to the middle, for the next.)
+            let c = h.state().selection_bounds().center();
+            gesture(&mut h, None, c, P::new(0.0, c.y), mods(false, false, false));
+        }
+        h.state_mut().prefs.show_hoop = true;
+        h.run_steps(1);
 
         // With smart guides off, it lands where you let go.
         let b = h.state().selection_bounds();

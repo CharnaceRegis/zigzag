@@ -40,6 +40,7 @@ mod color_stops;
 mod column;
 mod stitch_edit;
 mod applique_steps;
+mod basting;
 mod curvature;
 mod density;
 mod dialog;
@@ -68,6 +69,7 @@ mod lettering;
 mod library;
 mod lights;
 mod link;
+mod linked_row;
 mod machine;
 mod machine_export;
 mod machines;
@@ -122,6 +124,7 @@ mod stitch_bar;
 mod swatches;
 mod shape_library;
 mod sync;
+mod tablet;
 mod tabs;
 mod taskbar;
 mod teach;
@@ -419,6 +422,7 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |cc| {
             up.store(true, std::sync::atomic::Ordering::SeqCst);
+            tablet::listen();
             Ok(Box::new(app::Studio::new(
                 cc, paths, select, mcp_port, inbox,
             )))
