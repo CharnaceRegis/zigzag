@@ -85,6 +85,50 @@ fn the_merge_row_shows_only_for_two_or_more_run_objects() {
     assert!(shown(vec!["a", "b"]));
 }
 
+/// The links are next to the counts and what the thread does is to the left
+/// of them, in Layers and in Sequence, with a Background and without.
+#[test]
+fn links_are_right_of_the_thread_marks_in_layers_and_sequence() {
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+        <rect id="one" x="5" y="5" width="15" height="15" fill="#c00000"/>
+        <rect id="two" x="35" y="5" width="15" height="15" fill="#00a000"/>
+    </svg>"##;
+    // Where the thread marks are: all in line, `linked` or not.
+    let marks = |around: Option<bool>, sequence: bool| -> f32 {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        let s = h.state_mut();
+        s.dock.active[PanelId::Objects.index()] = Some(if sequence { PanelId::Sequence } else { PanelId::Objects });
+        s.set_document(zigzag::document::Document::from_svg(svg, "test", None).unwrap());
+        match around {
+            Some(true) => s.add_background(),
+            Some(false) => {
+                s.set_selection(&[0]);
+                s.run_action(crate::commands::Action::AddShapeAround);
+            }
+            None => {}
+        }
+        h.run_steps(4);
+        let background = around == Some(true);
+        let xs: Vec<f32> = h
+            .query_all_by_label("After this object")
+            .map(|n| n.rect().right())
+            .collect();
+        assert!(xs.len() >= 2 && xs.iter().all(|x| (x - xs[0]).abs() < 0.1), "{xs:?}");
+        if background && !sequence {
+            let link = h.get_by_label("Unlink one from Background").rect();
+            assert!(link.left() >= xs[0] - 0.1, "{link:?} is right of the marks, {}", xs[0]);
+        }
+        xs[0]
+    };
+    for around in [Some(true), Some(false)] {
+        assert_eq!(marks(around, false), marks(around, true), "the same in both");
+    }
+    // (With nothing linked there's no room kept for it.)
+    assert!(marks(None, false) > marks(Some(false), false));
+}
+
 #[test]
 fn a_groups_link_and_a_selections_are_for_all_of_them() {
     let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">

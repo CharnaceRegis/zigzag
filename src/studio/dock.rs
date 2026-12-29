@@ -112,9 +112,12 @@ enum ObjRow {
     },
 }
 
-/// The room at a Layers row's right end for its link to the Background,
-/// when the design has one: a column of them, whatever's beside each.
+/// The room before a Layers or Sequence row's count for its link, when
+/// anything in the design is linked: a column of them, to the right of what
+/// the thread does.
 const LINK_W: f32 = 20.0;
+/// The line a row's marks (its scissors, its link) are drawn with.
+const MARK_LINE: f32 = 1.2;
 
 /// One stretch of a text's sewing that's in one letter: which glyph (its
 /// place in the text), what to call it, and how the thread leaves it.
@@ -3927,7 +3930,7 @@ impl Studio {
             false => None,
         };
         if let Some(ink) = ink {
-            icons::paint(ui.painter(), Rect::from_center_size(at, Vec2::splat(11.0)), Icon::Link, ink);
+            paint_link(ui.painter(), at, ink);
         }
         let clicked = !locked && button.clicked();
         // (A shape round other objects says here what it follows.)
@@ -4061,7 +4064,8 @@ impl Studio {
         // A row's link to it clicked: whose, and whether to link them.
         let mut change_link: Option<(Vec<usize>, bool)> = None;
         // Where the links are, from a row's right end: past the counts.
-        let link_room = if background.is_some() { LINK_W } else { 0.0 };
+        // (In both panels, on every row: the scissors stay in line.)
+        let link_room = if self.ed.doc.shapes.iter().any(|s| s.linked || s.background) { LINK_W } else { 0.0 };
         let toggle = ui.input(|i| i.modifiers.shift || i.modifiers.command);
         let mut clicked = None;
         let mut group_click: Option<Vec<usize>> = None;
@@ -4128,7 +4132,7 @@ impl Studio {
         let count_w = {
             let counts = self.ed.design.per_shape.iter().copied();
             // (With links beside them, a group's count is in it too.)
-            let most = if background.is_some() { counts.sum() } else { counts.max().unwrap_or(0) };
+            let most = if link_room > 0.0 { counts.sum() } else { counts.max().unwrap_or(0) };
             let wide: String = fmt_int(most)
                 .chars()
                 .map(|c| if c.is_ascii_digit() { '8' } else { c })
@@ -5170,8 +5174,8 @@ impl Studio {
                             let of = if selected { all_sel.iter().copied().collect() } else { vec![i] };
                             change_link = Some((of, on));
                         }
-                        name_right -= LINK_W;
                     }
+                    name_right -= link_room;
                     let mut after_bar: Option<AfterBar> = None;
                     // (Of several selected, any of whose rows this is: what's
                     // chosen here is for them all, as Hide and Lock are.)
@@ -5398,12 +5402,10 @@ impl Studio {
                     if follows {
                         // A shape put around a design follows it: what
                         // it's around, pointed at.
-                        let in_column = background.is_some();
-                        let at = if in_column { link_at(rect) } else { Pos2::new(name_right - 10.0, rect.center().y) };
-                        let lr = Rect::from_center_size(at, Vec2::splat(11.0));
-                        icons::paint(painter, lr, Icon::Link, if selected { fg } else { p.accent });
+                        let lr = Rect::from_center_size(link_at(rect), Vec2::splat(12.0));
+                        paint_link(painter, lr.center(), if selected { fg2 } else { p.accent });
                         let id = ui.scope_id().with(("link of", sequence, self.ed.doc.shapes[i].uid));
-                        let mark = ui.interact(lr.expand2(Vec2::new(4.0, (ROW - lr.height()) / 2.0)), id, Sense::hover());
+                        let mark = ui.interact(lr.expand2(Vec2::new(2.0, (ROW - lr.height()) / 2.0)), id, Sense::hover());
                         if mark.hovered() {
                             let names = self.linked_names(&[i]);
                             mark.on_hover_text(if names.is_empty() && self.ed.doc.shapes[i].background {
@@ -5415,9 +5417,6 @@ impl Studio {
                             } else {
                                 tr!("Follows {objects}", objects = names.join(", "))
                             });
-                        }
-                        if !in_column {
-                            name_right -= 20.0;
                         }
                     }
                     let name_rect = Rect::from_min_max(
@@ -9263,11 +9262,27 @@ pub(crate) enum Mark {
     Planned,
 }
 
+/// A row's link: two links of a chain round `at`, as big as the scissors
+/// ([`Mark::Trim`]) beside it and with the same line.
+fn paint_link(painter: &egui::Painter, at: Pos2, c: Color32) {
+    let along = Vec2::new(1.0, -1.0).normalized();
+    let across = along.rot90();
+    for middle in [-1.95, 1.95] {
+        let link = [1.0f32, -1.0].into_iter().flat_map(|end| {
+            (0..=10).map(move |k| {
+                let (y, x) = (std::f32::consts::PI * k as f32 / 10.0).sin_cos();
+                at + Vec2::new(middle, -middle) + (along * (1.8 + 2.1 * y) + across * (2.1 * x)) * end
+            })
+        });
+        painter.add(egui::Shape::closed_line(link.collect(), Stroke::new(MARK_LINE, c)));
+    }
+}
+
 /// Paint `mark` in the middle of `r`.
 pub(crate) fn paint_mark(painter: &egui::Painter, r: Rect, mark: Mark, c: Color32) {
     let b = Rect::from_center_size(r.center(), Vec2::splat(12.0));
     let at = |x: f32, y: f32| Pos2::new(b.left() + x * b.width(), b.top() + y * b.height());
-    let s = Stroke::new(1.2, c);
+    let s = Stroke::new(MARK_LINE, c);
     match mark {
         Mark::Trim => {
             painter.line_segment([at(0.3, 0.62), at(0.82, 0.08)], s);
