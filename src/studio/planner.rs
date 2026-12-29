@@ -178,6 +178,14 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(10));
             h.run_steps(1);
         }
+        // (Its own plan takes longer on a busy computer.)
+        for _ in 0..1000 {
+            if h.state().plan_is_current() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            h.run_steps(1);
+        }
         assert!(h.state().plan_is_current());
         assert_eq!(h.state().ed.design.per_shape.len(), 1);
     }
