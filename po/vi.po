@@ -1508,6 +1508,34 @@ msgid "Heart in Hand"
 msgstr "Trái tim trên tay"
 
 #: shapes/starter.json
+msgid "Broken Heart"
+msgstr "Trái tim tan vỡ"
+
+#: shapes/starter.json
+msgid "Heartbeat"
+msgstr "Nhịp tim"
+
+#: shapes/starter.json
+msgid "Shooting Star"
+msgstr "Sao băng"
+
+#: shapes/starter.json
+msgid "Thumbs Up"
+msgstr "Ngón cái giơ lên"
+
+#: shapes/starter.json
+msgid "Peace Sign"
+msgstr "Tay hòa bình"
+
+#: shapes/starter.json
+msgid "Hand"
+msgstr "Bàn tay"
+
+#: shapes/starter.json
+msgid "Swirl"
+msgstr "Xoắn ốc"
+
+#: shapes/starter.json
 msgid "Flower"
 msgstr "Hoa"
 
@@ -1660,6 +1688,38 @@ msgid "Campfire"
 msgstr "Lửa trại"
 
 #: shapes/starter.json
+msgid "Moon and Stars"
+msgstr "Trăng và sao"
+
+#: shapes/starter.json
+msgid "Moon and Cloud"
+msgstr "Trăng và mây"
+
+#: shapes/starter.json
+msgid "Rain Cloud"
+msgstr "Mây mưa"
+
+#: shapes/starter.json
+msgid "Storm Cloud"
+msgstr "Mây giông"
+
+#: shapes/starter.json
+msgid "Snow Cloud"
+msgstr "Mây tuyết"
+
+#: shapes/starter.json
+msgid "Sunrise"
+msgstr "Bình minh"
+
+#: shapes/starter.json
+msgid "Island"
+msgstr "Hòn đảo"
+
+#: shapes/starter.json
+msgid "Globe"
+msgstr "Địa cầu"
+
+#: shapes/starter.json
 msgid "Carrot"
 msgstr "Cà rốt"
 
@@ -1728,6 +1788,42 @@ msgid "Chef Hat"
 msgstr "Mũ đầu bếp"
 
 #: shapes/starter.json
+msgid "Bread"
+msgstr "Bánh mì"
+
+#: shapes/starter.json
+msgid "Popcorn"
+msgstr "Bỏng ngô"
+
+#: shapes/starter.json
+msgid "Rice Ball"
+msgstr "Cơm nắm"
+
+#: shapes/starter.json
+msgid "Martini"
+msgstr "Martini"
+
+#: shapes/starter.json
+msgid "Champagne"
+msgstr "Sâm panh"
+
+#: shapes/starter.json
+msgid "Soup Bowl"
+msgstr "Bát súp"
+
+#: shapes/starter.json
+msgid "Coffee Bean"
+msgstr "Hạt cà phê"
+
+#: shapes/starter.json
+msgid "Orange Slice"
+msgstr "Lát cam"
+
+#: shapes/starter.json
+msgid "Fork and Knife"
+msgstr "Dao và nĩa"
+
+#: shapes/starter.json
 msgid "Soccer Ball"
 msgstr "Bóng đá"
 
@@ -1772,6 +1868,78 @@ msgid "Medal"
 msgstr "Huy chương"
 
 #: shapes/starter.json
+msgid "Bowling Ball"
+msgstr "Bóng bowling"
+
+#: shapes/starter.json
+msgid "Golf Ball"
+msgstr "Bóng golf"
+
+#: shapes/starter.json
+msgid "Beach Ball"
+msgstr "Bóng bãi biển"
+
+#: shapes/starter.json
+msgid "Hockey Sticks"
+msgstr "Gậy khúc côn cầu"
+
+#: shapes/starter.json
+msgid "Racket"
+msgstr "Vợt"
+
+#: shapes/starter.json
+msgid "Table Tennis"
+msgstr "Bóng bàn"
+
+#: shapes/starter.json
+msgid "Boxing Glove"
+msgstr "Găng đấm bốc"
+
+#: shapes/starter.json
+msgid "Football Helmet"
+msgstr "Mũ bóng bầu dục"
+
+#: shapes/starter.json
+msgid "Cricket Bat"
+msgstr "Gậy cricket"
+
+#: shapes/starter.json
+msgid "Runner"
+msgstr "Người chạy"
+
+#: shapes/starter.json
+msgid "Skier"
+msgstr "Người trượt tuyết"
+
+#: shapes/starter.json
+msgid "Snowboarder"
+msgstr "Người trượt ván tuyết"
+
+#: shapes/starter.json
+msgid "Swimmer"
+msgstr "Người bơi"
+
+#: shapes/starter.json
+msgid "Cyclist"
+msgstr "Người đạp xe"
+
+#: shapes/starter.json
+msgid "Hiker"
+msgstr "Người đi bộ đường dài"
+
+#: shapes/starter.json
+msgid "Target"
+msgstr "Bia ngắm"
+
+#: shapes/starter.json
+msgid "Checkered Flag"
+msgstr "Cờ ca rô"
+
+#: shapes/starter.json
+msgid "Pennant"
+msgstr "Cờ đuôi nheo"
+
+#: shapes/starter.json
 msgid "Airplane"
 msgstr "Máy bay"
 
@@ -1806,6 +1974,38 @@ msgstr "Thuyền buồm"
 #: shapes/starter.json
 msgid "Rocket"
 msgstr "Tên lửa"
+
+#: shapes/starter.json
+msgid "Boat"
+msgstr "Thuyền"
+
+#: shapes/starter.json
+msgid "Bus"
+msgstr "Xe buýt"
+
+#: shapes/starter.json
+msgid "Police Car"
+msgstr "Xe cảnh sát"
+
+#: shapes/starter.json
+msgid "Fire Truck"
+msgstr "Xe cứu hỏa"
+
+#: shapes/starter.json
+msgid "Ambulance"
+msgstr "Xe cứu thương"
+
+#: shapes/starter.json
+msgid "Motorcycle"
+msgstr "Xe máy"
+
+#: shapes/starter.json
+msgid "Bulldozer"
+msgstr "Máy ủi"
+
+#: shapes/starter.json
+msgid "Paper Plane"
+msgstr "Máy bay giấy"
 
 #: shapes/starter.json
 msgid "Smiley"
@@ -1850,6 +2050,42 @@ msgstr "Chong chóng"
 #: shapes/starter.json
 msgid "Castle"
 msgstr "Lâu đài"
+
+#: shapes/starter.json
+msgid "Baby"
+msgstr "Em bé"
+
+#: shapes/starter.json
+msgid "Stroller"
+msgstr "Xe đẩy em bé"
+
+#: shapes/starter.json
+msgid "Wink"
+msgstr "Nháy mắt"
+
+#: shapes/starter.json
+msgid "Magic Wand"
+msgstr "Đũa thần"
+
+#: shapes/starter.json
+msgid "Disco Ball"
+msgstr "Quả cầu disco"
+
+#: shapes/starter.json
+msgid "Party Popper"
+msgstr "Pháo giấy"
+
+#: shapes/starter.json
+msgid "Treasure Chest"
+msgstr "Rương kho báu"
+
+#: shapes/starter.json
+msgid "Sword"
+msgstr "Thanh kiếm"
+
+#: shapes/starter.json
+msgid "Piggy Bank"
+msgstr "Heo đất"
 
 #: shapes/starter.json
 msgid "Scissors"
@@ -1900,8 +2136,164 @@ msgid "Music Notes"
 msgstr "Nốt nhạc đôi"
 
 #: shapes/starter.json
+msgid "Piano Keys"
+msgstr "Phím đàn piano"
+
+#: shapes/starter.json
+msgid "Vinyl Record"
+msgstr "Đĩa than"
+
+#: shapes/starter.json
+msgid "Binoculars"
+msgstr "Ống nhòm"
+
+#: shapes/starter.json
+msgid "Pencil"
+msgstr "Bút chì"
+
+#: shapes/starter.json
+msgid "Pen Nib"
+msgstr "Ngòi bút"
+
+#: shapes/starter.json
+msgid "Cowboy Hat"
+msgstr "Mũ cao bồi"
+
+#: shapes/starter.json
+msgid "Clothes"
+msgstr "Quần áo"
+
+#: shapes/starter.json
+msgid "T-Shirt"
+msgstr "Áo thun"
+
+#: shapes/starter.json
+msgid "Hoodie"
+msgstr "Áo hoodie"
+
+#: shapes/starter.json
+msgid "Pants"
+msgstr "Quần dài"
+
+#: shapes/starter.json
+msgid "Dress"
+msgstr "Váy"
+
+#: shapes/starter.json
+msgid "Sock"
+msgstr "Tất"
+
+#: shapes/starter.json
+msgid "Boot"
+msgstr "Ủng"
+
+#: shapes/starter.json
+msgid "High Heel"
+msgstr "Giày cao gót"
+
+#: shapes/starter.json
+msgid "Beanie"
+msgstr "Mũ len"
+
+#: shapes/starter.json
+msgid "Baseball Cap"
+msgstr "Mũ lưỡi trai"
+
+#: shapes/starter.json
+msgid "Sunglasses"
+msgstr "Kính râm"
+
+#: shapes/starter.json
+msgid "Handbag"
+msgstr "Túi xách"
+
+#: shapes/starter.json
+msgid "Backpack"
+msgstr "Ba lô"
+
+#: shapes/starter.json
+msgid "Watch"
+msgstr "Đồng hồ"
+
+#: shapes/starter.json
+msgid "Coat Hanger"
+msgstr "Móc áo"
+
+#: shapes/starter.json
 msgid "Hammer"
 msgstr "Búa"
+
+#: shapes/starter.json
+msgid "Work"
+msgstr "Công việc"
+
+#: shapes/starter.json
+msgid "Wrench"
+msgstr "Cờ lê"
+
+#: shapes/starter.json
+msgid "Screwdriver"
+msgstr "Tua vít"
+
+#: shapes/starter.json
+msgid "Shovel"
+msgstr "Xẻng"
+
+#: shapes/starter.json
+msgid "Axe"
+msgstr "Rìu"
+
+#: shapes/starter.json
+msgid "Toolbox"
+msgstr "Hộp dụng cụ"
+
+#: shapes/starter.json
+msgid "Gear"
+msgstr "Bánh răng"
+
+#: shapes/starter.json
+msgid "Hard Hat"
+msgstr "Mũ bảo hộ"
+
+#: shapes/starter.json
+msgid "Traffic Cone"
+msgstr "Cọc giao thông"
+
+#: shapes/starter.json
+msgid "Stethoscope"
+msgstr "Ống nghe"
+
+#: shapes/starter.json
+msgid "Tooth"
+msgstr "Răng"
+
+#: shapes/starter.json
+msgid "First Aid Kit"
+msgstr "Hộp sơ cứu"
+
+#: shapes/starter.json
+msgid "Microscope"
+msgstr "Kính hiển vi"
+
+#: shapes/starter.json
+msgid "Atom"
+msgstr "Nguyên tử"
+
+#: shapes/starter.json
+msgid "Graduation Cap"
+msgstr "Mũ tốt nghiệp"
+
+#: shapes/starter.json
+msgid "Books"
+msgstr "Chồng sách"
+
+#: shapes/starter.json
+msgid "Gavel"
+msgstr "Búa thẩm phán"
+
+#: shapes/starter.json
+msgid "Megaphone"
+msgstr "Loa phóng thanh"
 
 #: shapes/starter.json
 msgid "Balloon"
@@ -1944,10 +2336,6 @@ msgid "Windmill"
 msgstr "Cối xay gió"
 
 #: shapes/starter.json
-msgid "Cowboy Hat"
-msgstr "Mũ cao bồi"
-
-#: shapes/starter.json
 msgid "Key"
 msgstr "Chìa khóa"
 
@@ -1970,6 +2358,26 @@ msgstr "Hải đăng"
 #: shapes/starter.json
 msgid "Compass"
 msgstr "La bàn"
+
+#: shapes/starter.json
+msgid "Alarm Clock"
+msgstr "Đồng hồ báo thức"
+
+#: shapes/starter.json
+msgid "Eye"
+msgstr "Con mắt"
+
+#: shapes/starter.json
+msgid "Mailbox"
+msgstr "Hộp thư"
+
+#: shapes/starter.json
+msgid "Lifebuoy"
+msgstr "Phao cứu sinh"
+
+#: shapes/starter.json
+msgid "Compass Rose"
+msgstr "Hoa gió"
 
 #: shapes/starter.json
 msgid "Shield"

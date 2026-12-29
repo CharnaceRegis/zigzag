@@ -81,7 +81,7 @@ fn area(path: &BezPath) -> f64 {
 }
 
 /// How many shapes come with ZigZag, not counting the patterns.
-const SHAPES: usize = 150;
+const SHAPES: usize = 250;
 
 #[test]
 fn every_starter_can_be_a_shape_and_a_pattern() {
@@ -538,8 +538,8 @@ fn an_agent_places_keeps_and_changes_shapes() {
         assert!(s.run_tool("add_from_library", &bad).is_error, "{bad}");
     }
     ok(s.run_tool("save_to_library", &serde_json::json!({ "objects": ["Ball"], "folder": "Toys" })));
-    ok(s.run_tool("edit_library", &serde_json::json!({ "shape": "Ball", "name": "Globe", "folder": "Nature" })));
-    assert_eq!((&*mine(&s.shapes)[0].name, &*mine(&s.shapes)[0].folder), ("Globe", "Nature"));
+    ok(s.run_tool("edit_library", &serde_json::json!({ "shape": "Ball", "name": "Juggling Ball", "folder": "Nature" })));
+    assert_eq!((&*mine(&s.shapes)[0].name, &*mine(&s.shapes)[0].folder), ("Juggling Ball", "Nature"));
     assert!(s.run_tool("edit_library", &serde_json::json!({ "shape": "Heart", "name": "x" })).is_error);
 }
 
@@ -663,6 +663,15 @@ fn a_tile_is_used_from_the_keyboard() {
     h.key_press(egui::Key::Enter);
     h.run_steps(3);
     assert_eq!(h.state().ed.doc.shapes.len(), n + 1);
+}
+
+/// Six go in a row in a dock as wide as it is to begin with.
+#[test]
+fn six_tiles_go_across() {
+    let h = harness(false);
+    let l = &h.state().shapes;
+    let top = |k: usize| h.get_by_label(l.name(l.listed().0[k])).rect().top();
+    assert!((1..6).all(|k| top(k) == top(0)) && top(6) > top(0));
 }
 
 /// Solid lists only what can be filled, Outline the line drawings too (the

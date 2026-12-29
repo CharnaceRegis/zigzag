@@ -1508,6 +1508,34 @@ msgid "Heart in Hand"
 msgstr "손 위의 하트"
 
 #: shapes/starter.json
+msgid "Broken Heart"
+msgstr "깨진 하트"
+
+#: shapes/starter.json
+msgid "Heartbeat"
+msgstr "심장 박동"
+
+#: shapes/starter.json
+msgid "Shooting Star"
+msgstr "별똥별"
+
+#: shapes/starter.json
+msgid "Thumbs Up"
+msgstr "엄지척"
+
+#: shapes/starter.json
+msgid "Peace Sign"
+msgstr "브이 손"
+
+#: shapes/starter.json
+msgid "Hand"
+msgstr "손"
+
+#: shapes/starter.json
+msgid "Swirl"
+msgstr "나선"
+
+#: shapes/starter.json
 msgid "Flower"
 msgstr "꽃"
 
@@ -1660,6 +1688,38 @@ msgid "Campfire"
 msgstr "모닥불"
 
 #: shapes/starter.json
+msgid "Moon and Stars"
+msgstr "달과 별"
+
+#: shapes/starter.json
+msgid "Moon and Cloud"
+msgstr "달과 구름"
+
+#: shapes/starter.json
+msgid "Rain Cloud"
+msgstr "비구름"
+
+#: shapes/starter.json
+msgid "Storm Cloud"
+msgstr "먹구름"
+
+#: shapes/starter.json
+msgid "Snow Cloud"
+msgstr "눈구름"
+
+#: shapes/starter.json
+msgid "Sunrise"
+msgstr "일출"
+
+#: shapes/starter.json
+msgid "Island"
+msgstr "섬"
+
+#: shapes/starter.json
+msgid "Globe"
+msgstr "지구"
+
+#: shapes/starter.json
 msgid "Carrot"
 msgstr "당근"
 
@@ -1728,6 +1788,42 @@ msgid "Chef Hat"
 msgstr "요리사 모자"
 
 #: shapes/starter.json
+msgid "Bread"
+msgstr "빵"
+
+#: shapes/starter.json
+msgid "Popcorn"
+msgstr "팝콘"
+
+#: shapes/starter.json
+msgid "Rice Ball"
+msgstr "주먹밥"
+
+#: shapes/starter.json
+msgid "Martini"
+msgstr "마티니"
+
+#: shapes/starter.json
+msgid "Champagne"
+msgstr "샴페인"
+
+#: shapes/starter.json
+msgid "Soup Bowl"
+msgstr "수프 그릇"
+
+#: shapes/starter.json
+msgid "Coffee Bean"
+msgstr "커피콩"
+
+#: shapes/starter.json
+msgid "Orange Slice"
+msgstr "오렌지 조각"
+
+#: shapes/starter.json
+msgid "Fork and Knife"
+msgstr "포크와 나이프"
+
+#: shapes/starter.json
 msgid "Soccer Ball"
 msgstr "축구공"
 
@@ -1772,6 +1868,78 @@ msgid "Medal"
 msgstr "메달"
 
 #: shapes/starter.json
+msgid "Bowling Ball"
+msgstr "볼링공"
+
+#: shapes/starter.json
+msgid "Golf Ball"
+msgstr "골프공"
+
+#: shapes/starter.json
+msgid "Beach Ball"
+msgstr "비치볼"
+
+#: shapes/starter.json
+msgid "Hockey Sticks"
+msgstr "하키 스틱"
+
+#: shapes/starter.json
+msgid "Racket"
+msgstr "라켓"
+
+#: shapes/starter.json
+msgid "Table Tennis"
+msgstr "탁구"
+
+#: shapes/starter.json
+msgid "Boxing Glove"
+msgstr "권투 글러브"
+
+#: shapes/starter.json
+msgid "Football Helmet"
+msgstr "미식축구 헬멧"
+
+#: shapes/starter.json
+msgid "Cricket Bat"
+msgstr "크리켓 배트"
+
+#: shapes/starter.json
+msgid "Runner"
+msgstr "달리는 사람"
+
+#: shapes/starter.json
+msgid "Skier"
+msgstr "스키 타는 사람"
+
+#: shapes/starter.json
+msgid "Snowboarder"
+msgstr "스노보더"
+
+#: shapes/starter.json
+msgid "Swimmer"
+msgstr "수영하는 사람"
+
+#: shapes/starter.json
+msgid "Cyclist"
+msgstr "자전거 타는 사람"
+
+#: shapes/starter.json
+msgid "Hiker"
+msgstr "등산객"
+
+#: shapes/starter.json
+msgid "Target"
+msgstr "과녁"
+
+#: shapes/starter.json
+msgid "Checkered Flag"
+msgstr "체커기"
+
+#: shapes/starter.json
+msgid "Pennant"
+msgstr "페넌트"
+
+#: shapes/starter.json
 msgid "Airplane"
 msgstr "비행기"
 
@@ -1806,6 +1974,38 @@ msgstr "돛단배"
 #: shapes/starter.json
 msgid "Rocket"
 msgstr "로켓"
+
+#: shapes/starter.json
+msgid "Boat"
+msgstr "보트"
+
+#: shapes/starter.json
+msgid "Bus"
+msgstr "버스"
+
+#: shapes/starter.json
+msgid "Police Car"
+msgstr "경찰차"
+
+#: shapes/starter.json
+msgid "Fire Truck"
+msgstr "소방차"
+
+#: shapes/starter.json
+msgid "Ambulance"
+msgstr "구급차"
+
+#: shapes/starter.json
+msgid "Motorcycle"
+msgstr "오토바이"
+
+#: shapes/starter.json
+msgid "Bulldozer"
+msgstr "불도저"
+
+#: shapes/starter.json
+msgid "Paper Plane"
+msgstr "종이비행기"
 
 #: shapes/starter.json
 msgid "Smiley"
@@ -1850,6 +2050,42 @@ msgstr "바람개비"
 #: shapes/starter.json
 msgid "Castle"
 msgstr "성"
+
+#: shapes/starter.json
+msgid "Baby"
+msgstr "아기"
+
+#: shapes/starter.json
+msgid "Stroller"
+msgstr "유모차"
+
+#: shapes/starter.json
+msgid "Wink"
+msgstr "윙크"
+
+#: shapes/starter.json
+msgid "Magic Wand"
+msgstr "요술봉"
+
+#: shapes/starter.json
+msgid "Disco Ball"
+msgstr "디스코 볼"
+
+#: shapes/starter.json
+msgid "Party Popper"
+msgstr "파티 폭죽"
+
+#: shapes/starter.json
+msgid "Treasure Chest"
+msgstr "보물 상자"
+
+#: shapes/starter.json
+msgid "Sword"
+msgstr "검"
+
+#: shapes/starter.json
+msgid "Piggy Bank"
+msgstr "돼지 저금통"
 
 #: shapes/starter.json
 msgid "Scissors"
@@ -1900,8 +2136,164 @@ msgid "Music Notes"
 msgstr "이음 음표"
 
 #: shapes/starter.json
+msgid "Piano Keys"
+msgstr "피아노 건반"
+
+#: shapes/starter.json
+msgid "Vinyl Record"
+msgstr "레코드판"
+
+#: shapes/starter.json
+msgid "Binoculars"
+msgstr "쌍안경"
+
+#: shapes/starter.json
+msgid "Pencil"
+msgstr "연필"
+
+#: shapes/starter.json
+msgid "Pen Nib"
+msgstr "펜촉"
+
+#: shapes/starter.json
+msgid "Cowboy Hat"
+msgstr "카우보이모자"
+
+#: shapes/starter.json
+msgid "Clothes"
+msgstr "옷"
+
+#: shapes/starter.json
+msgid "T-Shirt"
+msgstr "티셔츠"
+
+#: shapes/starter.json
+msgid "Hoodie"
+msgstr "후드티"
+
+#: shapes/starter.json
+msgid "Pants"
+msgstr "바지"
+
+#: shapes/starter.json
+msgid "Dress"
+msgstr "원피스"
+
+#: shapes/starter.json
+msgid "Sock"
+msgstr "양말"
+
+#: shapes/starter.json
+msgid "Boot"
+msgstr "부츠"
+
+#: shapes/starter.json
+msgid "High Heel"
+msgstr "하이힐"
+
+#: shapes/starter.json
+msgid "Beanie"
+msgstr "비니"
+
+#: shapes/starter.json
+msgid "Baseball Cap"
+msgstr "야구 모자"
+
+#: shapes/starter.json
+msgid "Sunglasses"
+msgstr "선글라스"
+
+#: shapes/starter.json
+msgid "Handbag"
+msgstr "핸드백"
+
+#: shapes/starter.json
+msgid "Backpack"
+msgstr "배낭"
+
+#: shapes/starter.json
+msgid "Watch"
+msgstr "손목시계"
+
+#: shapes/starter.json
+msgid "Coat Hanger"
+msgstr "옷걸이"
+
+#: shapes/starter.json
 msgid "Hammer"
 msgstr "망치"
+
+#: shapes/starter.json
+msgid "Work"
+msgstr "일"
+
+#: shapes/starter.json
+msgid "Wrench"
+msgstr "렌치"
+
+#: shapes/starter.json
+msgid "Screwdriver"
+msgstr "드라이버"
+
+#: shapes/starter.json
+msgid "Shovel"
+msgstr "삽"
+
+#: shapes/starter.json
+msgid "Axe"
+msgstr "도끼"
+
+#: shapes/starter.json
+msgid "Toolbox"
+msgstr "공구함"
+
+#: shapes/starter.json
+msgid "Gear"
+msgstr "톱니바퀴"
+
+#: shapes/starter.json
+msgid "Hard Hat"
+msgstr "안전모"
+
+#: shapes/starter.json
+msgid "Traffic Cone"
+msgstr "교통콘"
+
+#: shapes/starter.json
+msgid "Stethoscope"
+msgstr "청진기"
+
+#: shapes/starter.json
+msgid "Tooth"
+msgstr "치아"
+
+#: shapes/starter.json
+msgid "First Aid Kit"
+msgstr "구급상자"
+
+#: shapes/starter.json
+msgid "Microscope"
+msgstr "현미경"
+
+#: shapes/starter.json
+msgid "Atom"
+msgstr "원자"
+
+#: shapes/starter.json
+msgid "Graduation Cap"
+msgstr "학사모"
+
+#: shapes/starter.json
+msgid "Books"
+msgstr "책 여러 권"
+
+#: shapes/starter.json
+msgid "Gavel"
+msgstr "의사봉"
+
+#: shapes/starter.json
+msgid "Megaphone"
+msgstr "확성기"
 
 #: shapes/starter.json
 msgid "Balloon"
@@ -1944,10 +2336,6 @@ msgid "Windmill"
 msgstr "풍차"
 
 #: shapes/starter.json
-msgid "Cowboy Hat"
-msgstr "카우보이모자"
-
-#: shapes/starter.json
 msgid "Key"
 msgstr "열쇠"
 
@@ -1970,6 +2358,26 @@ msgstr "등대"
 #: shapes/starter.json
 msgid "Compass"
 msgstr "나침반"
+
+#: shapes/starter.json
+msgid "Alarm Clock"
+msgstr "알람 시계"
+
+#: shapes/starter.json
+msgid "Eye"
+msgstr "눈"
+
+#: shapes/starter.json
+msgid "Mailbox"
+msgstr "우편함"
+
+#: shapes/starter.json
+msgid "Lifebuoy"
+msgstr "구명환"
+
+#: shapes/starter.json
+msgid "Compass Rose"
+msgstr "방위표"
 
 #: shapes/starter.json
 msgid "Shield"

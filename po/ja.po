@@ -1508,6 +1508,34 @@ msgid "Heart in Hand"
 msgstr "手とハート"
 
 #: shapes/starter.json
+msgid "Broken Heart"
+msgstr "割れたハート"
+
+#: shapes/starter.json
+msgid "Heartbeat"
+msgstr "心拍"
+
+#: shapes/starter.json
+msgid "Shooting Star"
+msgstr "流れ星"
+
+#: shapes/starter.json
+msgid "Thumbs Up"
+msgstr "いいね"
+
+#: shapes/starter.json
+msgid "Peace Sign"
+msgstr "ピースサイン"
+
+#: shapes/starter.json
+msgid "Hand"
+msgstr "手"
+
+#: shapes/starter.json
+msgid "Swirl"
+msgstr "らせん"
+
+#: shapes/starter.json
 msgid "Flower"
 msgstr "花"
 
@@ -1660,6 +1688,38 @@ msgid "Campfire"
 msgstr "キャンプファイヤー"
 
 #: shapes/starter.json
+msgid "Moon and Stars"
+msgstr "月と星"
+
+#: shapes/starter.json
+msgid "Moon and Cloud"
+msgstr "月と雲"
+
+#: shapes/starter.json
+msgid "Rain Cloud"
+msgstr "雨雲"
+
+#: shapes/starter.json
+msgid "Storm Cloud"
+msgstr "雷雲"
+
+#: shapes/starter.json
+msgid "Snow Cloud"
+msgstr "雪雲"
+
+#: shapes/starter.json
+msgid "Sunrise"
+msgstr "日の出"
+
+#: shapes/starter.json
+msgid "Island"
+msgstr "島"
+
+#: shapes/starter.json
+msgid "Globe"
+msgstr "地球"
+
+#: shapes/starter.json
 msgid "Carrot"
 msgstr "にんじん"
 
@@ -1728,6 +1788,42 @@ msgid "Chef Hat"
 msgstr "コック帽"
 
 #: shapes/starter.json
+msgid "Bread"
+msgstr "パン"
+
+#: shapes/starter.json
+msgid "Popcorn"
+msgstr "ポップコーン"
+
+#: shapes/starter.json
+msgid "Rice Ball"
+msgstr "おにぎり"
+
+#: shapes/starter.json
+msgid "Martini"
+msgstr "マティーニ"
+
+#: shapes/starter.json
+msgid "Champagne"
+msgstr "シャンパン"
+
+#: shapes/starter.json
+msgid "Soup Bowl"
+msgstr "スープボウル"
+
+#: shapes/starter.json
+msgid "Coffee Bean"
+msgstr "コーヒー豆"
+
+#: shapes/starter.json
+msgid "Orange Slice"
+msgstr "オレンジスライス"
+
+#: shapes/starter.json
+msgid "Fork and Knife"
+msgstr "フォークとナイフ"
+
+#: shapes/starter.json
 msgid "Soccer Ball"
 msgstr "サッカーボール"
 
@@ -1772,6 +1868,78 @@ msgid "Medal"
 msgstr "メダル"
 
 #: shapes/starter.json
+msgid "Bowling Ball"
+msgstr "ボウリングの球"
+
+#: shapes/starter.json
+msgid "Golf Ball"
+msgstr "ゴルフボール"
+
+#: shapes/starter.json
+msgid "Beach Ball"
+msgstr "ビーチボール"
+
+#: shapes/starter.json
+msgid "Hockey Sticks"
+msgstr "ホッケースティック"
+
+#: shapes/starter.json
+msgid "Racket"
+msgstr "ラケット"
+
+#: shapes/starter.json
+msgid "Table Tennis"
+msgstr "卓球"
+
+#: shapes/starter.json
+msgid "Boxing Glove"
+msgstr "ボクシンググローブ"
+
+#: shapes/starter.json
+msgid "Football Helmet"
+msgstr "アメフトのヘルメット"
+
+#: shapes/starter.json
+msgid "Cricket Bat"
+msgstr "クリケットバット"
+
+#: shapes/starter.json
+msgid "Runner"
+msgstr "ランナー"
+
+#: shapes/starter.json
+msgid "Skier"
+msgstr "スキーヤー"
+
+#: shapes/starter.json
+msgid "Snowboarder"
+msgstr "スノーボーダー"
+
+#: shapes/starter.json
+msgid "Swimmer"
+msgstr "スイマー"
+
+#: shapes/starter.json
+msgid "Cyclist"
+msgstr "サイクリスト"
+
+#: shapes/starter.json
+msgid "Hiker"
+msgstr "ハイカー"
+
+#: shapes/starter.json
+msgid "Target"
+msgstr "的"
+
+#: shapes/starter.json
+msgid "Checkered Flag"
+msgstr "チェッカーフラッグ"
+
+#: shapes/starter.json
+msgid "Pennant"
+msgstr "ペナント"
+
+#: shapes/starter.json
 msgid "Airplane"
 msgstr "飛行機"
 
@@ -1806,6 +1974,38 @@ msgstr "ヨット"
 #: shapes/starter.json
 msgid "Rocket"
 msgstr "ロケット"
+
+#: shapes/starter.json
+msgid "Boat"
+msgstr "ボート"
+
+#: shapes/starter.json
+msgid "Bus"
+msgstr "バス"
+
+#: shapes/starter.json
+msgid "Police Car"
+msgstr "パトカー"
+
+#: shapes/starter.json
+msgid "Fire Truck"
+msgstr "消防車"
+
+#: shapes/starter.json
+msgid "Ambulance"
+msgstr "救急車"
+
+#: shapes/starter.json
+msgid "Motorcycle"
+msgstr "バイク"
+
+#: shapes/starter.json
+msgid "Bulldozer"
+msgstr "ブルドーザー"
+
+#: shapes/starter.json
+msgid "Paper Plane"
+msgstr "紙飛行機"
 
 #: shapes/starter.json
 msgid "Smiley"
@@ -1850,6 +2050,42 @@ msgstr "風車(おもちゃ)"
 #: shapes/starter.json
 msgid "Castle"
 msgstr "城"
+
+#: shapes/starter.json
+msgid "Baby"
+msgstr "赤ちゃん"
+
+#: shapes/starter.json
+msgid "Stroller"
+msgstr "ベビーカー"
+
+#: shapes/starter.json
+msgid "Wink"
+msgstr "ウインク"
+
+#: shapes/starter.json
+msgid "Magic Wand"
+msgstr "魔法の杖"
+
+#: shapes/starter.json
+msgid "Disco Ball"
+msgstr "ミラーボール"
+
+#: shapes/starter.json
+msgid "Party Popper"
+msgstr "クラッカー"
+
+#: shapes/starter.json
+msgid "Treasure Chest"
+msgstr "宝箱"
+
+#: shapes/starter.json
+msgid "Sword"
+msgstr "剣"
+
+#: shapes/starter.json
+msgid "Piggy Bank"
+msgstr "貯金箱"
 
 #: shapes/starter.json
 msgid "Scissors"
@@ -1900,8 +2136,164 @@ msgid "Music Notes"
 msgstr "音符(連桁)"
 
 #: shapes/starter.json
+msgid "Piano Keys"
+msgstr "ピアノの鍵盤"
+
+#: shapes/starter.json
+msgid "Vinyl Record"
+msgstr "レコード"
+
+#: shapes/starter.json
+msgid "Binoculars"
+msgstr "双眼鏡"
+
+#: shapes/starter.json
+msgid "Pencil"
+msgstr "鉛筆"
+
+#: shapes/starter.json
+msgid "Pen Nib"
+msgstr "ペン先"
+
+#: shapes/starter.json
+msgid "Cowboy Hat"
+msgstr "カウボーイハット"
+
+#: shapes/starter.json
+msgid "Clothes"
+msgstr "服"
+
+#: shapes/starter.json
+msgid "T-Shirt"
+msgstr "Tシャツ"
+
+#: shapes/starter.json
+msgid "Hoodie"
+msgstr "パーカー"
+
+#: shapes/starter.json
+msgid "Pants"
+msgstr "ズボン"
+
+#: shapes/starter.json
+msgid "Dress"
+msgstr "ワンピース"
+
+#: shapes/starter.json
+msgid "Sock"
+msgstr "靴下"
+
+#: shapes/starter.json
+msgid "Boot"
+msgstr "ブーツ"
+
+#: shapes/starter.json
+msgid "High Heel"
+msgstr "ハイヒール"
+
+#: shapes/starter.json
+msgid "Beanie"
+msgstr "ニット帽"
+
+#: shapes/starter.json
+msgid "Baseball Cap"
+msgstr "野球帽"
+
+#: shapes/starter.json
+msgid "Sunglasses"
+msgstr "サングラス"
+
+#: shapes/starter.json
+msgid "Handbag"
+msgstr "ハンドバッグ"
+
+#: shapes/starter.json
+msgid "Backpack"
+msgstr "リュック"
+
+#: shapes/starter.json
+msgid "Watch"
+msgstr "腕時計"
+
+#: shapes/starter.json
+msgid "Coat Hanger"
+msgstr "ハンガー"
+
+#: shapes/starter.json
 msgid "Hammer"
 msgstr "ハンマー"
+
+#: shapes/starter.json
+msgid "Work"
+msgstr "仕事"
+
+#: shapes/starter.json
+msgid "Wrench"
+msgstr "レンチ"
+
+#: shapes/starter.json
+msgid "Screwdriver"
+msgstr "ドライバー"
+
+#: shapes/starter.json
+msgid "Shovel"
+msgstr "シャベル"
+
+#: shapes/starter.json
+msgid "Axe"
+msgstr "斧"
+
+#: shapes/starter.json
+msgid "Toolbox"
+msgstr "工具箱"
+
+#: shapes/starter.json
+msgid "Gear"
+msgstr "歯車"
+
+#: shapes/starter.json
+msgid "Hard Hat"
+msgstr "安全ヘルメット"
+
+#: shapes/starter.json
+msgid "Traffic Cone"
+msgstr "カラーコーン"
+
+#: shapes/starter.json
+msgid "Stethoscope"
+msgstr "聴診器"
+
+#: shapes/starter.json
+msgid "Tooth"
+msgstr "歯"
+
+#: shapes/starter.json
+msgid "First Aid Kit"
+msgstr "救急箱"
+
+#: shapes/starter.json
+msgid "Microscope"
+msgstr "顕微鏡"
+
+#: shapes/starter.json
+msgid "Atom"
+msgstr "原子"
+
+#: shapes/starter.json
+msgid "Graduation Cap"
+msgstr "卒業帽"
+
+#: shapes/starter.json
+msgid "Books"
+msgstr "積んだ本"
+
+#: shapes/starter.json
+msgid "Gavel"
+msgstr "木槌"
+
+#: shapes/starter.json
+msgid "Megaphone"
+msgstr "メガホン"
 
 #: shapes/starter.json
 msgid "Balloon"
@@ -1944,10 +2336,6 @@ msgid "Windmill"
 msgstr "風車"
 
 #: shapes/starter.json
-msgid "Cowboy Hat"
-msgstr "カウボーイハット"
-
-#: shapes/starter.json
 msgid "Key"
 msgstr "鍵"
 
@@ -1970,6 +2358,26 @@ msgstr "灯台"
 #: shapes/starter.json
 msgid "Compass"
 msgstr "コンパス"
+
+#: shapes/starter.json
+msgid "Alarm Clock"
+msgstr "目覚まし時計"
+
+#: shapes/starter.json
+msgid "Eye"
+msgstr "目"
+
+#: shapes/starter.json
+msgid "Mailbox"
+msgstr "郵便受け"
+
+#: shapes/starter.json
+msgid "Lifebuoy"
+msgstr "浮き輪"
+
+#: shapes/starter.json
+msgid "Compass Rose"
+msgstr "羅針図"
 
 #: shapes/starter.json
 msgid "Shield"

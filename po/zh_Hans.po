@@ -1508,6 +1508,34 @@ msgid "Heart in Hand"
 msgstr "手捧爱心"
 
 #: shapes/starter.json
+msgid "Broken Heart"
+msgstr "心碎"
+
+#: shapes/starter.json
+msgid "Heartbeat"
+msgstr "心跳"
+
+#: shapes/starter.json
+msgid "Shooting Star"
+msgstr "流星"
+
+#: shapes/starter.json
+msgid "Thumbs Up"
+msgstr "点赞"
+
+#: shapes/starter.json
+msgid "Peace Sign"
+msgstr "胜利手势"
+
+#: shapes/starter.json
+msgid "Hand"
+msgstr "手"
+
+#: shapes/starter.json
+msgid "Swirl"
+msgstr "螺旋"
+
+#: shapes/starter.json
 msgid "Flower"
 msgstr "花"
 
@@ -1660,6 +1688,38 @@ msgid "Campfire"
 msgstr "篝火"
 
 #: shapes/starter.json
+msgid "Moon and Stars"
+msgstr "月亮和星星"
+
+#: shapes/starter.json
+msgid "Moon and Cloud"
+msgstr "月亮和云"
+
+#: shapes/starter.json
+msgid "Rain Cloud"
+msgstr "雨云"
+
+#: shapes/starter.json
+msgid "Storm Cloud"
+msgstr "雷雨云"
+
+#: shapes/starter.json
+msgid "Snow Cloud"
+msgstr "雪云"
+
+#: shapes/starter.json
+msgid "Sunrise"
+msgstr "日出"
+
+#: shapes/starter.json
+msgid "Island"
+msgstr "岛屿"
+
+#: shapes/starter.json
+msgid "Globe"
+msgstr "地球"
+
+#: shapes/starter.json
 msgid "Carrot"
 msgstr "胡萝卜"
 
@@ -1728,6 +1788,42 @@ msgid "Chef Hat"
 msgstr "厨师帽"
 
 #: shapes/starter.json
+msgid "Bread"
+msgstr "面包"
+
+#: shapes/starter.json
+msgid "Popcorn"
+msgstr "爆米花"
+
+#: shapes/starter.json
+msgid "Rice Ball"
+msgstr "饭团"
+
+#: shapes/starter.json
+msgid "Martini"
+msgstr "马提尼"
+
+#: shapes/starter.json
+msgid "Champagne"
+msgstr "香槟"
+
+#: shapes/starter.json
+msgid "Soup Bowl"
+msgstr "汤碗"
+
+#: shapes/starter.json
+msgid "Coffee Bean"
+msgstr "咖啡豆"
+
+#: shapes/starter.json
+msgid "Orange Slice"
+msgstr "橙子片"
+
+#: shapes/starter.json
+msgid "Fork and Knife"
+msgstr "刀叉"
+
+#: shapes/starter.json
 msgid "Soccer Ball"
 msgstr "足球"
 
@@ -1772,6 +1868,78 @@ msgid "Medal"
 msgstr "奖牌"
 
 #: shapes/starter.json
+msgid "Bowling Ball"
+msgstr "保龄球"
+
+#: shapes/starter.json
+msgid "Golf Ball"
+msgstr "高尔夫球"
+
+#: shapes/starter.json
+msgid "Beach Ball"
+msgstr "沙滩球"
+
+#: shapes/starter.json
+msgid "Hockey Sticks"
+msgstr "曲棍球杆"
+
+#: shapes/starter.json
+msgid "Racket"
+msgstr "球拍"
+
+#: shapes/starter.json
+msgid "Table Tennis"
+msgstr "乒乓球"
+
+#: shapes/starter.json
+msgid "Boxing Glove"
+msgstr "拳击手套"
+
+#: shapes/starter.json
+msgid "Football Helmet"
+msgstr "橄榄球头盔"
+
+#: shapes/starter.json
+msgid "Cricket Bat"
+msgstr "板球棒"
+
+#: shapes/starter.json
+msgid "Runner"
+msgstr "跑步者"
+
+#: shapes/starter.json
+msgid "Skier"
+msgstr "滑雪者"
+
+#: shapes/starter.json
+msgid "Snowboarder"
+msgstr "单板滑雪者"
+
+#: shapes/starter.json
+msgid "Swimmer"
+msgstr "游泳者"
+
+#: shapes/starter.json
+msgid "Cyclist"
+msgstr "骑行者"
+
+#: shapes/starter.json
+msgid "Hiker"
+msgstr "徒步者"
+
+#: shapes/starter.json
+msgid "Target"
+msgstr "靶子"
+
+#: shapes/starter.json
+msgid "Checkered Flag"
+msgstr "方格旗"
+
+#: shapes/starter.json
+msgid "Pennant"
+msgstr "三角旗"
+
+#: shapes/starter.json
 msgid "Airplane"
 msgstr "飞机"
 
@@ -1806,6 +1974,38 @@ msgstr "帆船"
 #: shapes/starter.json
 msgid "Rocket"
 msgstr "火箭"
+
+#: shapes/starter.json
+msgid "Boat"
+msgstr "船"
+
+#: shapes/starter.json
+msgid "Bus"
+msgstr "公交车"
+
+#: shapes/starter.json
+msgid "Police Car"
+msgstr "警车"
+
+#: shapes/starter.json
+msgid "Fire Truck"
+msgstr "消防车"
+
+#: shapes/starter.json
+msgid "Ambulance"
+msgstr "救护车"
+
+#: shapes/starter.json
+msgid "Motorcycle"
+msgstr "摩托车"
+
+#: shapes/starter.json
+msgid "Bulldozer"
+msgstr "推土机"
+
+#: shapes/starter.json
+msgid "Paper Plane"
+msgstr "纸飞机"
 
 #: shapes/starter.json
 msgid "Smiley"
@@ -1850,6 +2050,42 @@ msgstr "纸风车"
 #: shapes/starter.json
 msgid "Castle"
 msgstr "城堡"
+
+#: shapes/starter.json
+msgid "Baby"
+msgstr "宝宝"
+
+#: shapes/starter.json
+msgid "Stroller"
+msgstr "婴儿车"
+
+#: shapes/starter.json
+msgid "Wink"
+msgstr "眨眼"
+
+#: shapes/starter.json
+msgid "Magic Wand"
+msgstr "魔法棒"
+
+#: shapes/starter.json
+msgid "Disco Ball"
+msgstr "迪斯科球"
+
+#: shapes/starter.json
+msgid "Party Popper"
+msgstr "礼花筒"
+
+#: shapes/starter.json
+msgid "Treasure Chest"
+msgstr "宝箱"
+
+#: shapes/starter.json
+msgid "Sword"
+msgstr "剑"
+
+#: shapes/starter.json
+msgid "Piggy Bank"
+msgstr "存钱罐"
 
 #: shapes/starter.json
 msgid "Scissors"
@@ -1900,8 +2136,164 @@ msgid "Music Notes"
 msgstr "双音符"
 
 #: shapes/starter.json
+msgid "Piano Keys"
+msgstr "钢琴键"
+
+#: shapes/starter.json
+msgid "Vinyl Record"
+msgstr "黑胶唱片"
+
+#: shapes/starter.json
+msgid "Binoculars"
+msgstr "双筒望远镜"
+
+#: shapes/starter.json
+msgid "Pencil"
+msgstr "铅笔"
+
+#: shapes/starter.json
+msgid "Pen Nib"
+msgstr "钢笔尖"
+
+#: shapes/starter.json
+msgid "Cowboy Hat"
+msgstr "牛仔帽"
+
+#: shapes/starter.json
+msgid "Clothes"
+msgstr "服装"
+
+#: shapes/starter.json
+msgid "T-Shirt"
+msgstr "T恤"
+
+#: shapes/starter.json
+msgid "Hoodie"
+msgstr "连帽衫"
+
+#: shapes/starter.json
+msgid "Pants"
+msgstr "裤子"
+
+#: shapes/starter.json
+msgid "Dress"
+msgstr "连衣裙"
+
+#: shapes/starter.json
+msgid "Sock"
+msgstr "袜子"
+
+#: shapes/starter.json
+msgid "Boot"
+msgstr "靴子"
+
+#: shapes/starter.json
+msgid "High Heel"
+msgstr "高跟鞋"
+
+#: shapes/starter.json
+msgid "Beanie"
+msgstr "毛线帽"
+
+#: shapes/starter.json
+msgid "Baseball Cap"
+msgstr "棒球帽"
+
+#: shapes/starter.json
+msgid "Sunglasses"
+msgstr "太阳镜"
+
+#: shapes/starter.json
+msgid "Handbag"
+msgstr "手提包"
+
+#: shapes/starter.json
+msgid "Backpack"
+msgstr "背包"
+
+#: shapes/starter.json
+msgid "Watch"
+msgstr "手表"
+
+#: shapes/starter.json
+msgid "Coat Hanger"
+msgstr "衣架"
+
+#: shapes/starter.json
 msgid "Hammer"
 msgstr "锤子"
+
+#: shapes/starter.json
+msgid "Work"
+msgstr "工作"
+
+#: shapes/starter.json
+msgid "Wrench"
+msgstr "扳手"
+
+#: shapes/starter.json
+msgid "Screwdriver"
+msgstr "螺丝刀"
+
+#: shapes/starter.json
+msgid "Shovel"
+msgstr "铲子"
+
+#: shapes/starter.json
+msgid "Axe"
+msgstr "斧头"
+
+#: shapes/starter.json
+msgid "Toolbox"
+msgstr "工具箱"
+
+#: shapes/starter.json
+msgid "Gear"
+msgstr "齿轮"
+
+#: shapes/starter.json
+msgid "Hard Hat"
+msgstr "安全帽"
+
+#: shapes/starter.json
+msgid "Traffic Cone"
+msgstr "交通锥"
+
+#: shapes/starter.json
+msgid "Stethoscope"
+msgstr "听诊器"
+
+#: shapes/starter.json
+msgid "Tooth"
+msgstr "牙齿"
+
+#: shapes/starter.json
+msgid "First Aid Kit"
+msgstr "急救箱"
+
+#: shapes/starter.json
+msgid "Microscope"
+msgstr "显微镜"
+
+#: shapes/starter.json
+msgid "Atom"
+msgstr "原子"
+
+#: shapes/starter.json
+msgid "Graduation Cap"
+msgstr "学士帽"
+
+#: shapes/starter.json
+msgid "Books"
+msgstr "书籍"
+
+#: shapes/starter.json
+msgid "Gavel"
+msgstr "法槌"
+
+#: shapes/starter.json
+msgid "Megaphone"
+msgstr "扩音器"
 
 #: shapes/starter.json
 msgid "Balloon"
@@ -1944,10 +2336,6 @@ msgid "Windmill"
 msgstr "风车"
 
 #: shapes/starter.json
-msgid "Cowboy Hat"
-msgstr "牛仔帽"
-
-#: shapes/starter.json
 msgid "Key"
 msgstr "钥匙"
 
@@ -1970,6 +2358,26 @@ msgstr "灯塔"
 #: shapes/starter.json
 msgid "Compass"
 msgstr "指南针"
+
+#: shapes/starter.json
+msgid "Alarm Clock"
+msgstr "闹钟"
+
+#: shapes/starter.json
+msgid "Eye"
+msgstr "眼睛"
+
+#: shapes/starter.json
+msgid "Mailbox"
+msgstr "邮箱"
+
+#: shapes/starter.json
+msgid "Lifebuoy"
+msgstr "救生圈"
+
+#: shapes/starter.json
+msgid "Compass Rose"
+msgstr "罗盘花"
 
 #: shapes/starter.json
 msgid "Shield"

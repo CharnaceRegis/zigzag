@@ -1508,6 +1508,34 @@ msgid "Heart in Hand"
 msgstr "হাতে হৃদয়"
 
 #: shapes/starter.json
+msgid "Broken Heart"
+msgstr "ভাঙা হৃদয়"
+
+#: shapes/starter.json
+msgid "Heartbeat"
+msgstr "হৃৎস্পন্দন"
+
+#: shapes/starter.json
+msgid "Shooting Star"
+msgstr "উল্কা"
+
+#: shapes/starter.json
+msgid "Thumbs Up"
+msgstr "থাম্বস আপ"
+
+#: shapes/starter.json
+msgid "Peace Sign"
+msgstr "শান্তির চিহ্ন"
+
+#: shapes/starter.json
+msgid "Hand"
+msgstr "হাত"
+
+#: shapes/starter.json
+msgid "Swirl"
+msgstr "সর্পিল"
+
+#: shapes/starter.json
 msgid "Flower"
 msgstr "ফুল"
 
@@ -1660,6 +1688,38 @@ msgid "Campfire"
 msgstr "ক্যাম্পফায়ার"
 
 #: shapes/starter.json
+msgid "Moon and Stars"
+msgstr "চাঁদ ও তারা"
+
+#: shapes/starter.json
+msgid "Moon and Cloud"
+msgstr "চাঁদ ও মেঘ"
+
+#: shapes/starter.json
+msgid "Rain Cloud"
+msgstr "বৃষ্টির মেঘ"
+
+#: shapes/starter.json
+msgid "Storm Cloud"
+msgstr "ঝড়ের মেঘ"
+
+#: shapes/starter.json
+msgid "Snow Cloud"
+msgstr "তুষারের মেঘ"
+
+#: shapes/starter.json
+msgid "Sunrise"
+msgstr "সূর্যোদয়"
+
+#: shapes/starter.json
+msgid "Island"
+msgstr "দ্বীপ"
+
+#: shapes/starter.json
+msgid "Globe"
+msgstr "ভূগোলক"
+
+#: shapes/starter.json
 msgid "Carrot"
 msgstr "গাজর"
 
@@ -1728,6 +1788,42 @@ msgid "Chef Hat"
 msgstr "শেফের টুপি"
 
 #: shapes/starter.json
+msgid "Bread"
+msgstr "পাউরুটি"
+
+#: shapes/starter.json
+msgid "Popcorn"
+msgstr "পপকর্ন"
+
+#: shapes/starter.json
+msgid "Rice Ball"
+msgstr "ভাতের বল"
+
+#: shapes/starter.json
+msgid "Martini"
+msgstr "মার্টিনি"
+
+#: shapes/starter.json
+msgid "Champagne"
+msgstr "শ্যাম্পেন"
+
+#: shapes/starter.json
+msgid "Soup Bowl"
+msgstr "স্যুপের বাটি"
+
+#: shapes/starter.json
+msgid "Coffee Bean"
+msgstr "কফির দানা"
+
+#: shapes/starter.json
+msgid "Orange Slice"
+msgstr "কমলার ফালি"
+
+#: shapes/starter.json
+msgid "Fork and Knife"
+msgstr "কাঁটাচামচ ও ছুরি"
+
+#: shapes/starter.json
 msgid "Soccer Ball"
 msgstr "ফুটবল"
 
@@ -1772,6 +1868,78 @@ msgid "Medal"
 msgstr "পদক"
 
 #: shapes/starter.json
+msgid "Bowling Ball"
+msgstr "বোলিং বল"
+
+#: shapes/starter.json
+msgid "Golf Ball"
+msgstr "গলফ বল"
+
+#: shapes/starter.json
+msgid "Beach Ball"
+msgstr "বিচ বল"
+
+#: shapes/starter.json
+msgid "Hockey Sticks"
+msgstr "হকি স্টিক"
+
+#: shapes/starter.json
+msgid "Racket"
+msgstr "রাকেট"
+
+#: shapes/starter.json
+msgid "Table Tennis"
+msgstr "টেবিল টেনিস"
+
+#: shapes/starter.json
+msgid "Boxing Glove"
+msgstr "বক্সিং গ্লাভস"
+
+#: shapes/starter.json
+msgid "Football Helmet"
+msgstr "ফুটবল হেলমেট"
+
+#: shapes/starter.json
+msgid "Cricket Bat"
+msgstr "ক্রিকেট ব্যাট"
+
+#: shapes/starter.json
+msgid "Runner"
+msgstr "দৌড়বিদ"
+
+#: shapes/starter.json
+msgid "Skier"
+msgstr "স্কিয়ার"
+
+#: shapes/starter.json
+msgid "Snowboarder"
+msgstr "স্নোবোর্ডার"
+
+#: shapes/starter.json
+msgid "Swimmer"
+msgstr "সাঁতারু"
+
+#: shapes/starter.json
+msgid "Cyclist"
+msgstr "সাইকেল আরোহী"
+
+#: shapes/starter.json
+msgid "Hiker"
+msgstr "পদযাত্রী"
+
+#: shapes/starter.json
+msgid "Target"
+msgstr "লক্ষ্য"
+
+#: shapes/starter.json
+msgid "Checkered Flag"
+msgstr "চেকার্ড পতাকা"
+
+#: shapes/starter.json
+msgid "Pennant"
+msgstr "তিনকোনা পতাকা"
+
+#: shapes/starter.json
 msgid "Airplane"
 msgstr "বিমান"
 
@@ -1806,6 +1974,38 @@ msgstr "পালতোলা নৌকা"
 #: shapes/starter.json
 msgid "Rocket"
 msgstr "রকেট"
+
+#: shapes/starter.json
+msgid "Boat"
+msgstr "নৌকা"
+
+#: shapes/starter.json
+msgid "Bus"
+msgstr "বাস"
+
+#: shapes/starter.json
+msgid "Police Car"
+msgstr "পুলিশের গাড়ি"
+
+#: shapes/starter.json
+msgid "Fire Truck"
+msgstr "দমকলের গাড়ি"
+
+#: shapes/starter.json
+msgid "Ambulance"
+msgstr "অ্যাম্বুলেন্স"
+
+#: shapes/starter.json
+msgid "Motorcycle"
+msgstr "মোটরসাইকেল"
+
+#: shapes/starter.json
+msgid "Bulldozer"
+msgstr "বুলডোজার"
+
+#: shapes/starter.json
+msgid "Paper Plane"
+msgstr "কাগজের বিমান"
 
 #: shapes/starter.json
 msgid "Smiley"
@@ -1850,6 +2050,42 @@ msgstr "চরকি"
 #: shapes/starter.json
 msgid "Castle"
 msgstr "দুর্গ"
+
+#: shapes/starter.json
+msgid "Baby"
+msgstr "শিশু"
+
+#: shapes/starter.json
+msgid "Stroller"
+msgstr "বাচ্চার গাড়ি"
+
+#: shapes/starter.json
+msgid "Wink"
+msgstr "চোখ টেপা"
+
+#: shapes/starter.json
+msgid "Magic Wand"
+msgstr "জাদুর কাঠি"
+
+#: shapes/starter.json
+msgid "Disco Ball"
+msgstr "ডিস্কো বল"
+
+#: shapes/starter.json
+msgid "Party Popper"
+msgstr "পার্টি পপার"
+
+#: shapes/starter.json
+msgid "Treasure Chest"
+msgstr "গুপ্তধনের সিন্দুক"
+
+#: shapes/starter.json
+msgid "Sword"
+msgstr "তলোয়ার"
+
+#: shapes/starter.json
+msgid "Piggy Bank"
+msgstr "মাটির ব্যাংক"
 
 #: shapes/starter.json
 msgid "Scissors"
@@ -1900,8 +2136,164 @@ msgid "Music Notes"
 msgstr "সংগীতের স্বরলিপি"
 
 #: shapes/starter.json
+msgid "Piano Keys"
+msgstr "পিয়ানোর চাবি"
+
+#: shapes/starter.json
+msgid "Vinyl Record"
+msgstr "ভিনাইল রেকর্ড"
+
+#: shapes/starter.json
+msgid "Binoculars"
+msgstr "দূরবিন"
+
+#: shapes/starter.json
+msgid "Pencil"
+msgstr "পেনসিল"
+
+#: shapes/starter.json
+msgid "Pen Nib"
+msgstr "কলমের নিব"
+
+#: shapes/starter.json
+msgid "Cowboy Hat"
+msgstr "কাউবয় টুপি"
+
+#: shapes/starter.json
+msgid "Clothes"
+msgstr "জামাকাপড়"
+
+#: shapes/starter.json
+msgid "T-Shirt"
+msgstr "টি-শার্ট"
+
+#: shapes/starter.json
+msgid "Hoodie"
+msgstr "হুডি"
+
+#: shapes/starter.json
+msgid "Pants"
+msgstr "প্যান্ট"
+
+#: shapes/starter.json
+msgid "Dress"
+msgstr "পোশাক"
+
+#: shapes/starter.json
+msgid "Sock"
+msgstr "মোজা"
+
+#: shapes/starter.json
+msgid "Boot"
+msgstr "বুট"
+
+#: shapes/starter.json
+msgid "High Heel"
+msgstr "হাই হিল"
+
+#: shapes/starter.json
+msgid "Beanie"
+msgstr "উলের টুপি"
+
+#: shapes/starter.json
+msgid "Baseball Cap"
+msgstr "বেসবল ক্যাপ"
+
+#: shapes/starter.json
+msgid "Sunglasses"
+msgstr "রোদচশমা"
+
+#: shapes/starter.json
+msgid "Handbag"
+msgstr "হ্যান্ডব্যাগ"
+
+#: shapes/starter.json
+msgid "Backpack"
+msgstr "ব্যাকপ্যাক"
+
+#: shapes/starter.json
+msgid "Watch"
+msgstr "ঘড়ি"
+
+#: shapes/starter.json
+msgid "Coat Hanger"
+msgstr "হ্যাঙ্গার"
+
+#: shapes/starter.json
 msgid "Hammer"
 msgstr "হাতুড়ি"
+
+#: shapes/starter.json
+msgid "Work"
+msgstr "কাজ"
+
+#: shapes/starter.json
+msgid "Wrench"
+msgstr "রেঞ্চ"
+
+#: shapes/starter.json
+msgid "Screwdriver"
+msgstr "স্ক্রু ড্রাইভার"
+
+#: shapes/starter.json
+msgid "Shovel"
+msgstr "বেলচা"
+
+#: shapes/starter.json
+msgid "Axe"
+msgstr "কুড়াল"
+
+#: shapes/starter.json
+msgid "Toolbox"
+msgstr "টুলবক্স"
+
+#: shapes/starter.json
+msgid "Gear"
+msgstr "গিয়ার"
+
+#: shapes/starter.json
+msgid "Hard Hat"
+msgstr "সেফটি হেলমেট"
+
+#: shapes/starter.json
+msgid "Traffic Cone"
+msgstr "ট্রাফিক কোন"
+
+#: shapes/starter.json
+msgid "Stethoscope"
+msgstr "স্টেথোস্কোপ"
+
+#: shapes/starter.json
+msgid "Tooth"
+msgstr "দাঁত"
+
+#: shapes/starter.json
+msgid "First Aid Kit"
+msgstr "প্রাথমিক চিকিৎসার বাক্স"
+
+#: shapes/starter.json
+msgid "Microscope"
+msgstr "মাইক্রোস্কোপ"
+
+#: shapes/starter.json
+msgid "Atom"
+msgstr "পরমাণু"
+
+#: shapes/starter.json
+msgid "Graduation Cap"
+msgstr "স্নাতক টুপি"
+
+#: shapes/starter.json
+msgid "Books"
+msgstr "বই"
+
+#: shapes/starter.json
+msgid "Gavel"
+msgstr "বিচারকের হাতুড়ি"
+
+#: shapes/starter.json
+msgid "Megaphone"
+msgstr "মেগাফোন"
 
 #: shapes/starter.json
 msgid "Balloon"
@@ -1944,10 +2336,6 @@ msgid "Windmill"
 msgstr "বায়ুকল"
 
 #: shapes/starter.json
-msgid "Cowboy Hat"
-msgstr "কাউবয় টুপি"
-
-#: shapes/starter.json
 msgid "Key"
 msgstr "চাবি"
 
@@ -1970,6 +2358,26 @@ msgstr "বাতিঘর"
 #: shapes/starter.json
 msgid "Compass"
 msgstr "কম্পাস"
+
+#: shapes/starter.json
+msgid "Alarm Clock"
+msgstr "অ্যালার্ম ঘড়ি"
+
+#: shapes/starter.json
+msgid "Eye"
+msgstr "চোখ"
+
+#: shapes/starter.json
+msgid "Mailbox"
+msgstr "ডাকবাক্স"
+
+#: shapes/starter.json
+msgid "Lifebuoy"
+msgstr "লাইফবয়"
+
+#: shapes/starter.json
+msgid "Compass Rose"
+msgstr "কম্পাস গোলাপ"
 
 #: shapes/starter.json
 msgid "Shield"

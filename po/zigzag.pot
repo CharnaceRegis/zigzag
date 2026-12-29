@@ -1505,6 +1505,34 @@ msgid "Heart in Hand"
 msgstr ""
 
 #: shapes/starter.json
+msgid "Broken Heart"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Heartbeat"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Shooting Star"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Thumbs Up"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Peace Sign"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Hand"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Swirl"
+msgstr ""
+
+#: shapes/starter.json
 msgid "Flower"
 msgstr ""
 
@@ -1657,6 +1685,38 @@ msgid "Campfire"
 msgstr ""
 
 #: shapes/starter.json
+msgid "Moon and Stars"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Moon and Cloud"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Rain Cloud"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Storm Cloud"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Snow Cloud"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Sunrise"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Island"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Globe"
+msgstr ""
+
+#: shapes/starter.json
 msgid "Carrot"
 msgstr ""
 
@@ -1725,6 +1785,42 @@ msgid "Chef Hat"
 msgstr ""
 
 #: shapes/starter.json
+msgid "Bread"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Popcorn"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Rice Ball"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Martini"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Champagne"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Soup Bowl"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Coffee Bean"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Orange Slice"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Fork and Knife"
+msgstr ""
+
+#: shapes/starter.json
 msgid "Soccer Ball"
 msgstr ""
 
@@ -1769,6 +1865,78 @@ msgid "Medal"
 msgstr ""
 
 #: shapes/starter.json
+msgid "Bowling Ball"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Golf Ball"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Beach Ball"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Hockey Sticks"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Racket"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Table Tennis"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Boxing Glove"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Football Helmet"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Cricket Bat"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Runner"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Skier"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Snowboarder"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Swimmer"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Cyclist"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Hiker"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Target"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Checkered Flag"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Pennant"
+msgstr ""
+
+#: shapes/starter.json
 msgid "Airplane"
 msgstr ""
 
@@ -1802,6 +1970,38 @@ msgstr ""
 
 #: shapes/starter.json
 msgid "Rocket"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Boat"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Bus"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Police Car"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Fire Truck"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Ambulance"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Motorcycle"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Bulldozer"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Paper Plane"
 msgstr ""
 
 #: shapes/starter.json
@@ -1846,6 +2046,42 @@ msgstr ""
 
 #: shapes/starter.json
 msgid "Castle"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Baby"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Stroller"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Wink"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Magic Wand"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Disco Ball"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Party Popper"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Treasure Chest"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Sword"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Piggy Bank"
 msgstr ""
 
 #: shapes/starter.json
@@ -1897,7 +2133,163 @@ msgid "Music Notes"
 msgstr ""
 
 #: shapes/starter.json
+msgid "Piano Keys"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Vinyl Record"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Binoculars"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Pencil"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Pen Nib"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Cowboy Hat"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Clothes"
+msgstr ""
+
+#: shapes/starter.json
+msgid "T-Shirt"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Hoodie"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Pants"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Dress"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Sock"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Boot"
+msgstr ""
+
+#: shapes/starter.json
+msgid "High Heel"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Beanie"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Baseball Cap"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Sunglasses"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Handbag"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Backpack"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Watch"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Coat Hanger"
+msgstr ""
+
+#: shapes/starter.json
 msgid "Hammer"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Work"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Wrench"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Screwdriver"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Shovel"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Axe"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Toolbox"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Gear"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Hard Hat"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Traffic Cone"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Stethoscope"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Tooth"
+msgstr ""
+
+#: shapes/starter.json
+msgid "First Aid Kit"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Microscope"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Atom"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Graduation Cap"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Books"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Gavel"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Megaphone"
 msgstr ""
 
 #: shapes/starter.json
@@ -1941,10 +2333,6 @@ msgid "Windmill"
 msgstr ""
 
 #: shapes/starter.json
-msgid "Cowboy Hat"
-msgstr ""
-
-#: shapes/starter.json
 msgid "Key"
 msgstr ""
 
@@ -1966,6 +2354,26 @@ msgstr ""
 
 #: shapes/starter.json
 msgid "Compass"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Alarm Clock"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Eye"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Mailbox"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Lifebuoy"
+msgstr ""
+
+#: shapes/starter.json
+msgid "Compass Rose"
 msgstr ""
 
 #: shapes/starter.json

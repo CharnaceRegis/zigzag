@@ -11,9 +11,10 @@ use zigzag::geom::P;
 use zigzag::i18n::tr;
 use zigzag::tr;
 
-/// The least a tile's width is: as many go in a row as fit.
-const TILE_W: f32 = 52.0;
-const TILE_H: f32 = 48.0;
+/// The least a tile's width is: as many go in a row as fit, six in a dock as
+/// wide as it usually is.
+const TILE_W: f32 = 42.0;
+const TILE_H: f32 = 42.0;
 const NAME_H: f32 = 18.0;
 const GAP: f32 = theme::space::XS + 1.0;
 /// A row of tiles with their names, and the space under it.
@@ -252,7 +253,7 @@ impl ShapeLibrary {
             let stroke = Stroke::new(if editing || r.has_focus() { 2.0 } else { 1.0 }, p.accent);
             ui.painter().rect_stroke(square, 5.0, stroke, egui::StrokeKind::Inside);
         }
-        paint_in(ui.painter(), self, key, self.outline(), square.shrink(9.0), p.text, 1.4);
+        paint_in(ui.painter(), self, key, self.outline(), square.shrink(8.0), p.text, 1.4);
         let label = Rect::from_min_max(Pos2::new(rect.left(), square.bottom()), rect.max);
         let mut act = None;
         let mut cut = false;
