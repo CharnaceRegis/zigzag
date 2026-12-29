@@ -6,6 +6,10 @@
 //! escapes characters in ids (`satin_w_x3D_3`), which is decoded here.
 //! Parameters on a group apply to everything inside it; children override.
 //!
+//! Background links live in the SVG separately from stitch parameters.
+//! In data-tl-link="* k2:fill k3:stroke;hoop;gap;margin", the star includes
+//! new layers and the keys after it exclude individual fills or outlines.
+//!
 //! Tokens (separated by spaces, underscores, commas or semicolons):
 //!   fill | satin | run | contour | blanket | couching | applique | meander | ripple | cross | tartan | manual | photo | skip   stitch type
 //!   a=DEG      fill angle

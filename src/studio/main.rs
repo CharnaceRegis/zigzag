@@ -69,6 +69,7 @@ mod lettering;
 mod library;
 mod lights;
 mod link;
+mod linked_row;
 mod machine;
 mod machine_export;
 mod machines;

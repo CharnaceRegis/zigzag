@@ -884,6 +884,7 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "applique_material": { "type": ["boolean", "null"], "description": "An appliqué first sews its outline on the appliqué fabric, then stops so the piece can be cut out on that line (PE-Design's Appliqué material step). false or null: not sewn (the default)." },
         "applique_place_twice": { "type": ["boolean", "null"], "description": "An appliqué's placement line is sewn there and back, so it's easier to see. false or null: once (the default)." },
         "around_distance_mm": { "type": ["number", "null"], "description": "How far a shape made by add_shape_around reaches past the objects it's around, mm (0.1 to 100, and at least 0.1 more than its gap; null: 3). For an appliqué made by add_applique_around it's the same as applique_distance_mm. Only for one that still follows its objects (get_design shows the setting then)." },
+        "background_linked": { "type": "boolean", "description": "On a sewn layer with a Background, false fills in its cutout and true restores it. Leaves the layer and other links in place." },
         "background_margin_mm": { "type": "number", "description": "For the Background (add_background): how far in from the hoop's edge it stops, mm (0 to 50)." },
         "around_gap_mm": { "type": ["number", "null"], "description": "For a shape made by add_shape_around (or use_as_shape_around, or the Background) that follows its objects: they're cut out of it with this much room round them, mm (0 to 20: 0 cuts right along them; a gap within 0.1 mm of its distance takes the distance out with it). null: it's filled under them too (not for use_as_shape_around's, which would then go around nothing)." },
         "applique_distance_mm": { "type": ["number", "null"], "description": "How far an appliqué made by add_applique_around reaches past the design it's under, mm (0.5 to 30; null: 3, the usual). It's drawn again from the design's outline as it was then, so it can go in as well as out. Only for one whose own outline hasn't been changed since (get_design shows the setting then)." },
@@ -1168,6 +1169,9 @@ impl Workspace {
                 })
                 .collect();
             settings.insert("route_mm".into(), Value::Array(via));
+        }
+        if let Some(on) = ed.doc.background_linked(i) {
+            settings.insert("background_linked".into(), json!(on));
         }
         if ed.doc.has_links()
             && let Some(a) = ed.doc.arounds(&[i]).first().filter(|a| !(a.applique && kind == Kind::Applique))
@@ -4229,6 +4233,8 @@ impl Workspace {
             None => around_mm(args, "applique_distance_mm", true)?,
         };
         let gap = gap_mm(args, "around_gap_mm")?;
+        let background_linked = args.get("background_linked")
+            .map(|v| v.as_bool().ok_or("`background_linked` must be true or false")).transpose()?;
         let margin = match args.get("background_margin_mm") {
             None => None,
             Some(v) => Some(v.as_f64().filter(|mm| (0.0..=50.0).contains(mm)).ok_or("`background_margin_mm` must be a number from 0 to 50")?),
@@ -4784,6 +4790,9 @@ impl Workspace {
             };
             if let Some(mm) = margin {
                 d.set_background_margin(&[idx], mm * 10.0)?;
+            }
+            if let Some(on) = background_linked {
+                d.set_background_linked(idx, on)?;
             }
             if let Some(pin) = &pin {
                 pin.apply(d);

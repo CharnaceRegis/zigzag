@@ -3421,7 +3421,7 @@ msgstr[2] "Wklejono {n} obiektów."
 msgid "Couldn't paste: {error}"
 msgstr "Nie można wkleić: {error}"
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "Nie udało się tego zmienić: {error}"
 
@@ -6126,16 +6126,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "Jak daleko wychodzi poza obiekty, które otacza"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "Tło"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "Aplikacja wokół"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "Kształt wokół: {objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6437,6 +6429,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Warstwy jednej nici są znów haftowane najkrótszą drogą."
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "Odłącz {object} od tła"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "Połącz {object} z tłem"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "Tło jest zablokowane"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "Podąża za: {objects}"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "Nie ma jeszcze warstw. Otwórz lub upuść plik SVG, dodaj tekst albo rysuj piórem."
 
@@ -6578,16 +6586,16 @@ msgid "After this object"
 msgstr "Po tym obiekcie"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "Tło"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "Połączony, ale obiekty, które otaczał, zniknęły: zostaje bez zmian."
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "Otacza: {objects}"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "Podąża za: {objects}"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8589,8 +8597,8 @@ msgid "Shape added around the selection."
 msgstr "Dodano kształt wokół zaznaczenia."
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "Dodano tło: zaznacz je w Warstwach."
+msgid "Background added: click its border to select it."
+msgstr "Dodano tło: kliknij jego krawędź, aby je zaznaczyć."
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8608,7 +8616,7 @@ msgstr "Teraz otacza obiekty w swoim wnętrzu."
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "Nie można użyć jako kształtu wokół: {error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "Odłączono: nie podąża już za swoimi obiektami."
 
@@ -9182,6 +9190,20 @@ msgstr "Otwiera się naraz za dużo udostępnionych projektów. Spróbuj ponowni
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "udostępniony projekt"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "Odłącz"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "Połączone"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "Brak obiektów"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

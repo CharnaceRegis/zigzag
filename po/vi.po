@@ -3355,7 +3355,7 @@ msgstr[0] "Đã dán {n} đối tượng."
 msgid "Couldn't paste: {error}"
 msgstr "Không dán được: {error}"
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "Không đổi được: {error}"
 
@@ -5968,16 +5968,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "Hình vượt ra ngoài các đối tượng nó bao bao xa"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "Nền"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "Đắp vải bao quanh"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "Hình bao quanh: {objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6277,6 +6269,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Các lớp cùng chỉ lại được thêu theo đường ngắn nhất."
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "Hủy liên kết {object} với nền"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "Liên kết {object} với nền"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "Nền đã bị khóa"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "Theo {objects}"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "Chưa có lớp nào. Mở hoặc thả một file SVG, thêm chữ, hoặc vẽ bằng công cụ Bút."
 
@@ -6412,16 +6420,16 @@ msgid "After this object"
 msgstr "Sau đối tượng này"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "Nền"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "Đã liên kết, nhưng các đối tượng nó bao không còn: nó giữ nguyên."
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "Bao quanh {objects}"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "Theo {objects}"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8371,8 +8379,8 @@ msgid "Shape added around the selection."
 msgstr "Đã thêm hình bao quanh vùng chọn."
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "Đã thêm nền: chọn nó trong Lớp."
+msgid "Background added: click its border to select it."
+msgstr "Đã thêm nền: nhấp vào viền để chọn."
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8390,7 +8398,7 @@ msgstr "Giờ nó bao quanh các đối tượng bên trong."
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "Không dùng được làm hình bao quanh: {error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "Đã bỏ liên kết: nó không còn theo các đối tượng của nó."
 
@@ -8960,6 +8968,20 @@ msgstr "Đang mở quá nhiều mẫu được chia sẻ cùng lúc. Lát nữa 
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "mẫu được chia sẻ"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "Hủy liên kết"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "Đã liên kết"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "Không có đối tượng"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

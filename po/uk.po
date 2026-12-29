@@ -3480,7 +3480,7 @@ msgid "Couldn't paste: {error}"
 msgstr "Не вдалося вставити: {error}"
 
 #, python-brace-format
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "Не вдалося змінити: {error}"
 
@@ -6347,16 +6347,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "Наскільки вона виходить за об'єкти, які оточує"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "Тло"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "Аплікація навколо"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "Форма навколо: {objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6666,6 +6658,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Шари однієї нитки знову вишиваються за найкоротшим маршрутом."
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "Від’єднати {object} від тла"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "Приєднати {object} до тла"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "Тло заблоковано"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "Слідує за {objects}"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "Шарів поки немає. Відкрийте або перетягніть SVG, додайте текст чи намалюйте пером."
 
@@ -6812,16 +6820,16 @@ msgid "After this object"
 msgstr "Після цього об’єкта"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "Тло"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "Пов'язана, але об'єктів, які вона оточувала, немає: лишається як є."
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "Оточує {objects}"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "Слідує за {objects}"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8888,8 +8896,8 @@ msgid "Shape added around the selection."
 msgstr "Форму додано навколо виділення."
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "Тло додано: виберіть його в Шарах."
+msgid "Background added: click its border to select it."
+msgstr "Тло додано: клацніть його край, щоб вибрати."
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8907,7 +8915,7 @@ msgstr "Тепер вона оточує об’єкти всередині."
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "Не вдалося використати як форму навколо: {error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "Від'єднано: вона більше не слідує за своїми об'єктами."
 
@@ -9514,6 +9522,20 @@ msgstr "Одночасно відкривається забагато поши�
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "поширений дизайн"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "Від'єднати"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "Пов'язані"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "Немає об'єктів"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

@@ -1399,7 +1399,7 @@ impl Studio {
         }) {
             Ok(()) => {
                 self.set_selection(&[new]);
-                self.ws.status = tr("Background added: select it in Layers.").to_string();
+                self.ws.status = tr("Background added: click its border to select it.").to_string();
             }
             Err(e) => {
                 self.ws.status = tr!("Couldn't add the background: {error}", error = format!("{e:#}"))

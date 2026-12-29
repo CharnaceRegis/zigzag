@@ -639,6 +639,8 @@ pub struct Document {
     /// Imported stitch geometry; native image edits keep this revision.
     /// In-place params/colors/settings are compared separately by Studio.
     plan_rev: u64,
+    /// The individual layers left out by the Background.
+    bg_links: Option<around::BackgroundLinks>,
     /// The hoop a Background was last drawn in and the objects it was drawn
     /// round (see [`Document::follow_background`]).
     bg_from: Option<(crate::hoop::Hoop, Vec<usize>)>,
@@ -780,6 +782,7 @@ impl Document {
             renaming: None,
             rev: next_rev(),
             plan_rev: next_rev(),
+            bg_links: None,
             bg_from: None,
             bg_made: None,
             hoop_to_fit: false,
@@ -1026,14 +1029,12 @@ impl Document {
         }
         // (What a linked shape's rows follow.)
         let linked = self.linked_ids();
-        let backgrounds = self.background_ids();
         for s in &mut shapes {
             s.linked = linked.contains(&s.id);
-            s.background = backgrounds.contains(&s.id);
-            s.echo_holes = if s.background { self.bg_made.as_ref().map(|made| made.holes.clone()) } else { None };
         }
         translate(&mut shapes, -self.offset);
         self.shapes = shapes;
+        self.bg_links = self.read_background();
         Ok(())
     }
 
@@ -1327,6 +1328,13 @@ impl Document {
     }
 
     fn refresh_after_delete(&mut self) -> Result<()> {
+        // Deleting a whole element can skip reimport. Retire its links
+        // immediately, including the state reported to the agent.
+        if self.bg_links.is_some() && self.background().is_none() {
+            self.bg_links = None;
+            self.bg_from = None;
+            self.bg_made = None;
+        }
         // A Background alone already tracks membership via follow_background.
         // Ordinary links also need a redraw when only some sources survive.
         if self.shapes.iter().any(|s| s.linked && !s.background) {

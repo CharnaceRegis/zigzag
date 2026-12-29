@@ -2,6 +2,10 @@
 
 ## 0.1.29
 
+- **Layers** shows a link on every layer the **Background** goes around.
+  Click it to unlink that layer, and the Background is sewn under it. Point
+  at the row and click the link again to restore its gap. A group's link is
+  for everything in it, and with several layers selected it's for them all.
 - Queued messages and **Send Now** keep your next draft and its pictures
   separate. Sending a canvas comment leaves panel attachments in place.
 - **Add Background** follows retyped letters, rounded hoop corners and
@@ -146,17 +150,20 @@
   It's off until you turn it on.
 - **Object › Add Shape Around** puts a filled shape around the selected
   objects, 3 mm out, as an appliqué piece is; or cut out, with a gap round
-  them. Give it any stitch type, as a patch, a frame or for echo quilting. It's linked to
-  them: move, turn, size or reshape them and it's drawn again around them.
-  Its **Distance**, **Inside** (Filled or Cut out) and **Gap** are under
-  their own heading at the top of the Stitch panel, and Layers marks it
-  with a link (pointing at it says what it follows). **Object › Unlink
-  Shape**, also in the right-click menu, leaves it where it is, as an
-  ordinary shape. A shape or an appliqué can go around another such shape,
-  and follows it. It follows what they're made into too: pieces left by
-  the Eraser, a satin's columns, lettering's outlines, or the one shape
-  several are united into. Copied with its objects, the copy follows the
-  copies; copied alone, it isn't linked.
+  them. Give it any stitch type, as a patch, a frame or for echo quilting.
+  It's linked to them: move, turn, size or reshape them and it's drawn
+  again around them. Its **Distance**, **Inside** (Filled or Cut out) and
+  **Gap** are at the top of the Stitch panel, under a **Linked** row with a
+  button for each object it's around. Click one to select it, or the **×**
+  it shows under the pointer to unlink it: the object stays, and the shape
+  no longer goes around it. Layers marks the shape with a link (pointing at
+  it says what it follows). **Object › Unlink Shape**, also in the
+  right-click menu, leaves it where it is, as an ordinary shape. A shape or
+  an appliqué can go around another such shape, and follows it. It follows
+  what they're made into too: pieces left by the Eraser, a satin's columns,
+  lettering's outlines, or the one shape several are united into. Copied
+  with its objects, the copy follows the copies; copied alone, it isn't
+  linked.
 - **Stitch › Appliqué › Add Appliqué Around** makes the same linked shape,
   filled, so the piece now follows its design when the design is moved or
   changed. Pieces made before stay as they were.
@@ -179,16 +186,16 @@
   times as far apart as a fill's rows, so each keeps its own.
 - Agents: `add_shape_around` and `unlink_shape`, and `around_distance_mm`
   and `around_gap_mm` in `set_object`.
-- **Object › Use as Shape Around**: select a shape you drew and the
-  objects inside it, and it goes around them. It keeps its own outline,
-  they're cut out of it with a 1 mm **Gap** round them, and the holes
-  follow them when they're moved or reshaped. The menu names the shape,
-  the **Stitch** panel's heading names what it goes around, and while it's
-  selected those objects are outlined in a light halo. It's always cut out
-  (no **Inside** row): filled, it would go around nothing.
-- A shape made by **Add Shape Around** or **Use as Shape Around** and
-  sewn as an appliqué keeps its **Shape Around** rows (Distance, Inside,
-  Gap). Only one made by **Add Appliqué Around** has the appliqué's.
+- **Object › Use as Shape Around**: select a shape you drew and the objects
+  inside it, and it goes around them. It keeps its own outline, they're cut
+  out of it with a 1 mm **Gap** round them, and the holes follow them when
+  they're moved or reshaped. The menu names the shape, the **Stitch**
+  panel's **Linked** row shows what it goes around, and while it's selected
+  those objects are outlined in a light halo. It's always cut out (no
+  **Inside** row): filled, it would go around nothing.
+- A shape made by **Add Shape Around** or **Use as Shape Around** and sewn
+  as an appliqué keeps its own rows (Linked, Distance, Inside, Gap). Only
+  one made by **Add Appliqué Around** has the appliqué's.
 - **Contour Fill** can **Follow Echo** (between **Shape** and **Circle**):
   rings go round the shape's holes only, such as those of a Shape Around
   cut out round its objects, and grow outward, cut off at its edge, for
@@ -209,20 +216,21 @@
 - **Object › Add Background** fills the hoop around the design: one shape,
   the hoop's sewing field 5 mm in from its edge (**Edge margin**), with
   every object on the hoop cut out of it with 3 mm round it (**Gap**). Both
-  rows are at the top of its **Stitch** panel, under a **Background**
-  heading. It's sewn first, as a Meander, and takes any stitch type: a
-  Contour that follows **Echo** rings the whole design, its arcs cut off at
-  the edge margin going on along it, or with **Join: Cut** each tied off.
-  It's drawn again when an object is added, moved, changed or deleted, and
-  when the hoop changes. A basting box isn't cut out of it. One a design.
-  On the canvas a click or a selection box goes through it, and **Select
-  All** leaves it out: select it in **Layers**. The hoop decides its
-  outline, so there it has no box, corners or points to drag, only the
-  handles for how it's sewn (a circle contour's center, its start and end,
-  its stitch direction): **Object › Unlink Shape** makes it an ordinary
-  shape. **Fit to Hoop**, **Export Sizes** and the design's size in the
-  status bar leave it out too. Agents: `add_background`, and `set_object`'s
-  `background_margin_mm`.
+  rows are at the top of its **Stitch** panel, under a **Linked** row with
+  a button for each object on the hoop; the **×** on one sews the
+  Background under it. It's sewn first, as a Meander, and takes any stitch
+  type: a Contour that follows **Echo** rings the whole design, its arcs
+  cut off at the edge margin going on along it, or with **Join: Cut** each
+  tied off. It's drawn again when an object is added, moved, changed or
+  deleted, and when the hoop changes. A basting box isn't cut out of it.
+  One a design. Click its border to select it, then **Delete** takes it
+  away. Inside the border a click goes through it, and a selection box and
+  **Select All** leave it out. The hoop decides its outline, so there it
+  has no box, corners or points to drag, only the handles for how it's sewn
+  (a circle contour's center, its start and end, its stitch direction):
+  **Object › Unlink Shape** makes it an ordinary shape. **Fit to Hoop**,
+  **Export Sizes** and the design's size in the status bar leave it out
+  too. Agents: `add_background`, and `set_object`'s `background_margin_mm`.
 - On a Mac, a lesson video keeps its whole closing clip when the computer
   is busy. It could stop a moment into it.
 - **View › Zoom to Hoop** shows the whole hoop with your design in it, and

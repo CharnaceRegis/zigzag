@@ -3484,7 +3484,9 @@ impl Studio {
                     .collect();
                 spots.sort_by(|a, b| a.distance(from).total_cmp(&b.distance(from)));
                 let bare = spots.iter().copied().find(|s| {
-                    open(*s) && self.pick(self.ws.view.to_design(canvas, *s), tol).is_none() && self.handle_at(canvas, *s).is_none()
+                    let p = self.ws.view.to_design(canvas, *s);
+                    let bare = self.pick(p, tol).is_none() && self.ws.border_at(&self.ed, p, tol).is_none();
+                    open(*s) && bare && self.handle_at(canvas, *s).is_none()
                 });
                 let at = bare
                     .or_else(|| canvas.contains(from).then_some(from))
@@ -3611,7 +3613,8 @@ impl Studio {
                 let (first, then) = if stroke { (on_line, grid) } else { (grid, on_line) };
                 let found = first.into_iter().chain(then).map(|(_, p)| p).find_map(|p| {
                     let s = self.ws.view.to_screen(canvas, p);
-                    (open(s) && self.pick(p, tol) == Some(i) && self.handle_at(canvas, s).is_none()).then_some(s)
+                    let there = self.pick(p, tol).or_else(|| self.ws.border_at(&self.ed, p, tol));
+                    (open(s) && there == Some(i) && self.handle_at(canvas, s).is_none()).then_some(s)
                 });
                 found.map(Spot::Point).ok_or_else(|| {
                     Miss::No(format!(

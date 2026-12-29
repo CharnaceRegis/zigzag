@@ -112,6 +112,10 @@ enum ObjRow {
     },
 }
 
+/// The room at a Layers row's right end for its link to the Background,
+/// when the design has one: a column of them, whatever's beside each.
+const LINK_W: f32 = 20.0;
+
 /// One stretch of a text's sewing that's in one letter: which glyph (its
 /// place in the text), what to call it, and how the thread leaves it.
 #[derive(Clone, Debug, PartialEq)]
@@ -227,15 +231,17 @@ fn name_field(ui: &mut egui::Ui, field: Rect, text: &mut String, fresh: &mut boo
 /// `gap_to`, in mm: shown until it's let go. An `applique` made by Add
 /// Appliqué Around has the appliqué's rows: always filled. A
 /// `background`'s (its edge margin, design units) are its Edge margin and
-/// Gap, chosen in `margin_to` (mm) and `gap_to`.
+/// Gap, chosen in `margin_to` (mm) and `gap_to`. First, the objects it's
+/// around (`objects`), if it follows them.
 #[allow(clippy::too_many_arguments)]
 fn around_rows(
     fm: &mut Form,
     applique: bool,
     around: &[f64],
     gaps: &[Option<f64>],
-    drawn: Option<&str>,
+    drawn: bool,
     background: Option<f64>,
+    objects: Option<&mut crate::linked_row::Row>,
     distance: &mut Option<f64>,
     gap_to: &mut Option<Option<f64>>,
     margin_to: &mut Option<f64>,
@@ -257,19 +263,15 @@ fn around_rows(
     } else {
         (SHAPE_MM, SHAPE_RANGE_MM, tr("How far it reaches past the objects it's around"))
     };
-    // (A heading and a line under them: these are the shape's, not its
-    // stitches'.)
-    fm.wide(|ui| {
-        // (A drawn one names what it goes around: it has no Distance to
-        // show it's linked.)
-        let title = match drawn {
-            _ if background.is_some() => tr("Background").to_string(),
-            _ if applique => tr("Appliqué Around").to_string(),
-            Some(names) if !names.is_empty() => tr!("Shape Around: {objects}", objects = names),
-            _ => tr("Shape Around").to_string(),
-        };
-        ui.label(egui::RichText::new(title).strong());
-    });
+    // (What it's around, or a heading, and a line under them all: these
+    // are the shape's, not its stitches'.)
+    match objects {
+        Some(objects) if !applique => objects.show(fm),
+        _ => fm.wide(|ui| {
+            let title = if applique { tr("Appliqué Around") } else { tr("Shape Around") };
+            ui.label(egui::RichText::new(title).strong());
+        }),
+    }
     // (Cut out, it reaches 0.1 mm past its widest gap at least.)
     let widest = if applique { None } else { gaps.iter().flatten().copied().reduce(f64::max) };
     let range = match widest {
@@ -296,7 +298,7 @@ fn around_rows(
         }
     }
     // (A drawn shape used as one has its own edge: no distance.)
-    if drawn.is_none() && background.is_none() {
+    if !drawn && background.is_none() {
         let mut mm = Some(mm_of(first));
         let many = around.iter().any(|d| (d - first).abs() > 1e-6);
         let (r, set) = theme::spread_row_of(fm, tr("Distance"), &mut mm, usual, range, " mm", 0.1, tip, many);
@@ -314,7 +316,7 @@ fn around_rows(
     // (A drawn one is always cut out: filled, it would go around nothing,
     // its own outline the same as ever. Only one filled already can be
     // set back.)
-    let inside = (drawn.is_none() && background.is_none()) || gap.is_none() || mixed_inside;
+    let inside = (!drawn && background.is_none()) || gap.is_none() || mixed_inside;
     inside.then(|| fm.row(tr("Inside"), |ui, _| {
         let mut cut = gap.is_some();
         if theme::segmented_tips_of(
@@ -629,9 +631,8 @@ pub struct DockUi {
     /// The Sequence panel's color blocks that are closed (each known by
     /// the uid of the first object it sews).
     pub(crate) closed_blocks: std::collections::HashSet<String>,
-    /// The shapes linked to a design they were put around (by element
-    /// id), for the revision of the document they were read from.
-    pub(crate) linked: Option<(u64, std::sync::Arc<std::collections::HashSet<String>>)>,
+    /// The objects the selected shape goes around, for its Linked row.
+    pub(crate) linked: crate::linked_row::Found,
     /// A layer's row the teacher is looking for (its object's uid, in the
     /// Sequence's list or in Layers', and when it was asked for): the list
     /// is scrolled to it, and a group or a color block it's under that's
@@ -3894,6 +3895,55 @@ impl Studio {
         self.dock_ui.in_sequence = false;
     }
 
+    /// A Layers row's link to the Background, at `at`: there while any of
+    /// the layers `of` (one, or a group's) is linked, and faint while an
+    /// unlinked one's `row` is pointed at, as in PhotoCraft. Clicked, it's
+    /// whether to link them.
+    fn background_link(
+        &self, ui: &egui::Ui, row: Rect, at: Pos2, of: &[usize], name: &str, inks: [Color32; 3],
+    ) -> Option<bool> {
+        let doc = &self.ed.doc;
+        let mut states = of.iter().filter_map(|&i| doc.background_linked(i)).peekable();
+        let first = *states.peek()?;
+        let on = first || states.any(|s| s);
+        let locked = doc.background().is_some_and(|bg| doc.shapes[bg].params.locked());
+        let hit = Rect::from_center_size(at, Vec2::new(LINK_W, row.height()));
+        let id = ui.scope_id().with(("background link", doc.shapes[of[0]].uid, of.len(), row.top() as i32));
+        let button = ui.interact(hit, id, if locked { Sense::hover() } else { Sense::click() });
+        let label = || {
+            if on {
+                tr!("Unlink {object} from Background", object = name)
+            } else {
+                tr!("Link {object} to Background", object = name)
+            }
+        };
+        button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, !locked, label()));
+        let [lit, plain, faint] = inks;
+        let near = self.dock_ui.layer_drag.is_none() && ui.rect_contains_pointer(row);
+        let ink = match on {
+            _ if !locked && (button.hovered() || button.has_focus()) => Some(lit),
+            true => Some(plain),
+            false if near && !locked => Some(faint),
+            false => None,
+        };
+        if let Some(ink) = ink {
+            icons::paint(ui.painter(), Rect::from_center_size(at, Vec2::splat(11.0)), Icon::Link, ink);
+        }
+        let clicked = !locked && button.clicked();
+        // (A shape round other objects says here what it follows.)
+        let follows = match of {
+            [i] if button.hovered() && doc.shapes[*i].linked => self.linked_names(&[*i]),
+            _ => Vec::new(),
+        };
+        button.on_hover_ui(|ui| {
+            ui.label(if locked { tr("Background is locked").to_string() } else { label() });
+            if !follows.is_empty() {
+                ui.label(tr!("Follows {objects}", objects = follows.join(", ")));
+            }
+        });
+        clicked.then_some(!on)
+    }
+
     fn objects_list(&mut self, ui: &mut egui::Ui) {
         let p = pal_ui(ui);
         let body_top = ui.cursor().top();
@@ -4007,16 +4057,11 @@ impl Studio {
             .filter(|x| x.level >= Level::Warning)
             .filter_map(|x| x.shape)
             .collect();
-        // (Read again only when the document changes.)
-        let rev = self.ed.doc.rev();
-        let linked = match &self.dock_ui.linked {
-            Some((r, l)) if *r == rev => l.clone(),
-            _ => {
-                let l = std::sync::Arc::new(self.ed.doc.linked_ids());
-                self.dock_ui.linked = Some((rev, l.clone()));
-                l
-            }
-        };
+        let background = if sequence { None } else { self.ed.doc.background() };
+        // A row's link to it clicked: whose, and whether to link them.
+        let mut change_link: Option<(Vec<usize>, bool)> = None;
+        // Where the links are, from a row's right end: past the counts.
+        let link_room = if background.is_some() { LINK_W } else { 0.0 };
         let toggle = ui.input(|i| i.modifiers.shift || i.modifiers.command);
         let mut clicked = None;
         let mut group_click: Option<Vec<usize>> = None;
@@ -4081,7 +4126,9 @@ impl Studio {
         // The widest count there is to show: the column the commands
         // stand beside.
         let count_w = {
-            let most = self.ed.design.per_shape.iter().copied().max().unwrap_or(0);
+            let counts = self.ed.design.per_shape.iter().copied();
+            // (With links beside them, a group's count is in it too.)
+            let most = if background.is_some() { counts.sum() } else { counts.max().unwrap_or(0) };
             let wide: String = fmt_int(most)
                 .chars()
                 .map(|c| if c.is_ascii_digit() { '8' } else { c })
@@ -4093,6 +4140,12 @@ impl Studio {
                     .x
             };
             w(wide)
+        };
+        // Where a row's link to the Background is: before its count (a
+        // compact row has none, and its menu's button makes room).
+        let link_at = |row: Rect| {
+            let past = 8.0 + if cols.compact { 0.0 } else { count_w + 6.0 };
+            Pos2::new(row.right() - past - LINK_W / 2.0, row.center().y)
         };
         // A color block's swatch clicked: its objects, and where the
         // thread picker opens.
@@ -4199,7 +4252,7 @@ impl Studio {
                             .compact
                             .then(|| {
                                 let id = ui.make_persistent_id(("image-menu", &image.id));
-                                row_menu_button(ui, rect, id, fg)
+                                row_menu_button(ui, rect, 0.0, id, fg)
                             })
                             .flatten();
                         // (In a compact row what's hidden or locked says so
@@ -4589,7 +4642,7 @@ impl Studio {
                                 .compact
                                 .then(|| {
                                     let id = ui.make_persistent_id(("row-menu", self.dock_ui.in_sequence, id, part.first()));
-                                    row_menu_button(ui, rect, id, fg)
+                                    row_menu_button(ui, rect, link_room, id, fg)
                                 })
                                 .flatten();
                             let painter = ui.painter();
@@ -4614,6 +4667,14 @@ impl Studio {
                             if cols.compact {
                                 cw = compact_end(0.0, more.is_some());
                                 paint_flags(painter, picture, hidden, locked, resp.hover_pos());
+                            }
+                            if background.is_some() {
+                                let faint = if all { fg.gamma_multiply_u8(120) } else { p.tertiary };
+                                let inks = [fg, fg2, faint];
+                                if let Some(on) = self.background_link(ui, rect, link_at(rect), part, &label, inks) {
+                                    change_link = Some((part.clone(), on));
+                                }
+                                cw = if cols.compact { cw } else { cw.max(count_w + 6.0) } + LINK_W;
                             }
                             let name_rect = Rect::from_min_max(
                                 Pos2::new(rect.left() + indent + cols.group_name, rect.top()),
@@ -4782,7 +4843,7 @@ impl Studio {
                                 s.params.letters.as_ref()?.iter().find(|l| l.0 == visit.glyph).map(|l| l.1)
                             });
                             let slot = Rect::from_center_size(
-                                Pos2::new(rect.right() - 8.0 - count_w - 6.0 - 9.0, rect.center().y),
+                                Pos2::new(rect.right() - 8.0 - count_w - 6.0 - link_room - 9.0, rect.center().y),
                                 Vec2::new(18.0, ROW - 4.0),
                             );
                             row_name(
@@ -5076,7 +5137,7 @@ impl Studio {
                         .compact
                         .then(|| {
                             let id = ui.make_persistent_id(("row-menu", self.dock_ui.in_sequence, self.ed.doc.shapes[i].uid, depth));
-                            row_menu_button(ui, rect, id, fg)
+                            row_menu_button(ui, rect, link_room, id, fg)
                         })
                         .flatten();
                     if more.is_none() {
@@ -5098,6 +5159,18 @@ impl Studio {
                         };
                     if cols.compact {
                         paint_flags(painter, picture, hidden, locked, resp.hover_pos());
+                    }
+                    // Its link to the Background, in a column of their own
+                    // before the commands'.
+                    if background.is_some() {
+                        let faint = if selected { fg.gamma_multiply_u8(120) } else { p.tertiary };
+                        let inks = [fg, fg2, faint];
+                        if let Some(on) = self.background_link(ui, rect, link_at(rect), &[i], &label, inks) {
+                            // (Of several selected: them all, as Hide is.)
+                            let of = if selected { all_sel.iter().copied().collect() } else { vec![i] };
+                            change_link = Some((of, on));
+                        }
+                        name_right -= LINK_W;
                     }
                     let mut after_bar: Option<AfterBar> = None;
                     // (Of several selected, any of whose rows this is: what's
@@ -5145,7 +5218,7 @@ impl Studio {
                             if cols.compact {
                                 // (Left of the ⋮ whether or not that's there:
                                 // it doesn't move as the pointer comes to it.)
-                                name_right = right - compact_end(0.0, true);
+                                name_right = right - link_room - compact_end(0.0, true);
                             }
                             // The same actions as the pop-up, in its order. Stop is
                             // independent of how the thread travels. A second mark takes
@@ -5319,19 +5392,23 @@ impl Studio {
                         }
                         name_right -= 20.0;
                     }
-                    if linked.contains(&self.ed.doc.shapes[i].id) {
+                    // (With a Background, any other row's is its link to that.)
+                    let follows = self.ed.doc.shapes[i].linked
+                        && (background == Some(i) || self.ed.doc.background_linked(i).is_none() || background.is_none());
+                    if follows {
                         // A shape put around a design follows it: what
                         // it's around, pointed at.
-                        let lr = Rect::from_center_size(
-                            Pos2::new(name_right - 10.0, rect.center().y),
-                            Vec2::splat(11.0),
-                        );
+                        let in_column = background.is_some();
+                        let at = if in_column { link_at(rect) } else { Pos2::new(name_right - 10.0, rect.center().y) };
+                        let lr = Rect::from_center_size(at, Vec2::splat(11.0));
                         icons::paint(painter, lr, Icon::Link, if selected { fg } else { p.accent });
                         let id = ui.scope_id().with(("link of", sequence, self.ed.doc.shapes[i].uid));
                         let mark = ui.interact(lr.expand2(Vec2::new(4.0, (ROW - lr.height()) / 2.0)), id, Sense::hover());
                         if mark.hovered() {
                             let names = self.linked_names(&[i]);
-                            mark.on_hover_text(if names.is_empty() {
+                            mark.on_hover_text(if names.is_empty() && self.ed.doc.shapes[i].background {
+                                tr("Background").to_string()
+                            } else if names.is_empty() {
                                 tr("Linked, but the objects it was around are gone: it stays as it is.").to_string()
                             } else if self.ed.doc.drawn_around(i) {
                                 tr!("Goes around {objects}", objects = names.join(", "))
@@ -5339,7 +5416,9 @@ impl Studio {
                                 tr!("Follows {objects}", objects = names.join(", "))
                             });
                         }
-                        name_right -= 20.0;
+                        if !in_column {
+                            name_right -= 20.0;
+                        }
                     }
                     let name_rect = Rect::from_min_max(
                         Pos2::new(rect.left() + indent + cols.name, rect.top()),
@@ -5542,6 +5621,13 @@ impl Studio {
             } else if !(ui.input(|i| i.pointer.secondary_released()) && all_sel.contains(&i)) {
                 self.set_selection(&[i]);
             }
+        }
+        if let Some((of, on)) = change_link {
+            let selected: Vec<_> = self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
+            if let Err(e) = self.structural(|d| d.link_to_background(&of, on)) {
+                self.ws.status = tr!("Couldn't change it: {error}", error = e);
+            }
+            self.restore_selection(&selected);
         }
         if let Some((of, flag, others)) = flag_click {
             // Option-click: every other object instead (Illustrator's Hide
@@ -6982,17 +7068,38 @@ impl Studio {
             && self.ws.around_applique()
             && gaps.iter().all(Option::is_none);
         let background = if around.is_empty() { None } else { self.ws.around_background() };
-        let drawn = (!around.is_empty() && self.ws.around_drawn() && background.is_none())
-            .then(|| self.linked_names(&subjects).join(", "));
+        let drawn = !around.is_empty() && self.ws.around_drawn() && background.is_none();
         // (Above everything else, a Pattern Fill's pattern too: the shape's
         // own rows, before how it's sewn.)
-        let around_first = current == Kind::Motif && !around.is_empty();
-        if around_first {
+        if !around.is_empty() {
             let (mut distance, mut gap_to, mut margin_to) = (None, None, None);
             let of: Vec<usize> = subjects.iter().map(|&j| self.ed.doc.shapes[j].uid).collect();
-            theme::basic_form(ui, "around-form", (self.active_tab(), of), how, |fm| {
-                around_rows(fm, applique_around, &around, &gaps, drawn.as_deref(), background, &mut distance, &mut gap_to, &mut margin_to);
+            let of = (self.active_tab(), of);
+            let objects = self.linked_items(&subjects);
+            let mut row = objects.as_deref().map(|items| crate::linked_row::Row {
+                items,
+                thumbs: &mut self.dock_ui.thumbs,
+                shapes: &self.ed.doc.shapes,
+                stamp: crate::thumbs::Stamp { rev: self.ed.doc.rev(), plans: self.ed.replans },
+                hold: self.ed.editing,
+                clicked: None,
+                gone: None,
             });
+            theme::basic_form(ui, "around-form", of, how, |fm| {
+                around_rows(fm, applique_around, &around, &gaps, drawn, background, row.as_mut(), &mut distance, &mut gap_to, &mut margin_to);
+            });
+            let (clicked, gone) = row.map_or((None, None), |r| (r.clicked, r.gone));
+            if let Some(item) = objects.as_deref().and_then(|items| items.get(gone?)) {
+                self.unlink_item(&subjects, item);
+                ui.ctx().request_discard("an object of the Linked row is unlinked");
+                return;
+            }
+            if let Some(item) = objects.as_deref().and_then(|items| items.get(clicked?)) {
+                self.select_linked_item(item);
+                // (Its own settings, in place of these.)
+                ui.ctx().request_discard("an object of the Linked row is selected");
+                return;
+            }
             if let Some(mm) = margin_to {
                 self.ws.show_background_margin(&mut self.ed, mm * 10.0);
             }
@@ -7092,11 +7199,6 @@ impl Studio {
         let bends = design::contour_bends(&self.ed.doc.shapes[i]);
         let joining = self.ws.view_tools.marker_pick == Some(crate::view_tools::Marker::Join);
         let mut place: Option<(crate::view_tools::Marker, bool)> = None;
-        // (A Pattern Fill's are above its pattern: see there.)
-        let around_here = !around_first;
-        let mut distance = None;
-        let mut gap_to: Option<Option<f64>> = None;
-        let mut margin_to: Option<f64> = None;
         // (A blanket stitch's prongs: the way an open line of them goes, end
         // to end, and which side they're on.)
         let prongs = {
@@ -7142,9 +7244,6 @@ impl Studio {
             };
         }
         let mut rows = |fm: &mut Form| {
-        if around_here {
-            around_rows(fm, applique_around, &around, &gaps, drawn.as_deref(), background, &mut distance, &mut gap_to, &mut margin_to);
-        }
         match current {
             Kind::Fill => {
                 if fm.basic() {
@@ -8377,15 +8476,6 @@ impl Studio {
                 self.ed.doc.shapes[j].params.set_fill_texture(texture);
             }
         }
-        if let Some(mm) = distance {
-            self.ws.show_around(&mut self.ed, mm * 10.0);
-        }
-        if let Some(gap) = gap_to {
-            self.ws.show_around_gap(&mut self.ed, gap.map(|mm| mm * 10.0));
-        }
-        if let Some(mm) = margin_to {
-            self.ws.show_background_margin(&mut self.ed, mm * 10.0);
-        }
         if let Some((m, set)) = place {
             use crate::view_tools::Marker;
             self.ws.view_tools.marker_pick = (set && m == Marker::Join).then_some(m);
@@ -9350,15 +9440,15 @@ const ROW_MENU_W: f32 = 18.0;
 
 /// A Compact row's ⋮, at its right end while a mouse is over the row (or
 /// its menu is open). Not for a finger: holding one on the row opens the
-/// same menu, as a right-click does.
-fn row_menu_button(ui: &egui::Ui, row: Rect, id: egui::Id, ink: Color32) -> Option<egui::Response> {
+/// same menu, as a right-click does. `room` is what's to the right of it.
+fn row_menu_button(ui: &egui::Ui, row: Rect, room: f32, id: egui::Id, ink: Color32) -> Option<egui::Response> {
     let open = egui::Popup::is_id_open(ui.ctx(), id.with("popup"));
     let over = ui.rect_contains_pointer(row) && !ui.input(|i| i.any_touches() || i.pointer.is_decidedly_dragging());
     if !open && !over {
         return None;
     }
     let r = Rect::from_center_size(
-        Pos2::new(row.right() - 4.0 - ROW_MENU_W / 2.0, row.center().y),
+        Pos2::new(row.right() - room - 4.0 - ROW_MENU_W / 2.0, row.center().y),
         Vec2::new(ROW_MENU_W, 22.0),
     );
     let resp = ui.interact(r, id, Sense::click());

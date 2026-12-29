@@ -48,6 +48,13 @@ impl Workspace {
             .collect()
     }
 
+    /// The Background whose border a click at `p` picks, with a selection
+    /// tool in hand and nothing else there: see [`Editor::background_at`].
+    pub fn border_at(&self, ed: &Editor, p: P, tol: f64) -> Option<usize> {
+        let picks = matches!(self.tool, Tool::Select | Tool::Direct) && self.stitch_edit_index(ed).is_none();
+        picks.then(|| ed.background_at(p, tol)).flatten()
+    }
+
     /// Keep the primary selection on Shift. Box hits are already unique
     /// indices in sewing order, so there's no need to look them up by uid.
     fn select_box(&self, ed: &mut Editor, a: P, b: P, add: bool) {
@@ -332,7 +339,9 @@ impl Workspace {
             let p = self.view.to_design(rect, h);
             ed.pick(p, tol)
                 .or_else(|| (self.tool == Tool::Select).then(|| ed.text_at(p, tol)).flatten())
+                .or_else(|| self.border_at(ed, p, tol))
         });
+        let on_border = self.hovered.is_some_and(|i| ed.doc.shapes[i].background);
         // (A selection box being dragged out keeps the pointer till it's let
         // go of, whatever it's over: one of the controls below taking it
         // for its own would leave the box hanging.)
@@ -413,7 +422,7 @@ impl Workspace {
             let q = self.view.to_design(rect, at);
             let twice = input.double_clicked();
             // (A double-click on a member of a group goes into the group.)
-            let into = self.hovered.is_some_and(|i| !ed.in_scope(i) || ed.click_group(i).is_some());
+            let into = !on_border && self.hovered.is_some_and(|i| !ed.in_scope(i) || ed.click_group(i).is_some());
             if self.over_direction_line(ed, rect, at) && !(twice && into) {
                 on_line = twice;
                 if twice {
@@ -539,6 +548,7 @@ impl Workspace {
                 && self.drag.is_none()
                 && self.marquee.is_none()
                 && self.hovered.is_some()
+                && !on_border
                 && input
                     .hover_pos()
                     .is_some_and(|hp| self.handle_at(ed, rect, hp).is_none())
@@ -565,7 +575,8 @@ impl Workspace {
                     }
                     self.begin_drag(ed, None, p);
                 } else {
-                    // Over nothing: a box to select with.
+                    // Over nothing, or a Background's border, which isn't
+                    // to be dragged: a box to select with.
                     self.marquee = Some((p, p));
                 }
             }
@@ -618,6 +629,11 @@ impl Workspace {
                 // An object with no group left to go into: into its
                 // stitches, its needle points to edit one by one.
                 match self.hovered {
+                    // (Not the group a Background happens to be listed in.)
+                    Some(i) if on_border => {
+                        self.click_select(ed, i, false, true);
+                        self.enter_stitch_edit(ed);
+                    }
                     Some(i) if ed.doc.trace_id(i).is_some() && ed.free(i) => {
                         self.click_select(ed, i, false, true);
                         self.trace_request = Some(i);
@@ -637,7 +653,7 @@ impl Workspace {
                     None => self.exit_isolation(ed),
                 }
             } else if input.clicked() {
-                let direct = input.mods.command;
+                let direct = input.mods.command || on_border;
                 match self.hovered {
                     Some(i) => self.click_select(ed, i, shift, direct),
                     None => {
@@ -668,7 +684,7 @@ impl Workspace {
             && let Some(i) = self.hovered
             && !ed.sel_indices().contains(&i)
         {
-            self.click_select(ed, i, false, false);
+            self.click_select(ed, i, false, on_border);
         }
         let pan = input.dragged_by(Button::Middle)
             || input.dragged_by(Button::Secondary)

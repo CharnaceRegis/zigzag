@@ -3388,7 +3388,7 @@ msgstr[1] "{n} nesne yapıştırıldı."
 msgid "Couldn't paste: {error}"
 msgstr "Yapıştırılamadı: {error}"
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "Değiştirilemedi: {error}"
 
@@ -6047,16 +6047,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "Çevrelediği nesnelerin ne kadar dışına taştığı"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "Arka plan"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "Etrafında aplike"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "Etrafında şekil: {objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6357,6 +6349,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Aynı iplikteki katmanlar yeniden en kısa yoldan dikiliyor."
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "{object} ile arka planın bağlantısını kaldır"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "{object} ile arka planı bağla"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "Arka plan kilitli"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "{objects} nesnesini izler"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "Henüz katman yok. Bir SVG açın ya da bırakın, metin ekleyin veya kalemle çizin."
 
@@ -6495,16 +6503,16 @@ msgid "After this object"
 msgstr "Bu nesneden sonra"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "Arka plan"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "Bağlı, ama çevrelediği nesneler artık yok: olduğu gibi kalır."
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "{objects} etrafını sarar"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "{objects} nesnesini izler"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8480,8 +8488,8 @@ msgid "Shape added around the selection."
 msgstr "Seçimin etrafına şekil eklendi."
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "Arka plan eklendi: Katmanlar'dan seçin."
+msgid "Background added: click its border to select it."
+msgstr "Arka plan eklendi: seçmek için kenarına tıklayın."
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8499,7 +8507,7 @@ msgstr "Artık içindeki nesnelerin etrafını sarıyor."
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "Etrafında şekil olarak kullanılamadı: {error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "Bağı koptu: artık nesnelerini izlemiyor."
 
@@ -9071,6 +9079,20 @@ msgstr "Aynı anda çok fazla paylaşılan tasarım açılıyor. Birazdan onu ye
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "paylaşılan tasarım"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "Bağını kopar"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "Bağlı"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "Nesne yok"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

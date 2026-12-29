@@ -3355,7 +3355,7 @@ msgstr[0] "已粘贴 {n} 个对象。"
 msgid "Couldn't paste: {error}"
 msgstr "无法粘贴：{error}"
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "无法更改：{error}"
 
@@ -5968,16 +5968,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "超出所围对象的距离"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "背景"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "周围贴布"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "周围形状：{objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6277,6 +6269,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "同一绣线的图层重新按最短路径刺绣。"
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "取消 {object} 与背景的关联"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "将 {object} 与背景关联"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "背景已锁定"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "跟随 {objects}"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "还没有图层。打开或拖入一个 SVG、添加文字，或用钢笔绘制。"
 
@@ -6412,16 +6420,16 @@ msgid "After this object"
 msgstr "此对象之后"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "背景"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "已链接，但所围对象已不存在：保持原样。"
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "围绕 {objects}"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "跟随 {objects}"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8371,8 +8379,8 @@ msgid "Shape added around the selection."
 msgstr "已在所选内容周围添加形状。"
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "已添加背景：在图层中选择它。"
+msgid "Background added: click its border to select it."
+msgstr "已添加背景：点击其边缘即可选择。"
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8390,7 +8398,7 @@ msgstr "它现在围绕着其中的对象。"
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "无法用作周围形状：{error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "已取消链接：不再跟随其对象。"
 
@@ -8960,6 +8968,20 @@ msgstr "同时打开的共享图案太多。请稍后再试一次。"
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "共享的图案"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "取消链接"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "已链接"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "无对象"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

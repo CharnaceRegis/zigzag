@@ -217,6 +217,27 @@ impl Editor {
         hit_test_on(&self.doc.shapes, p, tol, &fabric, |i| self.free(i)).map(|i| self.shape_of(i))
     }
 
+    /// The Background, where `p` is within `tol` (design units) of its
+    /// border: its edge along the hoop, or round what's cut out of it, as
+    /// wide as the stitches along it. What it fills, the pointer goes
+    /// through ([`pick`](Self::pick) leaves it out), or no click or
+    /// selection box would get past it. Not a locked or hidden one, nor
+    /// one outside the entered group.
+    pub fn background_at(&self, p: crate::geom::P, tol: f64) -> Option<usize> {
+        let i = self.doc.background()?;
+        if !self.free(i) || !self.in_scope(i) {
+            return None;
+        }
+        let s = &self.doc.shapes[i];
+        let q = &s.params;
+        let reach = match q.kind {
+            Some(Kind::Blanket) => q.width.unwrap_or(q.blanket_default_width()) * 10.0,
+            Some(Kind::Satin | Kind::Applique | Kind::Couching) => crate::design::line_reach(s),
+            _ => 0.0,
+        };
+        super::hit::outline_hit_where(std::slice::from_ref(s), p, tol.max(reach), |_| true).map(|_| i)
+    }
+
     /// Whether object `i` is a shape that can have an outline: a filled
     /// shape, not a line (one already) and not text.
     pub fn takes_outline(&self, i: usize) -> bool {

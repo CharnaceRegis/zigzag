@@ -2220,7 +2220,11 @@ impl Workspace {
         {
             let q = self.view.to_design(rect, pos);
             let convert = input.mods.command && !mods.shift;
-            match self.direct_hit(ed, path.as_deref(), q, tol) {
+            let hit = match self.direct_hit(ed, path.as_deref(), q, tol) {
+                Hit::Nothing => self.border_at(ed, q, tol).map_or(Hit::Nothing, Hit::Object),
+                hit => hit,
+            };
+            match hit {
                 Hit::Anchor(a) if convert && self.takes_handles(ed, path.as_deref(), a) => {
                     self.convert_point(ed, a);
                 }
@@ -2267,7 +2271,9 @@ impl Workspace {
                 }
                 Hit::Object(i) => {
                     // On its outline: the point clicked, or the segment's two.
-                    let picked = match self.outline_hit(ed, i, q, tol) {
+                    // (A Background's points are the hoop's: none.)
+                    let on = (!ed.doc.shapes[i].background).then(|| self.outline_hit(ed, i, q, tol)).flatten();
+                    let picked = match on {
                         Some((_, Hit::Anchor(a))) => vec![a],
                         Some((p, Hit::Segment(s, a, _))) => {
                             vec![(s, a), (s, (a + 1) % p[s].anchors.len())]
@@ -2334,6 +2340,7 @@ impl Workspace {
             let path = self.editable_path(ed);
             let on = match self.direct_hit(ed, path.as_deref(), q, tol) {
                 Hit::Object(i) => Some(i),
+                Hit::Nothing => self.border_at(ed, q, tol),
                 Hit::Segment(s, ..)
                     if self.path_edit.line != LineSlot::At(s)
                         && self.path_edit.route.as_ref().is_none_or(|r| r.at != s) =>
@@ -2397,7 +2404,7 @@ impl Workspace {
                     _ => direct_cursor(path, hit, true, mods.alt),
                 }
             } else if !stitches && !mods.shift
-                && let Some(i) = self.hovered.filter(|&i| ed.sel_index() != Some(i))
+                && let Some(i) = self.hovered.filter(|&i| ed.sel_index() != Some(i) && !ed.doc.shapes[i].background)
                 && let Some((other, hit)) = self.outline_hit(ed, i, q, tol)
             {
                 // The canvas already picked the frontmost object for this frame.

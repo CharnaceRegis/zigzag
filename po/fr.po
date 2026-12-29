@@ -3388,7 +3388,7 @@ msgstr[1] "{n} objets collés."
 msgid "Couldn't paste: {error}"
 msgstr "Impossible de coller : {error}"
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "Impossible de le modifier : {error}"
 
@@ -6047,16 +6047,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "Jusqu'où elle dépasse les objets qu'elle entoure"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "Fond"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "Appliqué autour"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "Forme autour : {objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6357,6 +6349,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Les calques d’un même fil sont de nouveau brodés par le chemin le plus court."
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "Dissocier {object} du fond"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "Lier {object} au fond"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "Le fond est verrouillé"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "Suit {objects}"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "Aucun calque pour l’instant. Ouvrez ou déposez un SVG, ajoutez du texte, ou dessinez à la plume."
 
@@ -6495,16 +6503,16 @@ msgid "After this object"
 msgstr "Après cet objet"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "Fond"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "Liée, mais les objets qu'elle entourait ont disparu : elle reste telle quelle."
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "Entoure {objects}"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "Suit {objects}"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8480,8 +8488,8 @@ msgid "Shape added around the selection."
 msgstr "Forme ajoutée autour de la sélection."
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "Fond ajouté : sélectionnez-le dans Calques."
+msgid "Background added: click its border to select it."
+msgstr "Fond ajouté : cliquez sur son bord pour le sélectionner."
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8499,7 +8507,7 @@ msgstr "Elle entoure maintenant les objets qu’elle contient."
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "Impossible de l’utiliser comme forme autour : {error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "Déliée : elle ne suit plus ses objets."
 
@@ -9071,6 +9079,20 @@ msgstr "Trop de dessins partagés s’ouvrent en même temps. Réessayez celui-c
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "le dessin partagé"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "Dissocier"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "Liés"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "Aucun objet"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

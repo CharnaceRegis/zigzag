@@ -3355,7 +3355,7 @@ msgstr[0] "{n} 個のオブジェクトをペーストしました。"
 msgid "Couldn't paste: {error}"
 msgstr "ペーストできませんでした：{error}"
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "変更できませんでした：{error}"
 
@@ -5968,16 +5968,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "囲んでいるオブジェクトからはみ出す距離"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "背景"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "周囲のアップリケ"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "周囲の図形：{objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6277,6 +6269,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "同じ糸のレイヤーは再び最短経路で縫われます。"
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "{object} と背景のリンクを解除"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "{object} を背景にリンク"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "背景はロックされています"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "{objects} に追従"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "レイヤーはまだありません。SVG を開くかドロップするか、テキストを追加するか、ペンで描いてください。"
 
@@ -6412,16 +6420,16 @@ msgid "After this object"
 msgstr "このオブジェクトの後"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "背景"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "リンクされていますが、囲んでいたオブジェクトがありません: そのまま残ります。"
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "{objects} を囲む"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "{objects} に追従"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8371,8 +8379,8 @@ msgid "Shape added around the selection."
 msgstr "選択範囲の周囲に図形を追加しました。"
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "背景を追加しました。レイヤーで選択できます。"
+msgid "Background added: click its border to select it."
+msgstr "背景を追加しました。縁をクリックすると選択できます。"
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8390,7 +8398,7 @@ msgstr "内側のオブジェクトを囲むようになりました。"
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "周囲の図形として使えませんでした：{error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "リンクを解除しました: オブジェクトに追従しなくなります。"
 
@@ -8960,6 +8968,20 @@ msgstr "一度に開いている共有デザインが多すぎます。少し待
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "共有デザイン"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "リンクを解除"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "リンク先"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "オブジェクトなし"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

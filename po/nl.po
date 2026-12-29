@@ -3388,7 +3388,7 @@ msgstr[1] "{n} objecten geplakt."
 msgid "Couldn't paste: {error}"
 msgstr "Kan niet plakken: {error}"
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "Kon het niet veranderen: {error}"
 
@@ -6047,16 +6047,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "Hoe ver hij buiten de objecten reikt waar hij omheen ligt"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "Achtergrond"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "Applicatie eromheen"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "Vorm eromheen: {objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6357,6 +6349,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Lagen van één garen worden weer via de kortste weg geborduurd."
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "{object} loskoppelen van de achtergrond"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "{object} koppelen aan de achtergrond"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "De achtergrond is vergrendeld"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "Volgt {objects}"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "Nog geen lagen. Open of sleep een SVG, voeg tekst toe, of teken met de pen."
 
@@ -6495,16 +6503,16 @@ msgid "After this object"
 msgstr "Na dit object"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "Achtergrond"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "Gekoppeld, maar de objecten waar hij omheen lag zijn weg: hij blijft zoals hij is."
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "Ligt om {objects}"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "Volgt {objects}"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8480,8 +8488,8 @@ msgid "Shape added around the selection."
 msgstr "Vorm rond de selectie toegevoegd."
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "Achtergrond toegevoegd: selecteer hem in Lagen."
+msgid "Background added: click its border to select it."
+msgstr "Achtergrond toegevoegd: klik op de rand om hem te selecteren."
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8499,7 +8507,7 @@ msgstr "Hij ligt nu om de objecten erin."
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "Kan niet als vorm eromheen gebruiken: {error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "Ontkoppeld: hij volgt zijn objecten niet meer."
 
@@ -9071,6 +9079,20 @@ msgstr "Er worden te veel gedeelde ontwerpen tegelijk geopend. Probeer dat ontwe
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "het gedeelde ontwerp"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "Loskoppelen"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "Gekoppeld"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "Geen objecten"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

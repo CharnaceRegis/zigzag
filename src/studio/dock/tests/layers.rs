@@ -86,6 +86,119 @@ fn the_merge_row_shows_only_for_two_or_more_run_objects() {
 }
 
 #[test]
+fn a_groups_link_and_a_selections_are_for_all_of_them() {
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+        <g id="pair"><rect id="one" x="2" y="5" width="10" height="10" fill="#c00000"/>
+        <rect id="two" x="17" y="5" width="10" height="10" fill="#00a000"/></g>
+        <rect id="three" x="32" y="5" width="10" height="10" fill="#0000c0"/>
+        <rect id="four" x="47" y="5" width="10" height="10" fill="#c0c000"/>
+    </svg>"##;
+    for (width, compact) in [(340.0, false), (220.0, true)] {
+        let mut s = Studio::with_file(None, None);
+        s.set_document(zigzag::document::Document::from_svg(svg, "test", None).unwrap());
+        s.add_background();
+        s.replan();
+        s.dock.layers_sewing_order = false;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(width, 300.0))
+            .build_ui_state(move |ui, s: &mut Studio| {
+                theme::set_compact(ui.ctx(), compact);
+                s.objects_body(ui, false);
+            }, s);
+        h.run_steps(3);
+        let linked = |h: &Harness<'_, Studio>| -> Vec<String> {
+            let doc = &h.state().ed.doc;
+            (0..doc.shapes.len())
+                .filter(|&i| doc.background_linked(i) == Some(true))
+                .map(|i| h.state().ed.names[i].clone())
+                .collect()
+        };
+        let link = |h: &Harness<'_, Studio>, name: &str| {
+            h.get_by_role_and_label(egui::accesskit::Role::Button, name).rect().center()
+        };
+        // In one column, a group's too, wherever the pointer is.
+        let pair = link(&h, "Unlink pair from Background");
+        assert_eq!(link(&h, "Unlink three from Background").x, pair.x);
+        h.hover_at(pair);
+        h.run_steps(3);
+        assert_eq!(link(&h, "Unlink pair from Background"), pair, "it stays put");
+        let undo = h.state().ed.undo.len();
+        h.get_by_label("Unlink pair from Background").click();
+        h.run_steps(3);
+        assert_eq!(linked(&h), ["three", "four"]);
+        assert_eq!(h.state().ed.undo.len(), undo + 1);
+        h.get_by_label("Link pair to Background").click();
+        h.run_steps(3);
+        assert_eq!(linked(&h).len(), 4);
+        // Two selected: either's link is for both; another's is its own.
+        let at = |h: &Harness<'_, Studio>, n: &str| h.state().ed.names.iter().position(|x| x == n).unwrap();
+        let both = [at(&h, "three"), at(&h, "four")];
+        h.state_mut().set_selection(&both);
+        h.run_steps(2);
+        h.get_by_label("Unlink three from Background").click();
+        h.run_steps(3);
+        assert_eq!(linked(&h), ["one", "two"]);
+        assert_eq!(h.state().sel_indices().len(), 2);
+        // A locked Background's can't be changed.
+        let bg = h.state().ed.doc.background().unwrap();
+        h.state_mut().ed.doc.shapes[bg].params.lock = Some(true);
+        h.run_steps(2);
+        h.get_by_label("Link four to Background").click();
+        h.run_steps(3);
+        assert_eq!(linked(&h), ["one", "two"]);
+    }
+}
+
+#[test]
+fn background_links_are_edited_from_layers_without_selecting_or_moving_the_object() {
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+        <rect id="one" x="5" y="5" width="15" height="15" fill="#c00000"/>
+        <rect id="two" x="35" y="5" width="15" height="15" fill="#00a000"/>
+    </svg>"##;
+    for (width, compact, sewn) in [(340.0, false, false), (200.0, true, true)] {
+        let mut s = Studio::with_file(None, None);
+        s.set_document(zigzag::document::Document::from_svg(svg, "test", None).unwrap());
+        s.add_background();
+        s.replan();
+        s.dock.layers_sewing_order = sewn;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(width, 300.0))
+            .build_ui_state(move |ui, s: &mut Studio| {
+                theme::set_compact(ui.ctx(), compact);
+                s.objects_body(ui, false);
+            }, s);
+        h.run_steps(3);
+        let order = h.state().ed.names.clone();
+        let undo = h.state().ed.undo.len();
+        let bg = h.state().ed.doc.background().unwrap();
+        let at = |h: &Harness<'_, Studio>, name: &str| {
+            h.get_by_role_and_label(egui::accesskit::Role::Button, name).rect().center()
+        };
+        let first = at(&h, "Unlink one from Background");
+        let second = at(&h, "Unlink two from Background");
+        assert_eq!(first.x, second.x);
+        assert_eq!(first.y < second.y, sewn);
+        h.get_by_label("Unlink one from Background").click();
+        h.run_steps(3);
+        assert_eq!(h.state().ed.doc.linked_to(&[bg]), [(bg, vec![2])]);
+        assert_eq!(h.state().ed.names, order);
+        assert_eq!(h.state().sel_indices(), [bg]);
+        assert_eq!(h.state().ed.undo.len(), undo + 1);
+        assert_eq!(at(&h, "Link one to Background"), first);
+        assert!(h.state_mut().apply_history(crate::app::History::Undo));
+        assert_eq!(h.state().ed.doc.background_linked(1), Some(true));
+        assert!(h.state_mut().apply_history(crate::app::History::Redo));
+        assert_eq!(h.state().ed.doc.background_linked(1), Some(false));
+        h.run_steps(2);
+        h.get_by_label("Link one to Background").click();
+        h.run_steps(3);
+        assert_eq!(h.state().ed.doc.linked_to(&[bg]), [(bg, vec![1, 2])]);
+        assert_eq!(h.state().ed.names, order);
+        assert_eq!(h.state().sel_indices(), [bg]);
+    }
+}
+
+#[test]
 fn layers_are_dragged_to_another_place_in_the_sewing_order() {
     let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="40mm" viewBox="0 0 100 40">
             <rect id="one" x="5" y="5" width="15" height="15" fill="#c00000"/>

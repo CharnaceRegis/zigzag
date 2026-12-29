@@ -3388,7 +3388,7 @@ msgstr[1] "{n} ऑब्जेक्ट पेस्ट किए गए।"
 msgid "Couldn't paste: {error}"
 msgstr "पेस्ट नहीं हो सका: {error}"
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr "बदला नहीं जा सका: {error}"
 
@@ -6047,16 +6047,8 @@ msgid "How far it reaches past the objects it's around"
 msgstr "जिन ऑब्जेक्ट को घेरता है उनसे कितना बाहर जाता है"
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr "पृष्ठभूमि"
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
 msgstr "चारों ओर ऐप्लिके"
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
-msgstr "चारों ओर आकार: {objects}"
 
 #: src/studio/dock.rs
 msgid "Shape Around"
@@ -6357,6 +6349,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "एक ही धागे की लेयर फिर से सबसे छोटे रास्ते से सिलती हैं।"
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr "{object} को पृष्ठभूमि से अलग करें"
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr "{object} को पृष्ठभूमि से जोड़ें"
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr "पृष्ठभूमि लॉक है"
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr "{objects} के साथ चलता है"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "अभी कोई लेयर नहीं है। SVG खोलें या यहाँ छोड़ें, टेक्स्ट जोड़ें, या पेन से ड्रॉ करें।"
 
@@ -6495,16 +6503,16 @@ msgid "After this object"
 msgstr "इस ऑब्जेक्ट के बाद"
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr "पृष्ठभूमि"
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr "लिंक है, पर जिन ऑब्जेक्ट को घेरता था वे नहीं रहे: जैसा है वैसा रहता है।"
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
 msgstr "{objects} के चारों ओर है"
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
-msgstr "{objects} के साथ चलता है"
 
 #: src/studio/dock.rs src/studio/settings.rs
 msgid "Add"
@@ -8480,8 +8488,8 @@ msgid "Shape added around the selection."
 msgstr "चयन के चारों ओर आकार जोड़ा गया।"
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
-msgstr "पृष्ठभूमि जोड़ी गई: इसे लेयर में चुनें।"
+msgid "Background added: click its border to select it."
+msgstr "पृष्ठभूमि जोड़ी गई: इसे चुनने के लिए इसके किनारे पर क्लिक करें।"
 
 #: src/studio/layout.rs
 msgid "Couldn't add the background: {error}"
@@ -8499,7 +8507,7 @@ msgstr "अब यह अपने अंदर के ऑब्जेक्ट 
 msgid "Couldn't use it as a shape around: {error}"
 msgstr "चारों ओर आकार की तरह इस्तेमाल नहीं हो सका: {error}"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr "लिंक हटाया गया: अब अपने ऑब्जेक्ट के साथ नहीं चलता।"
 
@@ -9071,6 +9079,20 @@ msgstr "एक साथ बहुत सारे शेयर किए गए
 #: src/studio/link.rs
 msgid "the shared design"
 msgstr "शेयर किया गया डिज़ाइन"
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr "अनलिंक करें"
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr "लिंक किए हुए"
+
+#: src/studio/linked_row.rs
+msgid "No objects"
+msgstr "कोई ऑब्जेक्ट नहीं"
 
 #: src/studio/machine.rs
 msgid "This build has no Bluetooth. Rebuild with --features gui,ble."

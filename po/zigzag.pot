@@ -3385,7 +3385,7 @@ msgstr[1] ""
 msgid "Couldn't paste: {error}"
 msgstr ""
 
-#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/reference_images.rs
+#: src/editor/tools/layout.rs src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/linked_row.rs src/studio/reference_images.rs
 msgid "Couldn't change it: {error}"
 msgstr ""
 
@@ -6044,15 +6044,7 @@ msgid "How far it reaches past the objects it's around"
 msgstr ""
 
 #: src/studio/dock.rs
-msgid "Background"
-msgstr ""
-
-#: src/studio/dock.rs
 msgid "Appliqué Around"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Shape Around: {objects}"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -6354,6 +6346,22 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "Unlink {object} from Background"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Link {object} to Background"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Background is locked"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Follows {objects}"
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr ""
 
@@ -6492,15 +6500,15 @@ msgid "After this object"
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "Background"
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
 msgstr ""
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Follows {objects}"
 msgstr ""
 
 #: src/studio/dock.rs src/studio/settings.rs
@@ -8477,7 +8485,7 @@ msgid "Shape added around the selection."
 msgstr ""
 
 #: src/studio/layout.rs
-msgid "Background added: select it in Layers."
+msgid "Background added: click its border to select it."
 msgstr ""
 
 #: src/studio/layout.rs
@@ -8496,7 +8504,7 @@ msgstr ""
 msgid "Couldn't use it as a shape around: {error}"
 msgstr ""
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
 msgstr ""
 
@@ -9067,6 +9075,20 @@ msgstr ""
 
 #: src/studio/link.rs
 msgid "the shared design"
+msgstr ""
+
+#: src/studio/linked_row.rs
+msgctxt "an object from the shape around it"
+msgid "Unlink"
+msgstr ""
+
+#: src/studio/linked_row.rs
+msgctxt "the objects a shape goes around"
+msgid "Linked"
+msgstr ""
+
+#: src/studio/linked_row.rs
+msgid "No objects"
 msgstr ""
 
 #: src/studio/machine.rs
