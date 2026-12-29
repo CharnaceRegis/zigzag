@@ -125,6 +125,9 @@
   `add_background`, and `set_object`'s `background_margin_mm`.
 - On a Mac, a lesson video keeps its whole closing clip when the computer
   is busy. It could stop a moment into it.
+- In **Trace Image**, opening a line drawing's **Advanced** settings no
+  longer sets **Blur** or **Threshold** by itself. They follow **Detail**
+  until you change them, and again once they're put back at their mark.
 - **Embrilliance .be files open as objects.** Lettering comes in as text you
   can retype, in the same BX font; drawn runs, bean stitches included, and
   satin columns come in as runs and satins with their own settings. Each is
