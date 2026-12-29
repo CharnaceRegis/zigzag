@@ -140,6 +140,11 @@
   inches so **View › Actual Size** (`100%`) matches real dimensions, and
   Linux now reads your monitor's size automatically on both Wayland and
   X11.
+- Only selecting objects in a group that has stitch settings of its own no
+  longer sets their **Spacing**, **Density** or **Length** to the fabric's
+  default, with a step to undo. With several selected, it could replace a
+  value one of them had. It happened on fabrics other than Standard, such
+  as to fills on **Thin cotton cap** and **Leather and vinyl**.
 
 ## 0.1.28 — 2026-12-24
 
