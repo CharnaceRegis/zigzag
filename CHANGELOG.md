@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.29
+## 0.1.29 — 2026-12-29
 
 - **Blend** no longer sews lines across the picture. The thread goes under
   what's sewn later, over its own color, or along the edges of shapes, and
@@ -16,6 +16,8 @@
 - The Agent panel no longer warns about steps the agent puts right itself, or
   about issues it already looked at. Open the steps to see why one failed.
 - Agents can write a gradient's stops from 0 to 1, with a color for each.
+- The library behind the connection between ZigZag and agents on your
+  computer is updated, with fixes for two security issues found in it.
 - You can use any word in an object's name, such as **satin** or
   **border**.
 - Editing a cross-stitch trace keeps stops, trims and links on the colors
@@ -25,7 +27,6 @@
 - The Library keeps individually selected outlines. Picking a pattern again
   after editing a copy in another design keeps both drawings separate.
   Library tools distinguish shapes by key and report unfinished saves.
-
 - **Layers** shows a link on every layer the **Background** goes around.
   Click it to remove that layer’s gap. Point at the row and click again
   to restore it. A group’s link covers everything in it, and with several
