@@ -245,8 +245,10 @@ impl Document {
                 let own = counts(s).then(|| crate::design::line_reach(s));
                 let Some(more) = own.into_iter().chain(past.get(i).copied()).reduce(f64::max) else { continue };
                 for &k in of {
+                    // (It's as far from the cover or border on its edge.)
+                    let far = crate::design::edge_reach(&self.shapes[k]) + by + more;
                     let past = past.entry(k).or_default();
-                    *past = past.max(by + more);
+                    *past = past.max(far);
                 }
             }
         }
@@ -638,8 +640,12 @@ mod tests {
     #[test]
     fn a_patchs_edge_is_as_far_from_the_design_at_every_size() {
         for oval in [false, true] {
-            for chain in [false, true] {
+            for (chain, covered) in [(false, false), (true, false), (false, true), (true, true)] {
                 let mut d = patch();
+                if covered {
+                    d.shapes[0].params.kind = Some(Kind::Applique);
+                    d.shapes[0].params.width = Some(6.0);
+                }
                 if oval {
                     d.settings.set_hoop(Hoop { shape: HoopShape::Oval, ..Hoop::rect(130.0, 180.0) }, None);
                 }

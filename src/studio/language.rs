@@ -681,6 +681,19 @@ mod tests {
             .collect()
     }
 
+    /// View › Zoom to Hoop shows the whole hoop, and Object › Fit to Hoop
+    /// makes the design as big as it: two names in every language, or
+    /// there's no telling which one changes the design.
+    #[test]
+    fn zoom_to_hoop_and_fit_to_hoop_have_names_of_their_own() {
+        for (code, path) in po_files() {
+            let entries = parse_po(&std::fs::read_to_string(path).unwrap());
+            let said = |id: &str| entries.iter().find(|e| e.id == id).unwrap().strs[0].clone();
+            let (zoom, fit) = (said("Zoom to Hoop"), said("Fit to Hoop"));
+            assert!(!zoom.is_empty() && !fit.is_empty() && zoom != fit, "{code}: both are {zoom}");
+        }
+    }
+
     /// `po/` is in step with the code: the template lists every string, and
     /// each language's file has exactly those (with or without a
     /// translation yet). `ZIGZAG_UPDATE_PO=1` makes them so.

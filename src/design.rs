@@ -5849,6 +5849,26 @@ impl Kept {
     }
 }
 
+/// How far outside a filled shape the satin along its edge is sewn, units:
+/// an appliqué's cover (an E or V stitch one points in), or a border.
+pub fn edge_reach(s: &Shape) -> f64 {
+    use crate::params::{AppliqueCover, AppliqueStep};
+    let p = &s.params;
+    let (width, at) = match (&s.geometry, p.kind) {
+        (Geometry::Fill { .. }, Some(Kind::Applique))
+            if p.applique_cover() == AppliqueCover::Satin
+                && p.step.is_none_or(|step| step == AppliqueStep::Cover) =>
+        {
+            (p.width.unwrap_or(defaults::APPLIQUE_WIDTH), p.applique_position_pct())
+        }
+        (Geometry::Fill { .. }, Some(Kind::Satin)) if p.is_border() => {
+            (p.width.unwrap_or(defaults::OUTLINE_SATIN_WIDTH), p.satin_position_pct())
+        }
+        _ => return 0.0,
+    };
+    (mm(width) * (1.0 - at / 100.0)).max(0.0)
+}
+
 /// How far a shape's stitches reach either side of its lines, units: half
 /// a stroke's width, and as far again as a satin or an appliqué's cover is
 /// moved off its line (see [`Params::satin_position`]).

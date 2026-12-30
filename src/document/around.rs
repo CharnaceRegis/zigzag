@@ -282,6 +282,8 @@ pub(super) struct Look {
     /// How wide a line is sewn (its bits).
     width: Option<u64>,
     rails: Option<(usize, usize)>,
+    /// How far past its outline its edge is sewn.
+    edge: f64,
 }
 /// Why a Background isn't moved or shaped by hand.
 pub(super) const BACKGROUND_HELD: &str = "a Background follows the hoop: set its edge margin and gap instead, or unlink it first";
@@ -1107,7 +1109,7 @@ impl Document {
 
     /// Whether the linked shapes are drawn for another hoop, or round other
     /// objects, than there are now: one deleted, say, hidden, or a satin
-    /// line of another width. (What's moved or reshaped is followed as it's
+    /// line or an appliqué's cover of another width. (What's moved or reshaped is followed as it's
     /// read in.) Asked every frame.
     pub fn links_behind(&self) -> bool {
         self.shapes.iter().any(|s| s.linked)
@@ -1135,6 +1137,7 @@ impl Document {
                 satin,
                 width: s.params.width.filter(|_| line).map(f64::to_bits),
                 rails: s.params.satin_rails().filter(|_| satin),
+                edge: crate::design::edge_reach(s),
             }
         })
     }
@@ -1191,12 +1194,20 @@ impl Document {
     /// The outline of all of `idx`, solid (design units).
     fn outline_of(&self, idx: &[usize]) -> BezPath {
         // (A satin column is what's between its rails: its rungs can reach
-        // past them, and its ends are open.)
+        // past them, and its ends are open. An appliqué's cover and a satin
+        // border are sewn across the edge, so it's as far as they go.)
         let parts: Vec<(Vec<Polyline>, FillRule)> = idx
             .iter()
-            .map(|&i| match super::cut::column_outline(&self.shapes[i]) {
-                Some(rings) => (rings, FillRule::NonZero),
-                None => self.area(i),
+            .map(|&i| {
+                let s = &self.shapes[i];
+                if let Some(rings) = super::cut::column_outline(s) {
+                    return (rings, FillRule::NonZero);
+                }
+                let (rings, rule) = self.area(i);
+                match crate::design::edge_reach(s) {
+                    past if past > 0.0 => (boolean::offset_round(&rings, rule, past), FillRule::NonZero),
+                    _ => (rings, rule),
+                }
             })
             .collect();
         bezier::from_rings(&solid(boolean::union(&parts)), RESULT_TOL)
@@ -3083,6 +3094,54 @@ mod tests {
     /// A saved design's Background goes with it where it's placed, smaller
     /// or larger too, as an ordinary shape. Where there's one already, that
     /// one goes round what's placed.
+    /// The room left round an appliqué is from its cover, and round a satin
+    /// border from that, however wide they're made and wherever on the edge.
+    #[test]
+    fn the_gap_is_from_an_appliques_cover_and_a_satin_border() {
+        use crate::params::AppliqueCover;
+        for kind in [Kind::Applique, Kind::Satin] {
+            for background in [false, true] {
+                let mut d = doc(r##"<path id="sq" d="M35 35h30v30h-30z" fill="#d00"/>"##);
+                d.shapes[0].params.kind = Some(kind);
+                d.shapes[0].params.border = (kind == Kind::Satin).then_some(true);
+                d.shapes[0].params.width = Some(3.0);
+                let uid = d.shapes[0].uid;
+                let i = if background { d.add_background(BACKGROUND_MARGIN, 10.0) } else { d.add_shape_around(&[0], 60.0, Some(10.0), None) }.unwrap();
+                assert!(d.shapes[i].linked);
+                // How far out of the square's edge the hole round it is, mm.
+                let hole = |d: &Document| {
+                    let s = d.shapes.iter().find(|s| s.linked).unwrap();
+                    let svg::Geometry::Fill { rings, .. } = &s.geometry else { panic!() };
+                    let wide = |r: &Polyline| {
+                        let mut b = Bounds::empty();
+                        r.iter().for_each(|&p| b.add(p));
+                        b.width()
+                    };
+                    (rings.iter().map(wide).fold(f64::MAX, f64::min) - 300.0) / 20.0
+                };
+                let near = |d: &Document, mm: f64, what: &str| {
+                    assert!((hole(d) - mm).abs() < 0.05, "{kind:?} {what}: {} not {mm}", hole(d));
+                };
+                near(&d, 2.5, "3 mm wide");
+                let set = |d: &mut Document, f: &dyn Fn(&mut Params)| {
+                    f(&mut d.shapes.iter_mut().find(|s| s.uid == uid).unwrap().params);
+                    assert!(d.follow_links().unwrap());
+                    d.sync().unwrap();
+                };
+                set(&mut d, &|p| p.width = Some(5.0));
+                near(&d, 3.5, "5 mm wide");
+                set(&mut d, &|p| p.satin_position = Some(60.0));
+                near(&d, 3.0, "moved in");
+                let again = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+                near(&again, 3.0, "opened again");
+                if kind == Kind::Applique {
+                    set(&mut d, &|p| p.applique_cover = Some(AppliqueCover::E));
+                    near(&d, 1.0, "in E stitch, which points in");
+                }
+            }
+        }
+    }
+
     #[test]
     fn a_placed_design_brings_its_background_or_leaves_yours() {
         use crate::document::Placement;

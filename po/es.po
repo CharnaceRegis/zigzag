@@ -677,7 +677,7 @@ msgstr "Ajustar a la ventana"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "Ajustar al bastidor"
+msgstr "Ver todo el bastidor"
 
 #: src/studio/commands.rs
 msgid "Actual Size"

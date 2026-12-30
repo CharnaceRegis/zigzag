@@ -677,7 +677,7 @@ msgstr "Vừa cửa sổ"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "Vừa khung"
+msgstr "Xem toàn khung"
 
 #: src/studio/commands.rs
 msgid "Actual Size"

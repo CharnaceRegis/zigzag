@@ -677,7 +677,7 @@ msgstr "全体を表示"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "刺しゅう枠に合わせる"
+msgstr "枠全体を表示"
 
 #: src/studio/commands.rs
 msgid "Actual Size"

@@ -677,7 +677,7 @@ msgstr "Sığacak Şekilde Yakınlaştır"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "Kasnağa Sığdır"
+msgstr "Tüm Kasnağı Göster"
 
 #: src/studio/commands.rs
 msgid "Actual Size"

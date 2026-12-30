@@ -677,7 +677,7 @@ msgstr "화면에 맞추기"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "자수틀에 맞추기"
+msgstr "자수틀 전체 보기"
 
 #: src/studio/commands.rs
 msgid "Actual Size"

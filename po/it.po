@@ -677,7 +677,7 @@ msgstr "Adatta alla finestra"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "Adatta al telaio"
+msgstr "Mostra tutto il telaio"
 
 #: src/studio/commands.rs
 msgid "Actual Size"

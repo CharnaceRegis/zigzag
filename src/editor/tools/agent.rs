@@ -1164,6 +1164,24 @@ impl Workspace {
     }
 
     pub fn object_json(&self, ed: &Editor, i: usize) -> Value {
+        let around = if ed.doc.has_links() { ed.doc.arounds(&[i]).pop() } else { None };
+        self.object_json_around(ed, i, around.as_ref())
+    }
+
+    /// [`Self::object_json`] of each of `idx`. (What they're around is found
+    /// for all of them at once: the whole design's read for it.)
+    fn objects_json_at(&self, ed: &Editor, idx: &[usize]) -> Vec<Value> {
+        let arounds = if ed.doc.has_links() { ed.doc.arounds(idx) } else { Vec::new() };
+        idx.iter()
+            .map(|&i| match arounds.iter().find(|a| ed.doc.shapes[a.index].id == ed.doc.shapes[i].id) {
+                // (An element's fill and its outline: once for each.)
+                Some(a) if a.index != i => self.object_json(ed, i),
+                a => self.object_json_around(ed, i, a),
+            })
+            .collect()
+    }
+
+    fn object_json_around(&self, ed: &Editor, i: usize, around: Option<&crate::document::Around>) -> Value {
         let s = &ed.doc.shapes[i];
         let f = ed.doc.settings.fabric();
         let p = &s.params;
@@ -1188,9 +1206,7 @@ impl Workspace {
         if let Some(on) = ed.doc.background_linked(i) {
             settings.insert("background_linked".into(), json!(on));
         }
-        if ed.doc.has_links()
-            && let Some(a) = ed.doc.arounds(&[i]).first().filter(|a| !(a.applique && kind == Kind::Applique))
-        {
+        if let Some(a) = around.filter(|a| !(a.applique && kind == Kind::Applique)) {
             // (A drawn one keeps its own edge: no distance. A Background
             // is the hoop, this far in.)
             if let Some(margin) = a.background {
@@ -2130,9 +2146,12 @@ impl Workspace {
         } else {
             Vec::new()
         };
-        let objects: Vec<Value> = (0..ed.doc.shapes.len())
-            .map(|i| {
-                let mut o = self.object_json(ed, i);
+        let all: Vec<usize> = (0..ed.doc.shapes.len()).collect();
+        let objects: Vec<Value> = self
+            .objects_json_at(ed, &all)
+            .into_iter()
+            .enumerate()
+            .map(|(i, mut o)| {
                 // (An element's fill and its outline are one path.)
                 let id = &ed.doc.shapes[i].id;
                 if let Some((_, e)) = effects.iter().find(|(k, _)| ed.doc.shapes[*k].id == *id) {
@@ -2306,7 +2325,7 @@ impl Workspace {
             .first()
             .and_then(|s| s.groups.first())
             .map(|g| ed.group_label(g));
-        let objs: Vec<Value> = added.iter().map(|&i| self.object_json(ed, i)).collect();
+        let objs: Vec<Value> = self.objects_json_at(ed, &added);
         let mut out = json!({
             "added": objs,
             "group": group,
@@ -2496,7 +2515,7 @@ impl Workspace {
             .filter(|c| !threads_before.contains(c) && !palette.contains(c))
             .map(|&c| hex(c))
             .collect();
-        let objs: Vec<Value> = added.iter().map(|&i| self.object_json(ed, i)).collect();
+        let objs: Vec<Value> = self.objects_json_at(ed, &added);
         Ok(ToolResult::json(&json!({
             "traced_as": method,
             "crosses": crosses,
@@ -2714,7 +2733,7 @@ impl Workspace {
         self.replan_soon(ed);
         ed.set_selection(&new);
         Ok(ToolResult::json(
-            &json!({ "added": new.iter().map(|&i| self.object_json(ed, i)).collect::<Vec<_>>() }),
+            &json!({ "added": self.objects_json_at(ed, &new) }),
         ))
     }
 
@@ -2729,7 +2748,7 @@ impl Workspace {
         self.replan_soon(ed);
         ed.set_selection(&new);
         Ok(ToolResult::json(
-            &json!({ "made": new.iter().map(|&i| self.object_json(ed, i)).collect::<Vec<_>>() }),
+            &json!({ "made": self.objects_json_at(ed, &new) }),
         ))
     }
 
@@ -2756,7 +2775,7 @@ impl Workspace {
         let made: Vec<usize> = (0..ed.doc.shapes.len()).filter(|&i| uids.contains(&ed.doc.shapes[i].uid)).collect();
         ed.set_selection(&made);
         Ok(ToolResult::json(
-            &json!({ "made": made.iter().map(|&i| self.object_json(ed, i)).collect::<Vec<_>>() }),
+            &json!({ "made": self.objects_json_at(ed, &made) }),
         ))
     }
 
@@ -2777,7 +2796,7 @@ impl Workspace {
         self.replan_soon(ed);
         ed.set_selection(&new);
         Ok(ToolResult::json(
-            &json!({ "made": new.iter().map(|&i| self.object_json(ed, i)).collect::<Vec<_>>() }),
+            &json!({ "made": self.objects_json_at(ed, &new) }),
         ))
     }
 
@@ -3078,7 +3097,7 @@ impl Workspace {
             .collect();
         ed.set_selection(&made);
         Ok(ToolResult::json(
-            &json!({ "made": made.iter().map(|&i| self.object_json(ed, i)).collect::<Vec<_>>() }),
+            &json!({ "made": self.objects_json_at(ed, &made) }),
         ))
     }
 
@@ -3389,10 +3408,9 @@ impl Workspace {
 
     /// The objects with these uids, as they are now.
     pub fn objects_json(&self, ed: &Editor, uids: &[usize]) -> Vec<Value> {
-        (0..ed.doc.shapes.len())
-            .filter(|&i| uids.contains(&ed.doc.shapes[i].uid))
-            .map(|i| self.object_json(ed, i))
-            .collect()
+        let idx: Vec<usize> =
+            (0..ed.doc.shapes.len()).filter(|&i| uids.contains(&ed.doc.shapes[i].uid)).collect();
+        self.objects_json_at(ed, &idx)
     }
 
     /// `distort`: a Distort & Transform effect on objects' outlines, in
@@ -3820,7 +3838,7 @@ impl Workspace {
         }
         self.replan_soon(ed);
         self.fit_view();
-        let objs: Vec<Value> = added.iter().map(|&i| self.object_json(ed, i)).collect();
+        let objs: Vec<Value> = self.objects_json_at(ed, &added);
         Ok(ToolResult::json(&json!({
             "added": objs,
             "total_objects": ed.doc.shapes.len(),
@@ -5097,9 +5115,9 @@ impl Workspace {
         self.replan_soon(ed);
         ed.set_selection(&idx);
         Ok(ToolResult::json(&json!({
-            "moved": idx.iter().map(|&i| json!({
+            "moved": idx.iter().zip(self.objects_json_at(ed, &idx)).map(|(&i, o)| json!({
                 "name": ed.names.get(i),
-                "center_mm": self.object_json(ed, i)["center_mm"],
+                "center_mm": o["center_mm"],
             })).collect::<Vec<_>>()
         })))
     }
@@ -5126,7 +5144,7 @@ impl Workspace {
         .map_err(|e| format!("{e:#}"))?;
         self.replan_soon(ed);
         ed.set_selection(&made);
-        let objects: Vec<Value> = made.iter().map(|&i| self.object_json(ed, i)).collect();
+        let objects: Vec<Value> = self.objects_json_at(ed, &made);
         Ok(ToolResult::json(&match op.shape_op() {
             Some(_) => json!({ "added": objects }),
             None => json!({ "result": objects }),
@@ -5358,11 +5376,7 @@ impl Workspace {
             return Err(self.status.clone());
         }
         self.replan_soon(ed);
-        let objs: Vec<Value> = ed
-            .sel_indices()
-            .iter()
-            .map(|&i| self.object_json(ed, i))
-            .collect();
+        let objs: Vec<Value> = self.objects_json_at(ed, &ed.sel_indices());
         Ok(ToolResult::json(
             &json!({ "objects": objs, "design_problems": ed.issues.iter().filter(|x| x.shape.is_none()).map(|x| issue_json(x, &ed.names)).collect::<Vec<_>>() }),
         ))
@@ -5402,7 +5416,7 @@ impl Workspace {
         self.replan_soon(ed);
         ed.set_selection(&new);
         Ok(ToolResult::json(
-            &json!({ "added": new.iter().map(|&i| self.object_json(ed, i)).collect::<Vec<_>>() }),
+            &json!({ "added": self.objects_json_at(ed, &new) }),
         ))
     }
 
@@ -7672,6 +7686,27 @@ mod tests {
         assert_eq!(ed.doc.shapes[1].params.satin_brush, Some(SatinBrush::Flat));
         ws.tool_set_object(&mut ed, &json!({"object":0,"satin_brush":null})).unwrap();
         assert_eq!(ed.doc.shapes[0].params.satin_brush, None);
+    }
+
+    /// Told of all at once, each object is as it is told of alone: what's
+    /// around others, an element's fill and its outline among them.
+    #[test]
+    fn a_design_is_told_of_as_each_object_is() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="80mm" viewBox="0 0 80 80">
+            <rect id="tile" x="20" y="20" width="12" height="12" fill="#c00000" stroke="#0000c0" stroke-width="1"/>
+            <circle id="dot" cx="50" cy="50" r="6" fill="#204080"/></svg>"##;
+        let mut doc = Document::from_svg(svg, "t", None).unwrap();
+        doc.add_shape_around(&[0], 40.0, Some(10.0), None).unwrap();
+        doc.add_background(50.0, 30.0).unwrap();
+        let ed = Editor::new(doc);
+        let ws = Workspace::default();
+        let all: Vec<usize> = (0..ed.doc.shapes.len()).collect();
+        let alone: Vec<Value> = all.iter().map(|&i| ws.object_json(&ed, i)).collect();
+        assert_eq!(ws.objects_json_at(&ed, &all), alone);
+        let told = |key: &str| alone.iter().filter(|o| o["settings"].get(key).is_some()).count();
+        assert_eq!((told("around_distance_mm"), told("background_margin_mm")), (1, 1));
+        let round = (0..all.len()).find(|&i| alone[i]["settings"].get("around_distance_mm").is_some()).unwrap();
+        assert_eq!(alone[round]["settings"]["around_distance_mm"], json!(4.0));
     }
 
     /// The tablets' panels ask what's selected in the frame it changes in.

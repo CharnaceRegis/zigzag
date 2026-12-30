@@ -677,7 +677,7 @@ msgstr "Dopasuj do okna"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "Dopasuj do tamborka"
+msgstr "Pokaż cały tamborek"
 
 #: src/studio/commands.rs
 msgid "Actual Size"
