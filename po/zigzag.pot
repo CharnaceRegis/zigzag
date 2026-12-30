@@ -3590,6 +3590,27 @@ msgstr ""
 msgid "Hex (columns)"
 msgstr ""
 
+#: src/stitch/motif.rs
+msgctxt "layout"
+msgid "Single"
+msgstr ""
+
+#: src/stitch/motif.rs src/studio/patterns.rs src/studio/shape_library/panel.rs
+msgid "All"
+msgstr ""
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Outside"
+msgstr ""
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Inside"
+msgstr ""
+
+#: src/stitch/motif.rs
+msgid "Pattern only"
+msgstr ""
+
 #: src/studio/share.rs
 msgid "Forever"
 msgstr ""
@@ -6399,7 +6420,7 @@ msgstr ""
 msgid "Only when stitches are drawn on the GPU (Settings › General)."
 msgstr ""
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/dock.rs
 msgid "Needle points"
 msgstr ""
 
@@ -7353,10 +7374,6 @@ msgid "Distance"
 msgstr ""
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr ""
-
-#: src/studio/dock.rs
 msgid "Cut out"
 msgstr ""
 
@@ -8227,10 +8244,6 @@ msgid "Prongs on the other side of the line"
 msgstr ""
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr ""
-
-#: src/studio/dock.rs
 msgid "Prongs point into the shape"
 msgstr ""
 
@@ -8940,11 +8953,31 @@ msgid "Start and end follow the fill direction"
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "Increase Size to at least {size}."
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr ""
 
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
+msgstr ""
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate"
+msgstr ""
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
+msgid "Offset"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved to the right"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved down"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -8961,26 +8994,6 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Shapes drawn together share one pattern, like pieces cut from the same cloth"
-msgstr ""
-
-#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
-msgid "Offset"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved to the right"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved down"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Pattern only"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Needle points only on the pattern, and where a stitch would be longer than Length"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -9645,10 +9658,6 @@ msgstr ""
 
 #: src/studio/layout.rs
 msgid "Keep proportions"
-msgstr ""
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate"
 msgstr ""
 
 #: src/studio/layout.rs
@@ -10758,10 +10767,6 @@ msgstr ""
 
 #: src/studio/patterns.rs
 msgid "My patterns"
-msgstr ""
-
-#: src/studio/patterns.rs src/studio/shape_library/panel.rs
-msgid "All"
 msgstr ""
 
 #: src/studio/patterns.rs src/studio/shape_library/panel.rs

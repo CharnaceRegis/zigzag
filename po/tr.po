@@ -3593,6 +3593,27 @@ msgstr "Altıgen"
 msgid "Hex (columns)"
 msgstr "Altıgen (sütunlar)"
 
+#: src/stitch/motif.rs
+msgctxt "layout"
+msgid "Single"
+msgstr "Tek"
+
+#: src/stitch/motif.rs src/studio/patterns.rs src/studio/shape_library/panel.rs
+msgid "All"
+msgstr "Tümü"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Outside"
+msgstr "Dışarı"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Inside"
+msgstr "İçeri"
+
+#: src/stitch/motif.rs
+msgid "Pattern only"
+msgstr "Yalnızca desen"
+
 #: src/studio/share.rs
 msgid "Forever"
 msgstr "Süresiz"
@@ -6402,7 +6423,7 @@ msgstr "Gerçekçi iplik"
 msgid "Only when stitches are drawn on the GPU (Settings › General)."
 msgstr "Yalnızca dikişler GPU ile çizildiğinde (Ayarlar › Genel)."
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/dock.rs
 msgid "Needle points"
 msgstr "İğne noktaları"
 
@@ -7356,10 +7377,6 @@ msgid "Distance"
 msgstr "Mesafe"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "İçeri"
-
-#: src/studio/dock.rs
 msgid "Cut out"
 msgstr "Oyulmuş"
 
@@ -8230,10 +8247,6 @@ msgid "Prongs on the other side of the line"
 msgstr "Dişler çizginin öbür tarafında"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "Dışarı"
-
-#: src/studio/dock.rs
 msgid "Prongs point into the shape"
 msgstr "Dişler şeklin içine bakar"
 
@@ -8943,12 +8956,32 @@ msgid "Start and end follow the fill direction"
 msgstr "Başlangıç ve bitiş dolgu yönünü izler"
 
 #: src/studio/dock.rs
+msgid "Increase Size to at least {size}."
+msgstr "Boyutu en az {size} değerine çıkarın."
+
+#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "Boyutu veya tekrar aralığını iki yönde de en az {size} değerine çıkarın."
 
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Motifin büyüklüğü (uzun kenarı)"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate"
+msgstr "Döndür"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
+msgid "Offset"
+msgstr "Kaydır"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved to the right"
+msgstr "Desenin sağa ne kadar kaydırıldığı"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved down"
+msgstr "Desenin aşağı ne kadar kaydırıldığı"
 
 #: src/studio/dock.rs
 msgid "Align to"
@@ -8965,26 +8998,6 @@ msgstr "Desen, şeklin sol üst köşesinden başlar"
 #: src/studio/dock.rs
 msgid "Shapes drawn together share one pattern, like pieces cut from the same cloth"
 msgstr "Birlikte çizilen şekiller, aynı kumaştan kesilmiş parçalar gibi tek bir deseni paylaşır"
-
-#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
-msgid "Offset"
-msgstr "Kaydır"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved to the right"
-msgstr "Desenin sağa ne kadar kaydırıldığı"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved down"
-msgstr "Desenin aşağı ne kadar kaydırıldığı"
-
-#: src/studio/dock.rs
-msgid "Pattern only"
-msgstr "Yalnızca desen"
-
-#: src/studio/dock.rs
-msgid "Needle points only on the pattern, and where a stitch would be longer than Length"
-msgstr "İğne noktaları yalnızca desende ve bir dikişin Uzunluk değerini aşacağı yerlerde"
 
 #: src/studio/dock.rs
 msgid "Repeat spacing"
@@ -9649,10 +9662,6 @@ msgstr "Oranlar kilitli"
 #: src/studio/layout.rs
 msgid "Keep proportions"
 msgstr "Oranları koru"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate"
-msgstr "Döndür"
 
 #: src/studio/layout.rs
 msgid "Rotation angle"
@@ -10762,10 +10771,6 @@ msgstr "Temizlenemedi: {error}"
 #: src/studio/patterns.rs
 msgid "My patterns"
 msgstr "Desenlerim"
-
-#: src/studio/patterns.rs src/studio/shape_library/panel.rs
-msgid "All"
-msgstr "Tümü"
 
 #: src/studio/patterns.rs src/studio/shape_library/panel.rs
 msgid "No matches"

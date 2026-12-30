@@ -3591,6 +3591,27 @@ msgstr "Sekskant"
 msgid "Hex (columns)"
 msgstr "Sekskant (søjler)"
 
+#: src/stitch/motif.rs
+msgctxt "layout"
+msgid "Single"
+msgstr "Enkelt"
+
+#: src/stitch/motif.rs src/studio/patterns.rs src/studio/shape_library/panel.rs
+msgid "All"
+msgstr "Alle"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Outside"
+msgstr "Udenfor"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Inside"
+msgstr "Indenfor"
+
+#: src/stitch/motif.rs
+msgid "Pattern only"
+msgstr "Kun mønster"
+
 #: src/studio/share.rs
 msgid "Forever"
 msgstr "Altid"
@@ -6400,7 +6421,7 @@ msgstr "Realistisk tråd"
 msgid "Only when stitches are drawn on the GPU (Settings › General)."
 msgstr "Kun når sting tegnes på GPU'en (Indstillinger › Generelt)."
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/dock.rs
 msgid "Needle points"
 msgstr "Nålepunkter"
 
@@ -7354,10 +7375,6 @@ msgid "Distance"
 msgstr "Afstand"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "Indenfor"
-
-#: src/studio/dock.rs
 msgid "Cut out"
 msgstr "Skåret ud"
 
@@ -8228,10 +8245,6 @@ msgid "Prongs on the other side of the line"
 msgstr "Tænder på den anden side af linjen"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "Udenfor"
-
-#: src/studio/dock.rs
 msgid "Prongs point into the shape"
 msgstr "Tænderne peger ind i formen"
 
@@ -8941,12 +8954,32 @@ msgid "Start and end follow the fill direction"
 msgstr "Start og slut følger fyldretningen"
 
 #: src/studio/dock.rs
+msgid "Increase Size to at least {size}."
+msgstr "Øg Størrelse til mindst {size}."
+
+#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "Øg Størrelse eller Gentagelsesafstand til mindst {size} i begge retninger."
 
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Hvor stort motivet er (dets længste side)"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate"
+msgstr "Roter"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
+msgid "Offset"
+msgstr "Forskydning"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved to the right"
+msgstr "Hvor langt mønstret er flyttet til højre"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved down"
+msgstr "Hvor langt mønstret er flyttet ned"
 
 #: src/studio/dock.rs
 msgid "Align to"
@@ -8963,26 +8996,6 @@ msgstr "Mønstret begynder i formens øverste venstre hjørne"
 #: src/studio/dock.rs
 msgid "Shapes drawn together share one pattern, like pieces cut from the same cloth"
 msgstr "Former, der er tegnet sammen, deler ét mønster, som stykker klippet af samme stof"
-
-#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
-msgid "Offset"
-msgstr "Forskydning"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved to the right"
-msgstr "Hvor langt mønstret er flyttet til højre"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved down"
-msgstr "Hvor langt mønstret er flyttet ned"
-
-#: src/studio/dock.rs
-msgid "Pattern only"
-msgstr "Kun mønster"
-
-#: src/studio/dock.rs
-msgid "Needle points only on the pattern, and where a stitch would be longer than Length"
-msgstr "Nålepunkter kun på mønsteret, og hvor et sting ville blive længere end Længde"
 
 #: src/studio/dock.rs
 msgid "Repeat spacing"
@@ -9647,10 +9660,6 @@ msgstr "Proportioner låst"
 #: src/studio/layout.rs
 msgid "Keep proportions"
 msgstr "Bevar proportioner"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate"
-msgstr "Roter"
 
 #: src/studio/layout.rs
 msgid "Rotation angle"
@@ -10760,10 +10769,6 @@ msgstr "Kunne ikke rydde op: {error}"
 #: src/studio/patterns.rs
 msgid "My patterns"
 msgstr "Mine mønstre"
-
-#: src/studio/patterns.rs src/studio/shape_library/panel.rs
-msgid "All"
-msgstr "Alle"
 
 #: src/studio/patterns.rs src/studio/shape_library/panel.rs
 msgid "No matches"

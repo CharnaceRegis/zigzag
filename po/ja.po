@@ -3582,6 +3582,27 @@ msgstr "六角形"
 msgid "Hex (columns)"
 msgstr "六角形（コラム）"
 
+#: src/stitch/motif.rs
+msgctxt "layout"
+msgid "Single"
+msgstr "1 個"
+
+#: src/stitch/motif.rs src/studio/patterns.rs src/studio/shape_library/panel.rs
+msgid "All"
+msgstr "すべて"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Outside"
+msgstr "外側"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Inside"
+msgstr "内側"
+
+#: src/stitch/motif.rs
+msgid "Pattern only"
+msgstr "パターンのみ"
+
 #: src/studio/share.rs
 msgid "Forever"
 msgstr "無期限"
@@ -6329,7 +6350,7 @@ msgstr "リアルな糸"
 msgid "Only when stitches are drawn on the GPU (Settings › General)."
 msgstr "ステッチを GPU で描画しているときのみ（設定 › 一般）。"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/dock.rs
 msgid "Needle points"
 msgstr "針落ち点"
 
@@ -7277,10 +7298,6 @@ msgid "Distance"
 msgstr "距離"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "内側"
-
-#: src/studio/dock.rs
 msgid "Cut out"
 msgstr "くり抜く"
 
@@ -8140,10 +8157,6 @@ msgid "Prongs on the other side of the line"
 msgstr "線の反対側に突起"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "外側"
-
-#: src/studio/dock.rs
 msgid "Prongs point into the shape"
 msgstr "突起が図形の内側を向く"
 
@@ -8850,12 +8863,32 @@ msgid "Start and end follow the fill direction"
 msgstr "始点と終点は面縫いの方向に従います"
 
 #: src/studio/dock.rs
+msgid "Increase Size to at least {size}."
+msgstr "「サイズ」を{size}以上にしてください。"
+
+#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "「サイズ」または「繰り返し間隔」を縦横ともに{size}以上にしてください。"
 
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "モチーフの大きさ（長い辺）"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate"
+msgstr "回転"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
+msgid "Offset"
+msgstr "オフセット"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved to the right"
+msgstr "パターンを右へ動かす距離"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved down"
+msgstr "パターンを下へ動かす距離"
 
 #: src/studio/dock.rs
 msgid "Align to"
@@ -8872,26 +8905,6 @@ msgstr "パターンはシェイプの左上の角から始まります"
 #: src/studio/dock.rs
 msgid "Shapes drawn together share one pattern, like pieces cut from the same cloth"
 msgstr "一緒に描いたシェイプは、同じ布から裁った布片のように1つのパターンを共有します"
-
-#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
-msgid "Offset"
-msgstr "オフセット"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved to the right"
-msgstr "パターンを右へ動かす距離"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved down"
-msgstr "パターンを下へ動かす距離"
-
-#: src/studio/dock.rs
-msgid "Pattern only"
-msgstr "パターンのみ"
-
-#: src/studio/dock.rs
-msgid "Needle points only on the pattern, and where a stitch would be longer than Length"
-msgstr "針落ち点はパターン上と、針目が「長さ」を超える箇所だけになります"
 
 #: src/studio/dock.rs
 msgid "Repeat spacing"
@@ -9540,10 +9553,6 @@ msgstr "縦横比を固定中"
 #: src/studio/layout.rs
 msgid "Keep proportions"
 msgstr "縦横比を保持"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate"
-msgstr "回転"
 
 #: src/studio/layout.rs
 msgid "Rotation angle"
@@ -10644,10 +10653,6 @@ msgstr "クリーンアップできませんでした：{error}"
 #: src/studio/patterns.rs
 msgid "My patterns"
 msgstr "マイパターン"
-
-#: src/studio/patterns.rs src/studio/shape_library/panel.rs
-msgid "All"
-msgstr "すべて"
 
 #: src/studio/patterns.rs src/studio/shape_library/panel.rs
 msgid "No matches"

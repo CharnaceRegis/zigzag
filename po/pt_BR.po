@@ -3593,6 +3593,27 @@ msgstr "Hexágono"
 msgid "Hex (columns)"
 msgstr "Hexágono (colunas)"
 
+#: src/stitch/motif.rs
+msgctxt "layout"
+msgid "Single"
+msgstr "Único"
+
+#: src/stitch/motif.rs src/studio/patterns.rs src/studio/shape_library/panel.rs
+msgid "All"
+msgstr "Todos"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Outside"
+msgstr "Fora"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Inside"
+msgstr "Dentro"
+
+#: src/stitch/motif.rs
+msgid "Pattern only"
+msgstr "Só o padrão"
+
 #: src/studio/share.rs
 msgid "Forever"
 msgstr "Para sempre"
@@ -6402,7 +6423,7 @@ msgstr "Linha realista"
 msgid "Only when stitches are drawn on the GPU (Settings › General)."
 msgstr "Só quando os pontos são desenhados na GPU (Ajustes › Geral)."
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/dock.rs
 msgid "Needle points"
 msgstr "Pontos da agulha"
 
@@ -7356,10 +7377,6 @@ msgid "Distance"
 msgstr "Distância"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "Dentro"
-
-#: src/studio/dock.rs
 msgid "Cut out"
 msgstr "Recortada"
 
@@ -8230,10 +8247,6 @@ msgid "Prongs on the other side of the line"
 msgstr "Pontas no outro lado da linha"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "Fora"
-
-#: src/studio/dock.rs
 msgid "Prongs point into the shape"
 msgstr "As pontas apontam para dentro da forma"
 
@@ -8943,12 +8956,32 @@ msgid "Start and end follow the fill direction"
 msgstr "O início e o fim seguem a direção do preenchimento"
 
 #: src/studio/dock.rs
+msgid "Increase Size to at least {size}."
+msgstr "Aumente o tamanho para pelo menos {size}."
+
+#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "Aumente o tamanho ou o espaçamento da repetição para pelo menos {size} nas duas direções."
 
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "O tamanho do motivo (seu lado maior)"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate"
+msgstr "Girar"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
+msgid "Offset"
+msgstr "Deslocamento"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved to the right"
+msgstr "Quanto o padrão é deslocado para a direita"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved down"
+msgstr "Quanto o padrão é deslocado para baixo"
 
 #: src/studio/dock.rs
 msgid "Align to"
@@ -8965,26 +8998,6 @@ msgstr "O padrão começa no canto superior esquerdo da forma"
 #: src/studio/dock.rs
 msgid "Shapes drawn together share one pattern, like pieces cut from the same cloth"
 msgstr "Formas desenhadas juntas compartilham um só padrão, como peças cortadas do mesmo tecido"
-
-#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
-msgid "Offset"
-msgstr "Deslocamento"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved to the right"
-msgstr "Quanto o padrão é deslocado para a direita"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved down"
-msgstr "Quanto o padrão é deslocado para baixo"
-
-#: src/studio/dock.rs
-msgid "Pattern only"
-msgstr "Só o padrão"
-
-#: src/studio/dock.rs
-msgid "Needle points only on the pattern, and where a stitch would be longer than Length"
-msgstr "Pontos da agulha só no padrão e onde um ponto passaria do comprimento"
 
 #: src/studio/dock.rs
 msgid "Repeat spacing"
@@ -9649,10 +9662,6 @@ msgstr "Proporções bloqueadas"
 #: src/studio/layout.rs
 msgid "Keep proportions"
 msgstr "Manter proporções"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate"
-msgstr "Girar"
 
 #: src/studio/layout.rs
 msgid "Rotation angle"
@@ -10762,10 +10771,6 @@ msgstr "Não foi possível limpar: {error}"
 #: src/studio/patterns.rs
 msgid "My patterns"
 msgstr "Meus padrões"
-
-#: src/studio/patterns.rs src/studio/shape_library/panel.rs
-msgid "All"
-msgstr "Todos"
 
 #: src/studio/patterns.rs src/studio/shape_library/panel.rs
 msgid "No matches"

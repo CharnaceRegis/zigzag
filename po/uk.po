@@ -3610,6 +3610,27 @@ msgstr "Шестикутники"
 msgid "Hex (columns)"
 msgstr "Шестикутники (стовпчики)"
 
+#: src/stitch/motif.rs
+msgctxt "layout"
+msgid "Single"
+msgstr "Один"
+
+#: src/stitch/motif.rs src/studio/patterns.rs src/studio/shape_library/panel.rs
+msgid "All"
+msgstr "Усі"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Outside"
+msgstr "Ззовні"
+
+#: src/stitch/motif.rs src/studio/dock.rs
+msgid "Inside"
+msgstr "Усередині"
+
+#: src/stitch/motif.rs
+msgid "Pattern only"
+msgstr "Лише візерунок"
+
 #: src/studio/share.rs
 msgid "Forever"
 msgstr "Назавжди"
@@ -6681,7 +6702,7 @@ msgstr "Реалістичні нитки"
 msgid "Only when stitches are drawn on the GPU (Settings › General)."
 msgstr "Лише коли стібки відображаються за допомогою графічного процесора (Налаштування › Загальні)."
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/dock.rs
 msgid "Needle points"
 msgstr "Точки проколів"
 
@@ -7656,10 +7677,6 @@ msgid "Distance"
 msgstr "Відстань"
 
 #: src/studio/dock.rs
-msgid "Inside"
-msgstr "Усередині"
-
-#: src/studio/dock.rs
 msgid "Cut out"
 msgstr "Вирізана"
 
@@ -8565,10 +8582,6 @@ msgid "Prongs on the other side of the line"
 msgstr "Зубці на іншому боці лінії"
 
 #: src/studio/dock.rs
-msgid "Outside"
-msgstr "Ззовні"
-
-#: src/studio/dock.rs
 msgid "Prongs point into the shape"
 msgstr "Зубці спрямовані всередину фігури"
 
@@ -9284,12 +9297,32 @@ msgid "Start and end follow the fill direction"
 msgstr "Початок і кінець відповідають напрямку заповнення"
 
 #: src/studio/dock.rs
+msgid "Increase Size to at least {size}."
+msgstr "Збільште «Розмір» щонайменше до {size}."
+
+#: src/studio/dock.rs
 msgid "Increase Size or Repeat spacing to at least {size} in both directions."
 msgstr "Збільште «Розмір» або «Крок повтору» щонайменше до {size} в обох напрямках."
 
 #: src/studio/dock.rs
 msgid "How big the motif is (its longer side)"
 msgstr "Розмір мотиву (довша сторона)"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/rotate.rs
+msgid "Rotate"
+msgstr "Обертання"
+
+#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
+msgid "Offset"
+msgstr "Зміщення"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved to the right"
+msgstr "Наскільки візерунок зсунуто вправо"
+
+#: src/studio/dock.rs
+msgid "How far the pattern is moved down"
+msgstr "Наскільки візерунок зсунуто вниз"
 
 #: src/studio/dock.rs
 msgid "Align to"
@@ -9306,26 +9339,6 @@ msgstr "Візерунок починається у верхньому ліво
 #: src/studio/dock.rs
 msgid "Shapes drawn together share one pattern, like pieces cut from the same cloth"
 msgstr "Фігури, намальовані разом, мають спільний візерунок, як шматки, вирізані з однієї тканини"
-
-#: src/studio/dock.rs src/studio/layout.rs src/studio/lettering.rs
-msgid "Offset"
-msgstr "Зміщення"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved to the right"
-msgstr "Наскільки візерунок зсунуто вправо"
-
-#: src/studio/dock.rs
-msgid "How far the pattern is moved down"
-msgstr "Наскільки візерунок зсунуто вниз"
-
-#: src/studio/dock.rs
-msgid "Pattern only"
-msgstr "Лише візерунок"
-
-#: src/studio/dock.rs
-msgid "Needle points only on the pattern, and where a stitch would be longer than Length"
-msgstr "Точки проколів лише на візерунку й там, де стібок був би довшим за «Довжину»"
 
 #: src/studio/dock.rs
 msgid "Repeat spacing"
@@ -10057,10 +10070,6 @@ msgstr "Пропорції зафіксовано"
 #: src/studio/layout.rs
 msgid "Keep proportions"
 msgstr "Зберігати пропорції"
-
-#: src/studio/layout.rs src/studio/rotate.rs
-msgid "Rotate"
-msgstr "Обертання"
 
 #: src/studio/layout.rs
 msgid "Rotation angle"
@@ -11236,10 +11245,6 @@ msgstr "Не вдалося очистити: {error}"
 #: src/studio/patterns.rs
 msgid "My patterns"
 msgstr "Мої візерунки"
-
-#: src/studio/patterns.rs src/studio/shape_library/panel.rs
-msgid "All"
-msgstr "Усі"
 
 #: src/studio/patterns.rs src/studio/shape_library/panel.rs
 msgid "No matches"
