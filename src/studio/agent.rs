@@ -1357,7 +1357,7 @@ and join \"jump\" only when they snip by hand or their machine doesn't trim. \
 Pass terse: true on tools that change the design. After making changes, look at the stitches with render_preview, and \
 at your drawing itself with artwork true; zoom in with region or object, and refine what looks crude. \
 Before you finish, call fix_issues (the person's Auto-Fix) and fix what it leaves yourself. Then call review_design, \
-fix what it finds, and review once more. Undo a change that reads worse close up, and try a fix twice at most. If the \
+fix what it finds, review once more to check, and finish there. Undo a change that reads worse close up, and try a fix twice at most. If the \
 only way to clear a problem is to lose shading, a highlight or a feature, leave it. With a tool's result ZigZag may \
 add a note on your time, or on problems to leave: it's from the studio, so do as it says. \
 When one way is clearly better and costs nothing the person would see, just do it. When there's a trade-off that's \
@@ -2746,11 +2746,15 @@ impl AgentState {
 
     /// Add an entry; a tool result (same id as its call) updates the call.
     fn push(&mut self, id: Option<String>, e: Entry) {
-        if let (Entry::Tool(_, _, Some(ok)), Some(id)) = (&e, &id)
+        if let (Entry::Tool(_, said, Some(ok)), Some(id)) = (&e, &id)
             && let Some(k) = self.calls.remove(id)
-            && let Some(Entry::Tool(_, _, state)) = self.log.get_mut(k)
+            && let Some(Entry::Tool(_, args, state)) = self.log.get_mut(k)
         {
             *state = Some(*ok);
+            // (Why it failed, in place of what it was asked.)
+            if !ok && !said.is_empty() {
+                args.clone_from(said);
+            }
             return;
         }
         if let (Entry::Tool(..), Some(id)) = (&e, id) {
@@ -2825,9 +2829,14 @@ fn claude_event(v: &Value, session: &mut Option<String>) -> Vec<(Option<String>,
             for c in v["message"]["content"].as_array().into_iter().flatten() {
                 if c["type"] == "tool_result" {
                     let ok = !c["is_error"].as_bool().unwrap_or(false);
+                    let why = match &c["content"] {
+                        _ if ok => String::new(),
+                        Value::String(s) => refusal(s),
+                        parts => refusal(parts[0]["text"].as_str().unwrap_or("")),
+                    };
                     out.push((
                         c["tool_use_id"].as_str().map(str::to_string),
-                        Entry::Tool(String::new(), String::new(), Some(ok)),
+                        Entry::Tool(String::new(), why, Some(ok)),
                     ));
                 }
             }
@@ -2894,11 +2903,33 @@ fn codex_tool_error(server: &str, tool: &str, message: &str) -> String {
 /// its agent is told the step that couldn't be shown with everything
 /// that's on screen there, to put it right from, and goes on to; the
 /// person is told which step, in a sentence.
-fn tool_failure(server: &str, tool: &str, message: &str) -> Entry {
-    if matches!(server, "" | "zigzag") && tool == "teach" && message.starts_with("Step ") {
-        return Entry::Info(crate::teach::for_person(message));
+///
+/// What ZigZag's own tools refuse is said to the agent, which puts it right
+/// and goes on: nothing here, but why is in the step (see [`refusal`]).
+fn tool_failure(server: &str, tool: &str, message: &str) -> Option<Entry> {
+    let ours = matches!(server, "" | "zigzag");
+    if ours && tool == "teach" && message.starts_with("Step ") {
+        return Some(Entry::Info(crate::teach::for_person(message)));
     }
-    Entry::Error(codex_tool_error(server, tool, message))
+    if ours && !for_the_person(message) {
+        return None;
+    }
+    Some(Entry::Error(codex_tool_error(server, tool, message)))
+}
+
+/// Whether a failed call of ZigZag's tools waits on the person: an approval
+/// the agent can't ask for, or a window that isn't answering.
+fn for_the_person(message: &str) -> bool {
+    let m = message.to_ascii_lowercase();
+    m.contains("requires approval") || m.contains("user cancelled") || m.contains("user canceled") || m.contains(crate::mcp::NO_ANSWER)
+}
+
+/// Why a tool refused a call, for its step in the chat: the error alone, of
+/// an answer with more in it.
+fn refusal(message: &str) -> String {
+    let parsed = serde_json::from_str::<Value>(message).ok();
+    let said = parsed.as_ref().and_then(|v| v["error"].as_str()).unwrap_or(message);
+    said.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or("").to_string()
 }
 
 /// What to say when a Codex turn failed with `message`.
@@ -2964,9 +2995,11 @@ fn codex_event(v: &Value, session: &mut Option<String>) -> Vec<(Option<String>, 
                 Some("mcp_tool_call") => {
                     let ok = it["status"] != "failed" && it["error"].is_null();
                     let tool = tool_name(it["tool"].as_str().unwrap_or("tool"));
-                    out.push((id, Entry::Tool(tool.clone(), String::new(), Some(ok))));
-                    if !ok {
-                        // Why, under the call (once per run for the same reason).
+                    if ok {
+                        out.push((id, Entry::Tool(tool, String::new(), Some(true))));
+                    } else {
+                        // Why, in the call, and under it if it's for the
+                        // person (once per run for the same reason).
                         // (A call that didn't get through has an error; one
                         // the tool itself refused has the tool's own words,
                         // as its result.)
@@ -2981,7 +3014,8 @@ fn codex_event(v: &Value, session: &mut Option<String>) -> Vec<(Option<String>, 
                             .filter(|m| !m.is_empty())
                             .unwrap_or(said.trim());
                         let server = it["server"].as_str().unwrap_or("");
-                        out.push((None, tool_failure(server, &tool, m)));
+                        out.push((id, Entry::Tool(tool.clone(), refusal(m), Some(false))));
+                        out.extend(tool_failure(server, &tool, m).map(|e| (None, e)));
                     }
                 }
                 Some("command_execution") => out.push((
@@ -3198,13 +3232,11 @@ fn agy_event(
                         let error = &info["error"];
                         let ok = error.is_null()
                             || error.as_object().is_some_and(|e| e.is_empty());
-                        out.push((id, Entry::Tool(name.clone(), args, Some(ok))));
-                        if !ok {
-                            let m = error["message"]
-                                .as_str()
-                                .or(error.as_str())
-                                .map(str::trim)
-                                .unwrap_or("");
+                        let m = error["message"].as_str().or(error.as_str()).map(str::trim).unwrap_or("");
+                        let said = if ok { args } else { refusal(m) };
+                        out.push((id, Entry::Tool(name.clone(), said, Some(ok))));
+                        // (ZigZag's own refusals are the agent's to put right.)
+                        if !ok && (inner.is_none() || for_the_person(m)) {
                             out.push((
                                 None,
                                 Entry::Error(if m.is_empty() {
@@ -7195,13 +7227,13 @@ mod tests {
         assert_eq!(s.as_deref(), Some("t1"));
         assert_eq!(
             a.log[0],
-            Entry::Tool("add_text".into(), "text: CAMP".into(), Some(false))
+            Entry::Tool("add_text".into(), "bad".into(), Some(false)),
+            "says why, in the step"
         );
-        assert_eq!(a.log[1], Entry::Error("add_text: bad".into()), "says why");
-        assert_eq!(a.log[2], Entry::Said("Added CAMP.".into()));
+        assert_eq!(a.log[1], Entry::Said("Added CAMP.".into()));
         assert_eq!(
             a.log.len(),
-            4,
+            3,
             "reconnect notices aren't errors: {:?}",
             a.log
         );
@@ -7214,18 +7246,19 @@ mod tests {
         let l = json!({"type":"item.completed","item":{"id":"1","type":"mcp_tool_call","server":"zigzag","tool":"set_object","status":"failed","error":null,
             "result":{"content":[{"type":"text","text":"no object named 'Face_mask'. Objects: Face mask, Mouth"}],"structured_content":null}}});
         let out = codex_event(&l, &mut None);
-        assert_eq!(
-            out[1].1,
-            Entry::Error(
-                "set_object: no object named 'Face_mask'. Objects: Face mask, Mouth".into()
-            )
-        );
-        // With nothing said at all, it's still said that it failed.
+        let said = "no object named 'Face_mask'. Objects: Face mask, Mouth";
+        // (In the step, not a warning: the agent puts it right.)
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!(out[0].1, Entry::Tool("set_object".into(), said.into(), Some(false)));
+        // With nothing said at all, it's still marked as failed.
         let l = json!({"type":"item.completed","item":{"id":"2","type":"mcp_tool_call","server":"zigzag","tool":"set_object","status":"failed"}});
-        assert_eq!(
-            codex_event(&l, &mut None)[1].1,
-            Entry::Error("set_object failed.".into())
-        );
+        let out = codex_event(&l, &mut None);
+        assert_eq!((out.len(), &out[0].1), (1, &Entry::Tool("set_object".into(), String::new(), Some(false))));
+        // A window that isn't answering waits on the person: that's said.
+        let l = json!({"type":"item.completed","item":{"id":"3","type":"mcp_tool_call","server":"zigzag","tool":"get_design","status":"failed",
+            "result":{"content":[{"type":"text","text":format!("{} (is a dialog open?)", crate::mcp::NO_ANSWER)}]}}});
+        let out = codex_event(&l, &mut None);
+        assert!(matches!(&out[1].1, Entry::Error(m) if m.contains("is a dialog open?")), "{out:?}");
     }
 
     #[test]
@@ -8300,14 +8333,15 @@ mod tests {
 
     /// What one agent is told of the other's last turn.
     #[test]
-    fn a_lessons_failed_step_is_a_quiet_line_and_other_failures_are_warnings() {
+    fn a_lessons_failed_step_is_a_quiet_line_and_other_refusals_are_the_agents() {
         let long = "Step 7 couldn't be shown: nothing called \"Pink (085)\" is on screen. What is there (what's open in front first): #282828, Amber Red (333), Applique, and 155 more.";
         match tool_failure("zigzag", "teach", long) {
-            Entry::Info(t) => assert_eq!(t, "Step 7 couldn't be shown: nothing called \"Pink (085)\" is on screen."),
+            Some(Entry::Info(t)) => assert_eq!(t, "Step 7 couldn't be shown: nothing called \"Pink (085)\" is on screen."),
             _ => panic!("a warning"),
         }
-        assert!(matches!(tool_failure("zigzag", "teach", "teach is called by itself"), Entry::Error(_)));
-        assert!(matches!(tool_failure("zigzag", "set_object", "Step 1 of what"), Entry::Error(_)));
+        assert_eq!(tool_failure("zigzag", "teach", "teach is called by itself"), None);
+        assert_eq!(tool_failure("zigzag", "set_object", "Step 1 of what"), None);
+        assert!(matches!(tool_failure("cua_repl", "js", "no browser"), Some(Entry::Error(_))));
     }
 
     #[test]
@@ -9688,8 +9722,7 @@ mod tests {
             [
                 Entry::Said("Let me look at the design.".into()),
                 Entry::Tool("get_design".into(), String::new(), Some(true)),
-                Entry::Tool("set_object".into(), "object: 1, stitch: satin".into(), Some(false)),
-                Entry::Error("set_object: no object 1".into()),
+                Entry::Tool("set_object".into(), "no object 1".into(), Some(false)),
                 Entry::Said("There's nothing to restyle yet.".into()),
                 Entry::Done("1 turn · 12 s".into()),
             ]

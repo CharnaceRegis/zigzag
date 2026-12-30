@@ -13,6 +13,9 @@
   no longer undoes the others.
 - Agents build a patch's border from the design's own outline, so the
   space around it is even. A design review points out a border that isn't.
+- The Agent panel no longer warns about steps the agent puts right itself, or
+  about issues it already looked at. Open the steps to see why one failed.
+- Agents can write a gradient's stops from 0 to 1, with a color for each.
 - You can use any word in an object's name, such as **satin** or
   **border**.
 - Editing a cross-stitch trace keeps stops, trims and links on the colors

@@ -2851,6 +2851,34 @@ mod tests {
     }
 
     #[test]
+    fn color_stops_are_taken_as_agents_write_them() {
+        let mut s = studio_with(BADGE);
+        let stops = |s: &mut Studio, v: Value| {
+            let r = s.run_mcp_call("set_object", &json!({ "object": "patch", "color_stops": v }));
+            let i = s.ed.names.iter().position(|n| n == "patch").unwrap();
+            let shape = &s.ed.doc.shapes[i];
+            let got: Vec<_> = shape.params.stops.iter().flatten().map(|f| (f.at, f.color.map(crate::tools::hex), f.opacity)).collect();
+            (r.is_error, crate::tools::hex(shape.color), got)
+        };
+        let named = |c: &str| Some(c.to_string());
+        // From 0 to 1, a color for each, none of them the object's own.
+        let (bad, own, got) = stops(&mut s, json!([
+            { "at": 0, "color": "#feb343", "opacity": 1 }, { "at": 0.45, "color": "#e87524", "opacity": 1 }, { "at": 1, "color": "#a84420", "opacity": 0.5 }
+        ]));
+        assert!(!bad);
+        assert_eq!(own, "#feb343");
+        assert_eq!(got, [(0.0, None, 100.0), (45.0, named("#e87524"), 100.0), (100.0, named("#a84420"), 50.0)]);
+        // Its own color said: that one is it, wherever it is.
+        let (_, own, got) = stops(&mut s, json!([{ "at": 0, "color": "#e87524" }, { "at": 100, "color": "#feb343", "opacity": 0 }]));
+        assert_eq!((own.as_str(), got), ("#feb343", vec![(0.0, named("#e87524"), 100.0), (100.0, None, 0.0)]));
+        // As documented: untouched, a thin 0 to 1 % among them.
+        let (_, _, got) = stops(&mut s, json!([{ "at": 0 }, { "at": 1, "color": "#e87524" }, { "at": 60, "color": "#a84420", "opacity": 40 }]));
+        assert_eq!(got, [(0.0, None, 100.0), (1.0, named("#e87524"), 100.0), (60.0, named("#a84420"), 40.0)]);
+        assert!(stops(&mut s, json!([{ "at": 0 }])).0, "one isn't a gradient");
+        assert!(stops(&mut s, json!([{ "at": 0 }, { "at": 140 }])).0);
+    }
+
+    #[test]
     fn a_step_that_made_objects_answers_to_added_too() {
         for made in [json!({ "made": ["edge", "rim"] }), json!({ "made": [{ "name": "edge" }, { "name": "rim" }] })] {
             let steps = [made];

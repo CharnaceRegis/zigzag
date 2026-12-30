@@ -904,8 +904,11 @@ pub fn rails_count(s: &crate::svg::Shape) -> usize {
     }
 }
 
-/// `color_stops` as an agent gives them, in order of place.
-fn color_stops(v: &Value) -> Option<Vec<crate::params::FadeStop>> {
+/// `color_stops` as an agent gives them, in order of place, for an object
+/// of color `own`. (From 0 to 1 is as good as 0 to 100. With a color given
+/// to every stop, the object's own is the one that has it, or the object
+/// takes the first one's: the gradient is sewn as it was asked for.)
+fn color_stops(v: &Value, own: &mut [u8; 3]) -> Option<Vec<crate::params::FadeStop>> {
     let mut stops = v
         .as_array()?
         .iter()
@@ -922,9 +925,23 @@ fn color_stops(v: &Value) -> Option<Vec<crate::params::FadeStop>> {
             Some(crate::params::FadeStop { color, at, opacity })
         })
         .collect::<Option<Vec<_>>>()?;
+    if !(2..=crate::params::MAX_FADE_STOPS).contains(&stops.len()) {
+        return None;
+    }
+    if stops.iter().all(|s| s.at <= 1.0) {
+        stops.iter_mut().for_each(|s| s.at *= 100.0);
+    }
+    // (Those not said are at 100 already.)
+    let said = v.as_array()?.iter().filter_map(|s| s.get("opacity")?.as_f64());
+    if said.clone().any(|o| o > 0.0) && said.clone().all(|o| o <= 1.0) {
+        stops.iter_mut().filter(|s| s.opacity <= 1.0).for_each(|s| s.opacity *= 100.0);
+    }
     stops.sort_by(|a, b| a.at.total_cmp(&b.at));
-    ((2..=crate::params::MAX_FADE_STOPS).contains(&stops.len()) && stops.iter().any(|s| s.color.is_none()))
-        .then_some(stops)
+    if stops.iter().all(|s| s.color.is_some()) {
+        let k = stops.iter().position(|s| s.color == Some(*own)).unwrap_or(0);
+        *own = stops[k].color.take()?;
+    }
+    Some(stops)
 }
 
 /// More of `set_object`'s settings, its motif's among them (and start_mm and
@@ -940,7 +957,7 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "satin_threads": { "type": ["array", "null"], "minItems": 2, "maxItems": 4, "items": { "type": "string" }, "description": "Satin in several threads: two to four colors #rrggbb, a strip of the column each, side by side across its width. Null: one thread, the object's color." },
     });
     let extra = json!({
-        "color_stops": { "type": ["array", "null"], "minItems": 2, "maxItems": 8, "items": { "type": "object", "properties": { "at": { "type": "number", "minimum": 0, "maximum": 100 }, "color": { "type": "string" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 } }, "required": ["at"] }, "description": "Fill: a gradient across the shape, at right angles to its rows, from thread to thread, to bare cloth, or both. Each stop has at (percent of the way across), color (#rrggbb; left out for the object's own color, which one stop must be) and opacity (percent of the rows sewn there: 100 unless given, 0 bare cloth). A sunset on color #702090: [{\"at\": 0}, {\"at\": 40, \"color\": \"#e05020\"}, {\"at\": 100, \"color\": \"#f0d040\"}]. One that also thins out to nothing: add \"opacity\": 0 to the last. Stops nearer together change faster. All opaque, the threads share one fill's rows, so it's as solid as a plain fill (underlay and patterns included) and needs no base under it. With any less than 100, what's under it shows and it has no underlay, as with fade, whose place it takes. Each color is one more thread change. Null: none." },
+        "color_stops": { "type": ["array", "null"], "minItems": 2, "maxItems": 8, "items": { "type": "object", "properties": { "at": { "type": "number", "minimum": 0, "maximum": 100 }, "color": { "type": "string" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 } }, "required": ["at"] }, "description": "Fill: a gradient across the shape, at right angles to its rows, from thread to thread, to bare cloth, or both. Each stop has at (percent of the way across), color (#rrggbb; left out for the object's own color) and opacity (percent of the rows sewn there: 100 unless given, 0 bare cloth). A sunset on color #702090: [{\"at\": 0}, {\"at\": 40, \"color\": \"#e05020\"}, {\"at\": 100, \"color\": \"#f0d040\"}]. One that also thins out to nothing: add \"opacity\": 0 to the last. Stops nearer together change faster. All opaque, the threads share one fill's rows, so it's as solid as a plain fill (underlay and patterns included) and needs no base under it. With any less than 100, what's under it shows and it has no underlay, as with fade, whose place it takes. Each color is one more thread change. Null: none." },
         "texture": { "type": ["string", "null"], "enum": ["standard", "natural", "fur", "thread_painting", null], "description": "Fill preset. Sets stagger, randomness, feather_mm, feather_side and feather_position before individual overrides. Fur feathers both ends, thread_painting just the end. Both feather inside by default." },
         "stagger": { "type": ["integer", "null"], "minimum": 1, "maximum": 8, "description": "Fill rows before the needle pattern repeats, usually 4. Use 1 to align." },
         "redwork": { "type": ["boolean", "null"], "description": "Running stitch: the object's lines sewn as redwork, in one piece of thread where they're joined, each exactly twice, finishing where it began; repeats doesn't matter then. For a line drawing of several subpaths. Separate objects are made one with make_redwork." },
@@ -4374,9 +4391,8 @@ impl Workspace {
         if let Some(v) = args.get("color_stops") {
             p.stops = match v {
                 Value::Null => None,
-                _ => Some(color_stops(v).ok_or(
-                    "`color_stops` must be 2 to 8 of {at, color, opacity}, at and opacity from 0 to 100 and color #rrggbb, \
-                     one of them without a color (the object's own), or null",
+                _ => Some(color_stops(v, &mut color).ok_or(
+                    "`color_stops` must be 2 to 8 of {at, color, opacity}, at and opacity from 0 to 100 and color #rrggbb, or null",
                 )?),
             };
         }
