@@ -1353,7 +1353,7 @@ impl Document {
     }
 
     pub(super) fn name_of(&self, i: usize) -> String {
-        let w = svg::name_words(&self.shapes[i].label);
+        let w = svg::name_tokens(&self.shapes[i].label);
         if w.is_empty() {
             "shape".into()
         } else {

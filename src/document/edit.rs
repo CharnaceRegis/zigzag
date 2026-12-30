@@ -59,7 +59,7 @@ impl GroupTree {
                 TreeItem::Fragment(k) => out.push_str(&pieces[*k]),
                 TreeItem::Group(g) => {
                     // Same name, no settings (the objects carry their own).
-                    let words = svg::name_words(&g.id);
+                    let words = svg::name_tokens(&g.id);
                     let base = if words.is_empty() {
                         "group".to_string()
                     } else {
@@ -901,7 +901,7 @@ impl Document {
             if svg::name_words(&base).is_empty() {
                 // Named by a parent group: carry the name over with the settings.
                 let decoded = crate::params::decode_illustrator_id(&base);
-                let mut parts = svg::name_words(&f.label);
+                let mut parts = svg::name_tokens(&f.label);
                 parts.extend(
                     decoded
                         .split('_')

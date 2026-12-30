@@ -1851,6 +1851,11 @@ pub fn center_shapes(shapes: &mut [Shape]) {
 /// The name words of an id: setting tokens, auto-assigned `tl…` ids and `#N`
 /// uniqueness suffixes removed. "sun_fill_a=-30_#2" → "sun".
 pub fn name_words(id: &str) -> Vec<String> {
+    name_tokens(id).iter().map(|t| crate::params::token_word(t).to_string()).collect()
+}
+
+/// [`name_words`] as they're written in the id, to put in another.
+pub fn name_tokens(id: &str) -> Vec<String> {
     let decoded = crate::params::decode_illustrator_id(id);
     if decoded.starts_with("tl-") {
         return Vec::new();

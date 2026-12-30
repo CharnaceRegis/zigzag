@@ -12940,8 +12940,8 @@ msgid "Blend"
 msgstr "なじませる"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "糸が渡る部分と色が近い場合、この長さまでの隙間を渡ります：同じ糸、明るいか暗い糸、または同じ色の布の上など。目立つほど渡れる距離は短くなります（赤の上の薄い赤はこの半分強、黒の上の白はまったく渡りません）。布がむき出しの部分は「プレビューの布色」で判断するので、布の色に合わせてください。"
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "糸が見えない場合、この長さまでの隙間を渡ります：同じ色の上、または後で縫う部分の下など。見えてしまう場合は糸を切ります。布がむき出しの部分は「プレビューの布色」で判断するので、布の色に合わせてください。"
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"

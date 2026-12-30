@@ -654,6 +654,103 @@ fn nothing_is_added_while_the_design_isnt_what_is_shown() {
     assert_eq!(twice(&mut h), 1);
 }
 
+/// One click adds a shape, in the middle of the view; the rest of a double-
+/// click, however slow, adds no more. A click later on adds a copy, beside
+/// the first and not on top of it.
+#[test]
+fn one_click_on_a_tile_adds_one_shape() {
+    let mut h = harness(false);
+    let n = h.state().ed.doc.shapes.len();
+    let click = |h: &mut Harness<'_, Studio>, name: &str, then: usize| {
+        h.get_by_label(name).click();
+        h.run_steps(then);
+        h.state().ed.doc.shapes.len() - n
+    };
+    let middle = |h: &Harness<Studio>| {
+        let s = h.state();
+        let b = zigzag::editor::objects::shape_bounds(&s.ed.doc.shapes[s.sel_index().unwrap()]);
+        s.ws.view.to_screen(s.ws.canvas_rect, b.center()) - s.ws.canvas_rect.center()
+    };
+    assert_eq!(click(&mut h, "Heart", 25), 1);
+    assert!(middle(&h).length() < 3.0, "{:?}", middle(&h));
+    assert_eq!(click(&mut h, "Heart", 2), 1);
+    assert_eq!(click(&mut h, "Heart", 60), 1);
+    // Another shape straight after is its own click, and goes in the middle.
+    assert_eq!(click(&mut h, "Heart", 5), 2);
+    let copy = middle(&h);
+    assert!((copy - Vec2::splat(16.0)).length() < 3.0, "{copy:?}");
+    assert_eq!(click(&mut h, "Star", 60), 3);
+    assert!(middle(&h).length() < 3.0, "{:?}", middle(&h));
+    assert_eq!(click(&mut h, "Heart", 60), 4);
+    assert!((middle(&h) - Vec2::splat(32.0)).length() < 3.0, "{:?}", middle(&h));
+}
+
+/// A click that puts away a menu, or a name being typed, only does that.
+#[test]
+fn a_click_that_closes_a_menu_adds_nothing() {
+    let mut h = harness(false);
+    let n = h.state().ed.doc.shapes.len();
+    h.get_by_label("Star").click_secondary();
+    h.run_steps(5);
+    assert!(h.query_by_label("Add to Design").is_some());
+    h.get_by_label("Heart").click();
+    h.run_steps(60);
+    assert!(h.query_by_label("Add to Design").is_none());
+    assert_eq!(h.state().ed.doc.shapes.len(), n);
+    let key = h.state_mut().shapes.add("Mine", "", square(10.0), None).unwrap();
+    h.state_mut().shapes.ui.renaming = Some((id_of(key), "Mine".into(), true));
+    h.run_steps(5);
+    h.get_by_label("Heart").click();
+    h.run_steps(60);
+    assert!(h.state().shapes.ui.renaming.is_none());
+    assert_eq!(h.state().ed.doc.shapes.len(), n);
+    h.get_by_label("Heart").click();
+    h.run_steps(5);
+    assert_eq!(h.state().ed.doc.shapes.len(), n + 1);
+}
+
+/// Clicking the window to bring it forward adds nothing, whichever is told
+/// of first; nor does a drag let go of where it began.
+#[test]
+fn a_click_that_brings_the_window_forward_adds_nothing() {
+    let mut h = harness(false);
+    let n = h.state().ed.doc.shapes.len();
+    let at = h.get_by_label("Heart").rect().center();
+    let front = |h: &mut Harness<'_, Studio>, on: bool| {
+        h.input_mut().focused = on;
+        h.event(egui::Event::WindowFocused(on));
+    };
+    let press = |h: &mut Harness<'_, Studio>| {
+        h.hover_at(at);
+        h.drag_at(at);
+        h.step();
+    };
+    let done = |h: &mut Harness<'_, Studio>| {
+        h.drop_at(at);
+        h.run_steps(60);
+        h.state().ed.doc.shapes.len() - n
+    };
+    front(&mut h, false);
+    h.run_steps(5);
+    front(&mut h, true);
+    press(&mut h);
+    assert_eq!(done(&mut h), 0);
+    front(&mut h, false);
+    h.run_steps(5);
+    press(&mut h);
+    front(&mut h, true);
+    h.step();
+    assert_eq!(done(&mut h), 0);
+    press(&mut h);
+    h.hover_at(at + Vec2::new(30.0, 0.0));
+    h.run_steps(3);
+    h.hover_at(at);
+    h.run_steps(3);
+    assert_eq!(done(&mut h), 0);
+    press(&mut h);
+    assert_eq!(done(&mut h), 1);
+}
+
 #[test]
 fn a_tile_is_used_from_the_keyboard() {
     let mut h = harness(false);

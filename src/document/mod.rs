@@ -1142,9 +1142,9 @@ impl Document {
     /// The words of a name someone typed for an object, as they go into
     /// its id: letters, digits and the like, with the characters ids keep
     /// for other things (`_ , ;` between words, `=` in a setting, `#`
-    /// before a number) read as spaces. An error if nothing's left, or if
-    /// a word is a stitch setting (`satin`, `trim`, `a=45`): in an id that
-    /// would change how the object sews, not what it's called.
+    /// before a number) read as spaces. An error if nothing's left. (A word
+    /// that's a stitch setting, `satin` or `border`, is written so that it's
+    /// only a word: see [`crate::params::name_token`].)
     pub fn name_words_typed(name: &str) -> Result<Vec<String>> {
         let words: Vec<String> = name
             .split(|c: char| c.is_whitespace() || matches!(c, '_' | ',' | ';' | '=' | '#' | '"'))
@@ -1153,13 +1153,6 @@ impl Document {
             .collect();
         if words.is_empty() {
             bail!("a name needs at least one letter or number");
-        }
-        if let Some(w) = words.iter().find(|w| {
-            crate::params::is_param_token(w)
-                || Params::parse(w) != Params::default()
-                || w.to_ascii_lowercase().starts_with("tl-")
-        }) {
-            bail!("\"{w}\" is a stitch setting, so it can't be part of a name");
         }
         Ok(words)
     }
@@ -1178,7 +1171,8 @@ impl Document {
         if svg::name_words(&shape.id) == words {
             return Ok(());
         }
-        self.renaming = Some((shape.id.clone(), words));
+        let tokens = words.iter().map(|w| crate::params::name_token(w)).collect();
+        self.renaming = Some((shape.id.clone(), tokens));
         let done = self.sync();
         self.renaming = None;
         done
@@ -1958,7 +1952,7 @@ impl Document {
             }
             let words = match &self.renaming {
                 Some((of, words)) if of == id => words.clone(),
-                _ => svg::name_words(id),
+                _ => svg::name_tokens(id),
             };
             let mut parts: Vec<String> = words;
             parts.extend(tokens);
@@ -3139,9 +3133,22 @@ mod tests {
         let rect = at(&d);
         d.rename(rect, "back panel").unwrap();
         assert_eq!(d.xml, xml);
-        // A name can't be nothing, or a stitch setting (which in an id
-        // would change how the object sews).
-        for bad in ["", "   ", "_;,", "satin", "Front Fill", "trim"] {
+        // A word that's a stitch setting is only a word in a name: it's
+        // kept, in the file too, and the object sews as it did.
+        for name in ["satin", "Front Fill", "trim", "Patch satin border", "Tl-1", "~satin", "~ wave"] {
+            let rect = at(&d);
+            let was = format!("{:?}", d.shapes[rect].params);
+            d.rename(rect, name).unwrap();
+            assert_eq!(names(&d)[at(&d)], name);
+            assert_eq!(format!("{:?}", d.shapes[at(&d)].params), was, "{name}");
+            let again = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+            assert_eq!(svg::display_names(&again.shapes)[at(&d)], name);
+            assert_eq!(format!("{:?}", again.shapes[at(&d)].params), was, "{name}");
+        }
+        let rect = at(&d);
+        d.rename(rect, "back panel").unwrap();
+        // A name can't be nothing.
+        for bad in ["", "   ", "_;,"] {
             let rect = at(&d);
             assert!(d.rename(rect, bad).is_err(), "{bad:?}");
         }

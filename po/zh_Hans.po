@@ -12940,8 +12940,8 @@ msgid "Blend"
 msgstr "融合"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "当线的颜色与所跨过的内容相近时（同一种绣线、更浅或更深的绣线，或同色的面料），跨过不超过此长度的间隙。越显眼，跨得越短（红底上的浅红约为此值的一半多一点；黑底上的白色则完全不跨）。以“预览底色”作为裸面料的颜色来判断，所以请把它设为面料的颜色。"
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "在看不到线的地方跨过不超过此长度的间隙：在同色之上，或在之后绣的部分之下。会露出来的地方则剪线。以“预览底色”作为裸面料的颜色来判断，所以请把它设为面料的颜色。"
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"

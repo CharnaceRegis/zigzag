@@ -34,14 +34,29 @@ pub(super) struct PanelUi {
     pub folder: Option<String>,
     /// The name being typed for one of yours: whose, the text, and whether
     /// its field was just opened.
-    renaming: Option<(u64, String, bool)>,
+    pub(super) renaming: Option<(u64, String, bool)>,
     /// The name being typed for a new folder, for this one to go in.
     new_folder: Option<(u64, String, bool)>,
     /// The tile to bring into view.
     reveal: Option<Key>,
     /// Asked about before it's deleted.
     deleting: Option<u64>,
+    /// The tile clicked last, and when (s).
+    clicked: Option<(Key, f64)>,
+    /// The mouse button went down to close a menu, finish a name or bring
+    /// the window to the front: that click adds nothing.
+    leaving: bool,
+    /// When the window came to the front (s).
+    fronted: Option<f64>,
 }
+
+/// Clicks on a tile closer together than this (s) are one: a double-click
+/// adds one shape.
+const ONE_CLICK: f64 = 0.5;
+/// A click this soon (s) after the window came to the front brought it there.
+const FRONTED: f64 = 0.2;
+/// How far a copy goes from the one it would cover, in points on screen.
+const COPY_STEP: f32 = 16.0;
 
 /// A shape being dragged.
 pub(crate) struct ShapeDrag(pub Key);
@@ -281,9 +296,20 @@ impl ShapeLibrary {
         }
         r.dnd_set_drag_payload(ShapeDrag(key));
         // (Or Return with the keyboard on it, or an assistive tool's click.)
-        let pressed = r.clicked() && !r.clicked_by(egui::PointerButton::Primary);
-        if takes && (r.double_clicked() || pressed) {
-            act = Some(Act::Place(key));
+        if r.clicked() {
+            let mut adds = takes && !editing;
+            if r.clicked_by(egui::PointerButton::Primary) {
+                if self.ui.leaving {
+                    adds = false;
+                } else {
+                    let now = ui.input(|i| i.time);
+                    let last = self.ui.clicked.replace((key, now));
+                    adds &= last.is_none_or(|(k, at)| k != key || now - at > ONE_CLICK);
+                }
+            }
+            if adds {
+                act = Some(Act::Place(key));
+            }
         }
         r.context_menu(|ui| act = self.tile_menu(ui, key, takes).or(act.take()));
         if cut {
@@ -299,6 +325,20 @@ impl Studio {
         ui.spacing_mut().item_spacing.y = theme::space::S;
         let mut act = None;
         let l = &mut self.shapes.ui;
+        // (On a Mac, the click that brings the window forward comes here too.)
+        let (now, front, came, pressed) = ui.input(|i| {
+            let came = i.events.iter().any(|e| matches!(e, egui::Event::WindowFocused(true)));
+            (i.time, i.focused, came, i.pointer.primary_pressed())
+        });
+        if came {
+            l.fronted = Some(now);
+        }
+        if pressed {
+            l.leaving = !front
+                || l.fronted.is_some_and(|at| now - at < FRONTED)
+                || l.renaming.is_some()
+                || egui::Popup::is_any_open(ui.ctx());
+        }
         if let Some(fresh) = &mut l.searching {
             let r = search_field(ui, &mut l.query);
             if std::mem::take(fresh) {
@@ -390,8 +430,7 @@ impl Studio {
     fn library_act(&mut self, act: Act) {
         match act {
             Act::Place(key) => {
-                let at = self.ws.view.to_design(self.ws.canvas_rect, self.ws.canvas_rect.center());
-                self.drop_shape(key, at);
+                self.drop_shape(key, self.free_middle(key));
             }
             Act::Rename(id) => {
                 let name = self.shapes.name(Key::Mine(id)).to_owned();
@@ -402,6 +441,24 @@ impl Studio {
             Act::Named(id, name) => self.shapes.rename(id, &name),
             Act::Move(id, folder) => self.shapes.move_to(id, folder),
         }
+    }
+
+    /// The middle of the view, or a step or more from it where a copy of
+    /// this shape is there already: it would be right on top of it.
+    fn free_middle(&self, key: Key) -> P {
+        let (view, rect) = (&self.ws.view, self.ws.canvas_rect);
+        let middle = view.to_design(rect, rect.center());
+        let Some(size) = self.shapes.get(key).map(|item| zigzag::bezier::bounds(&item.path)) else { return middle };
+        let near = |a: f64, b: f64| (a - b).abs() < 5.0;
+        let copies: Vec<P> = (self.ed.doc.shapes.iter())
+            .map(zigzag::editor::objects::shape_bounds)
+            .filter(|b| near(b.width(), size.width()) && near(b.height(), size.height()))
+            .map(|b| b.center())
+            .collect();
+        (0..=copies.len())
+            .map(|k| view.to_design(rect, rect.center() + Vec2::splat(k as f32 * COPY_STEP)))
+            .find(|&at| !copies.iter().any(|c| near(c.x, at.x) && near(c.y, at.y)))
+            .unwrap_or(middle)
     }
 
     /// Place a shape by hand, ready to be moved and sized.

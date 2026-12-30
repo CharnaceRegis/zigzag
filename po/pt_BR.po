@@ -13078,8 +13078,8 @@ msgid "Blend"
 msgstr "Mesclar"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "Atravessa vãos até este comprimento onde a cor da linha é próxima da que ela cruza: a mesma linha, uma mais clara ou mais escura, ou tecido da mesma cor. Quanto mais ela apareceria, menos longe vai (vermelho claro sobre vermelho, um pouco mais da metade disto; branco sobre preto, nada). Avaliado contra Visualizar sobre, para o tecido sem bordado; então defina ali a cor do tecido."
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "Atravessa vãos até este comprimento onde a linha não aparece: sobre a própria cor ou por baixo do que é bordado depois. Onde ela apareceria, é cortada. Avaliado contra Visualizar sobre, para o tecido sem bordado; então defina ali a cor do tecido."
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"

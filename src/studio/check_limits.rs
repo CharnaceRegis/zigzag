@@ -283,9 +283,9 @@ mod tests {
         h.drag_at(at);
         h.step();
         h.drop_at(at);
-        crate::agent::OPENED.lock().unwrap().clear();
+        crate::agent::OPENED.with_borrow_mut(Vec::clear);
         h.run_steps(3);
-        let opened = crate::agent::OPENED.lock().unwrap().clone();
+        let opened = crate::agent::OPENED.with_borrow(Vec::clone);
         assert!(
             opened.iter().any(|u| u.starts_with("https://zigzag.diy/guides/issues/#")),
             "{opened:?}"

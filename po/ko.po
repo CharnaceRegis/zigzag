@@ -12940,8 +12940,8 @@ msgid "Blend"
 msgstr "섞기"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "실이 가로지르는 것과 색이 비슷한 곳에서, 이 길이까지의 간격을 가로질러 수놓습니다: 같은 실, 더 밝거나 어두운 실, 또는 같은 색의 원단. 눈에 덜 띌수록 더 멀리 갑니다(빨강 위의 연한 빨강은 이 값의 절반 조금 넘게, 검정 위의 흰색은 전혀 안 함). 맨 원단은 미리보기 색상을 기준으로 판단하므로 이를 원단 색상으로 설정하십시오."
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "실이 보이지 않는 곳에서 이 길이까지의 간격을 가로질러 수놓습니다: 같은 색 위, 또는 나중에 수놓을 부분 아래. 실이 보일 곳에서는 자릅니다. 맨 원단은 미리보기 색상을 기준으로 판단하므로 이를 원단 색상으로 설정하십시오."
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"

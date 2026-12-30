@@ -37,7 +37,7 @@ fn dp(v: f64, places: usize) -> String {
 /// pieces, in its messages and to find them by (the file checker does).
 pub(crate) const SAID_HOLES: &str = "Needle holes bunched";
 pub(crate) const SAID_THICK: &str = "Thread piles up";
-pub(crate) const SAID_PIECES: &str = "hard to trim";
+pub const SAID_PIECES: &str = "hard to trim";
 pub(crate) const SAID_TINY: &str = "Tiny stitches one after another";
 pub(crate) const SAID_JUMPS: &str = "Long jumps left uncut";
 /// How the issues [`fix_for`] knows a fix for begin (the rest of each

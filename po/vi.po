@@ -12940,8 +12940,8 @@ msgid "Blend"
 msgstr "Hòa màu"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "Thêu nối qua các khoảng trống dài đến mức này ở chỗ màu chỉ gần với màu nó đi qua: cùng chỉ, chỉ nhạt hoặc đậm hơn, hoặc vải cùng màu. Càng dễ lộ thì nối càng ngắn (đỏ nhạt trên đỏ được hơn nửa mức này; trắng trên đen thì không nối). Với vải trống, màu được so theo mục Xem trước trên, nên hãy đặt mục đó đúng màu vải."
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "Thêu nối qua các khoảng trống dài đến mức này ở chỗ không thấy chỉ: trên màu của chính nó, hoặc dưới phần thêu sau. Chỗ nào sẽ lộ thì cắt chỉ. Với vải trống, màu được so theo mục Xem trước trên, nên hãy đặt mục đó đúng màu vải."
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"

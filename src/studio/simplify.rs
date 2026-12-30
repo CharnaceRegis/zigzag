@@ -201,7 +201,7 @@ impl Studio {
                             )
                             .labelled_by(lid)
                             .on_hover_text(tr(
-                                "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color.",
+                                "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color.",
                             ));
                         crate::theme::rail_edge(ui, &bar, Some(*mm / zigzag::document::BLEND_MM_MOST));
                         bar.widget_info(|| {

@@ -2,6 +2,19 @@
 
 ## 0.1.29
 
+- **Blend** no longer sews lines across the picture. The thread goes under
+  what's sewn later, over its own color, or along the edges of shapes, and
+  is cut where a line would show, even on a lighter or darker shade.
+  Designs saved with Blend on may have more trims. **Connect** still sews
+  every gap up to its length, now by the way that shows least.
+- Before they finish, agents run Auto-Fix, then fix what's left themselves,
+  with steps to try for most issues. For them, Auto-Fix also joins short
+  pieces where the thread stays out of sight, and one fix that doesn't work
+  no longer undoes the others.
+- Agents build a patch's border from the design's own outline, so the
+  space around it is even. A design review points out a border that isn't.
+- You can use any word in an object's name, such as **satin** or
+  **border**.
 - Editing a cross-stitch trace keeps stops, trims and links on the colors
   that remain. Resizing a placed cross-stitch SVG scales its grid too.
   Drawing crosses uses less undo memory, and scattered crosses plan faster.
@@ -112,7 +125,7 @@
   If no layer fits, the satin keeps its usual underlay. Cancel keeps
   everything you selected, including shapes other than satins.
 - **Window › Library** opens a new panel with shapes to keep between designs.
-  Drag one onto the canvas, or double-click it: it's added like a shape just
+  Click one, or drag it onto the canvas: it's added like a shape just
   drawn, as a fill or, with **Outline** chosen, a line along its edge. **Object ›
   Add to Library** keeps the selected drawing there (its outline, not its
   thread or stitches), to rename, put in folders and search for (the glass in

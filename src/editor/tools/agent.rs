@@ -98,6 +98,87 @@ pub fn changed_px(now: &(u32, u32, Vec<u8>), then: &(u32, u32, Vec<u8>)) -> usiz
 
 
 
+/// Where a patch's border `edge` (sewn `width` mm wide), drawn round the
+/// design's own shape, comes much nearer the design in one place than it
+/// does in others: the least room between them, the most there is in the
+/// ordinary run of it, and where the least is (design units). Not one that's
+/// a plain shape round the design (a circle, a badge), as uneven as that is.
+fn uneven_room(
+    shapes: &[crate::svg::Shape],
+    live: &[usize],
+    bounds: &[crate::geom::Bounds],
+    edge: usize,
+    width: f64,
+) -> Option<(f64, f64, P)> {
+    let ring: Vec<P> = match &shapes[edge].geometry {
+        Geometry::Fill { rings, .. } => rings.iter().max_by_key(|r| r.len())?.clone(),
+        Geometry::Stroke { lines, .. } => lines.iter().filter(|l| l.1).max_by_key(|l| l.0.len())?.0.clone(),
+    };
+    let area = |r: &[P]| {
+        let n = r.len();
+        ((0..n).map(|k| r[k].x * r[(k + 1) % n].y - r[(k + 1) % n].x * r[k].y).sum::<f64>() / 2.0).abs()
+    };
+    if ring.len() < 3 || area(&ring) > 0.9 * area(&crate::geom::convex_hull(&ring)) {
+        return None;
+    }
+    // The design: all but the border and the grounds as big as it.
+    let b = bounds[edge];
+    let near = width * 10.0 + 10.0;
+    let mut stretches: Vec<[P; 2]> = Vec::new();
+    for &j in live.iter().filter(|&&j| j != edge) {
+        let u = bounds[j];
+        let ground = (u.min.x - b.min.x).abs() < near
+            && (u.min.y - b.min.y).abs() < near
+            && (u.max.x - b.max.x).abs() < near
+            && (u.max.y - b.max.y).abs() < near;
+        if ground && matches!(shapes[j].geometry, Geometry::Fill { .. }) {
+            continue;
+        }
+        match &shapes[j].geometry {
+            Geometry::Fill { rings, .. } => {
+                for r in rings.iter().filter(|r| r.len() > 1) {
+                    stretches.extend((0..r.len()).map(|k| [r[k], r[(k + 1) % r.len()]]));
+                }
+            }
+            Geometry::Stroke { lines, .. } => {
+                stretches.extend(lines.iter().flat_map(|(l, _)| l.windows(2).map(|w| [w[0], w[1]])));
+            }
+        }
+    }
+    let far = |q: P| {
+        stretches
+            .iter()
+            .map(|&[a, c]| {
+                let (u, v) = (c - a, q - a);
+                let l = u.x * u.x + u.y * u.y;
+                let t = if l > 0.0 { ((v.x * u.x + v.y * u.y) / l).clamp(0.0, 1.0) } else { 0.0 };
+                a.lerp(c, t).dist(q)
+            })
+            .fold(f64::MAX, f64::min)
+    };
+    // (Some 120 places round it, evenly: enough for a patch.)
+    let round: f64 = (0..ring.len()).map(|k| ring[k].dist(ring[(k + 1) % ring.len()])).sum();
+    let step = (round / 120.0).max(1.0);
+    let mut room: Vec<(f64, P)> = Vec::new();
+    let mut next = 0.0;
+    for k in 0..ring.len() {
+        let (a, c) = (ring[k], ring[(k + 1) % ring.len()]);
+        let len = a.dist(c);
+        while next < len {
+            let q = a.lerp(c, next / len);
+            room.push((far(q) - width * 5.0, q));
+            next += step;
+        }
+        next -= len;
+    }
+    room.retain(|r| r.0 < 1e6);
+    room.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let &(least, at) = room.first()?;
+    // (The tenth widest: a hollow or two is wider on any patch.)
+    let most = room[room.len() * 9 / 10].0;
+    (most - least > 20.0 && least < most * 0.4).then_some((least.max(0.0), most, at))
+}
+
 /// The direction a filled shape's outline runs along most (its principal
 /// axis, from the outline's segments weighted by length), as a fill angle
 /// (degrees, y down), and how much longer it is that way than across.
@@ -761,7 +842,15 @@ pub fn resolve_refs(v: &Value, results: &[Value]) -> Result<Value, String> {
                         _ => None,
                     }
                 };
-                cur = match field(cur, key).or_else(only_added) {
+                // (`added` where the step says `made`, or the other way
+                // round; and the name of an object listed by name alone.)
+                let other_word = || match key {
+                    "added" if k == 0 => cur.get("made"),
+                    "made" if k == 0 => cur.get("added"),
+                    "name" if k > 0 && cur.is_string() => Some(cur),
+                    _ => None,
+                };
+                cur = match field(cur, key).or_else(only_added).or_else(other_word) {
                     Some(v) => v,
                     None => {
                         let has: Vec<String> = cur
@@ -769,12 +858,13 @@ pub fn resolve_refs(v: &Value, results: &[Value]) -> Result<Value, String> {
                             .map(|o| o.keys().map(|k| format!("`{k}`")).collect())
                             .unwrap_or_default();
                         // (A terse step lists what it added by name alone.)
+                        let list = if cur.get("made").is_some() { "made" } else { "added" };
                         let named = cur
-                            .get("added")
+                            .get(list)
                             .and_then(Value::as_array)
                             .and_then(|a| a.first())
                             .is_some_and(Value::is_string);
-                        let eg = if named { "added.0" } else { "added.0.name" };
+                        let eg = format!("{list}.0{}", if named { "" } else { ".name" });
                         return Err(if has.is_empty() {
                             format!("{s}: step {n}'s result has no `{key}`")
                         } else {
@@ -2000,6 +2090,7 @@ impl Workspace {
             .collect();
         let ground = Backdrop {
             under: &under,
+            later: &[],
             // (Between two objects: none of the one it's coming to is sewn yet.)
             own: None,
             cloth: ed.doc.settings.cloth,
@@ -2038,7 +2129,9 @@ impl Workspace {
         }
         // The way that shows least: each stretch counted for more the
         // plainer it would be (and not at all where it's as plain as can be).
-        let reach = |w: f64| if w >= 0.98 { 0.0 } else { 1.0 - w };
+        // (As Connect goes: what's in sight costs ten times what isn't, along
+        // an edge too, so a corner isn't cut to save a little thread.)
+        let reach = |w: f64| if w >= 0.98 { 0.0 } else { 1.0 / (0.1 + crate::design::in_sight(w)) };
         // (Straight across, unless some way round costs less than that.)
         let most = (gap * 1.6 + 60.0).min(600.0);
         let straight = ground
@@ -2053,14 +2146,20 @@ impl Workspace {
         );
         let way = round
             .or(straight)
-            .map(|(line, spent)| {
+            .map(|(line, _)| {
                 let len: f64 = line.windows(2).map(|w| w[0].dist(w[1])).sum();
+                // (The Blend that would sew it: none, where more of it is in
+                // sight than Blend lets show.)
+                let seen = ground.seen_along(&line);
+                let left = 1.0 - seen / crate::design::BLEND_SHOWS;
+                let blend = (left > 0.0).then(|| len / left / 10.0).filter(|b| *b <= crate::document::BLEND_MM_MOST);
                 // (Its points between: where it leaves and arrives are the cut's own.)
                 let inner = &line[1..line.len() - 1];
                 json!({
                     "way_mm": inner.iter().map(|q| json!([mm(q.x / 10.0), mm(q.y / 10.0)])).collect::<Vec<_>>(),
                     "length_mm": mm(len / 10.0),
-                    "needs_blend_mm": mm(spent / 10.0),
+                    "shows_mm": mm(seen / 10.0),
+                    "needs_blend_mm": blend.map(mm),
                     "straight": inner.is_empty(),
                 })
             });
@@ -2127,7 +2226,7 @@ impl Workspace {
             "blended_gaps": d.blends.iter().map(|w| json!({
                 "way_mm": w.iter().map(|&q| at(q)).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
-            "note": "A cut between two objects is saved by giving the one it begins on a route_mm; one inside an object (same_object) is the document's connect_mm, blend_mm or over_sewn to save. straight_crosses is what the thread would lie on sewn straight across (shows: 0 can't be seen, 1 as plain as it gets). least_seen_way is the way round that shows least: pass its way_mm as route_mm to take it, or set blend_mm to at least its needs_blend_mm for the planner to take it (and others like it) by itself. No least_seen_way: every way crosses something the thread stands out on, and the cut is better kept. routed_by_hand: each way drawn by hand as it's sewn now (sewn_mm, from where the object before ends to where this one begins), how much of it stands out against what it lies on (shows_mm: 2 or more is a problem, and check_design names it) and how much lies on bare cloth (on_cloth_mm). A way that shows: redraw it, or set its route_mm to null to cut there instead.",
+            "note": "A cut between two objects is saved by giving the one it begins on a route_mm; one inside an object (same_object) is the document's connect_mm, blend_mm or over_sewn to save. straight_crosses is what the thread would lie on sewn straight across (shows: 0 can't be seen, 1 as plain as it gets). least_seen_way is the way round that shows least: pass its way_mm as route_mm to take it, or, where it has a needs_blend_mm, set blend_mm to at least that for the planner to take it (and others like it) by itself. shows_mm is how much of it would be in sight: with none it hides, and over half a millimetre is a line people see. No least_seen_way: every way crosses something the thread stands out on, and the cut is better kept. routed_by_hand: each way drawn by hand as it's sewn now (sewn_mm, from where the object before ends to where this one begins), how much of it stands out against what it lies on (shows_mm: 2 or more is a problem, and check_design names it) and how much lies on bare cloth (on_cloth_mm). A way that shows: redraw it, or set its route_mm to null to cut there instead.",
         })
     }
 
@@ -5801,6 +5900,20 @@ impl Workspace {
             let saves = w["saves"].as_u64().unwrap_or(0) as usize;
             saves >= 5 || saves * 10 >= trims.max(1)
         };
+        let pieces: Vec<&crate::checks::Issue> =
+            ed.issues.iter().filter(|i| i.message.contains(crate::checks::SAID_PIECES)).collect();
+        if !pieces.is_empty() {
+            let mut named: Vec<String> = pieces.iter().filter_map(|i| i.shape).map(&name).collect();
+            named.dedup();
+            let more = named.len().saturating_sub(40);
+            named.truncate(40);
+            findings.push(format!(
+                "{} object(s) have pieces too short to trim ({}{}). Lengthen real details to at least 2 mm (the whites of the eyes, a mouth and a highlight are often this small), unite one that touches a bigger shape of its color with it, and delete only specks the picture reads as well without.",
+                pieces.len(),
+                named.join(", "),
+                if more > 0 { format!(" and {more} more") } else { String::new() },
+            ));
+        }
         let showing: Vec<String> = what_ifs
             .iter()
             .filter(|w| w["shows"] != false && worth(w))
@@ -5859,7 +5972,7 @@ impl Workspace {
         }
         if !ed.issues.is_empty() {
             findings.push(format!(
-                "The Issues button shows the person {} issue(s): {} error(s), {} warning(s), {} note(s) (each in problems, with its object). Call fix_issues first: it fixes what needs no judgement in one step and returns what's left. Then fix the errors and warnings you can. Tiny stitches one after another break the thread: set_document min_stitch_mm back to 0.3 (the usual) joins them into longer ones (or, where one small or narrow object makes them all, make it bigger, or a run). Fix the notes that are about the sewing: needle holes bunched in one spot, thread piled thick, an object covered so it won't sew, thread crossing stitching already sewn. Notes that only say what the planner did (a wide satin split), or come from a trim setting the person chose (Sew over fill, Connect, Blend), can stay. If a fix doesn't work, or only swaps one issue for another, undo it and leave that issue: try twice at most. Run review_design once more after your fixes, then finish, and say in your summary which issues are left and why.",
+                "The Issues button shows the person {} issue(s): {} error(s), {} warning(s), {} note(s) (each in problems, with its object). Call fix_issues first, then fix what it leaves: errors, warnings, and the notes that are about the sewing (needle holes bunched in one spot, thread piled thick, an object covered so it won't sew, thread crossing stitching already sewn). Tiny stitches one after another break the thread: set_document min_stitch_mm back to 0.3 joins them into longer ones (or, where one small or narrow object makes them all, make it bigger, or a run). Notes that only say what the planner did (a wide satin split), or come from a trim setting the person chose, can stay. If a fix only swaps one issue for another, undo it.",
                 ed.issues.len(),
                 count(Level::Error),
                 count(Level::Warning),
@@ -6330,7 +6443,8 @@ impl Workspace {
         let border = live
             .iter()
             .copied()
-            .filter(|&i| kind(i) == Kind::Satin && edge_only(i))
+            // (One made with add_outline too: the ground's own outline.)
+            .filter(|&i| kind(i) == Kind::Satin && (edge_only(i) || (shapes[i].outline && shapes[i].params.is_border())))
             .filter(|&i| {
                 let b = bounds[i];
                 let others: Vec<usize> = live.iter().copied().filter(|&j| j != i).collect();
@@ -6350,12 +6464,21 @@ impl Workspace {
             .and_then(|i| {
                 let last = d.sew_order.iter().rev().copied().find(|&j| sewn(j));
                 let width = crate::editor::objects::mean_satin_width(&shapes[i]);
-                let mut why = Vec::new();
+                let mut why: Vec<String> = Vec::new();
                 if last != Some(i) {
-                    why.push("it isn't sewn last: a border sewn early perforates the backing, and what's sewn after it pulls the patch out of shape inside it. Move it to the end of the sewing order (move_object to the last place)");
+                    why.push("it isn't sewn last: a border sewn early perforates the backing, and what's sewn after it pulls the patch out of shape inside it. Move it to the end of the sewing order (move_object to the last place)".into());
                 }
                 if width < 2.5 && !shapes[i].is_stitched_area() {
-                    why.push("it's narrower than 2.5 mm: if this is a patch to be cut out, its edge needs 3 to 5 mm of satin to cover the cut and hold it (as a frame sewn on a garment it's fine)");
+                    why.push("it's narrower than 2.5 mm: if this is a patch to be cut out, its edge needs 3 to 5 mm of satin to cover the cut and hold it (as a frame sewn on a garment it's fine)".into());
+                }
+                // (One that follows the design is as even as it was asked to be.)
+                if ed.doc.arounds(&[i]).is_empty()
+                    && let Some((least, most, q)) = uneven_room(shapes, &live, bounds, i, width)
+                {
+                    why.push(format!(
+                        "it doesn't follow the design evenly: {} mm from it at {}, {} mm, but {} mm elsewhere. Delete it and its ground, and make them again with add_shape_around (its description says how for a patch)",
+                        mm(least / 10.0), mm(q.x / 10.0), mm(q.y / 10.0), mm(most / 10.0)
+                    ));
                 }
                 (!why.is_empty()).then(|| {
                     json!({ "object": name(i), "width_mm": mm(width), "sewn_last": last == Some(i), "why": why.join("; ") })
@@ -7272,7 +7395,10 @@ pub fn tool_batch_steps(a: &mut (impl Agent + ?Sized), args: &Value) -> ToolResu
             .or((tool.is_empty()).then(|| {
                 "a step needs a `tool`: it is {\"tool\": name, \"arguments\": {…}}.".to_string()
             }));
-        let failed = |msg: String| {
+        let failed = |mut msg: String| {
+            if !msg.ends_with(['.', '!', '?', ':']) {
+                msg.push('.');
+            }
             if atomic {
                 format!(
                     "Step {k} ({tool}) failed: {msg} Nothing was changed: the batch is all or nothing."

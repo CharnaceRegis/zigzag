@@ -3082,6 +3082,29 @@ pub fn is_param_token(tok: &str) -> bool {
         || lower.contains('=')
 }
 
+/// Whether a word of a name would be read as something else in an id: a
+/// stitch setting, or an id ZigZag gave.
+fn means_something(word: &str) -> bool {
+    is_param_token(word)
+        || Params::parse(word) != Params::default()
+        || word.to_ascii_lowercase().starts_with("tl-")
+}
+
+/// `word` of a name as it's written in an id: one that would be a stitch
+/// setting there (`satin`, `border`) has a `~` before it, which makes it
+/// only a word.
+pub fn name_token(word: &str) -> String {
+    if means_something(word.trim_start_matches('~')) { format!("~{word}") } else { word.to_string() }
+}
+
+/// The word an id's token stands for in a name (see [`name_token`]).
+pub fn token_word(token: &str) -> &str {
+    match token.strip_prefix('~') {
+        Some(word) if means_something(word.trim_start_matches('~')) => word,
+        _ => token,
+    }
+}
+
 /// Decode Illustrator's `_xHH_` escapes (e.g. `_x3D_` → `=`, `_x2E_` → `.`).
 pub fn decode_illustrator_id(id: &str) -> String {
     let b = id.as_bytes();
