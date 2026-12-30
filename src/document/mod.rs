@@ -641,9 +641,9 @@ pub struct Document {
     plan_rev: u64,
     /// The individual layers left out by the Background.
     bg_links: Option<around::BackgroundLinks>,
-    /// The hoop a Background was last drawn in and the objects it was drawn
-    /// round (see [`Document::follow_background`]).
-    bg_from: Option<(crate::hoop::Hoop, Vec<usize>)>,
+    /// The hoop and the objects the linked shapes were last drawn from
+    /// (see [`Document::follow_links`]).
+    links_from: Option<around::LinksFrom>,
     /// The Background as it was last worked out, and from what.
     bg_made: Option<std::sync::Arc<around::Made>>,
 }
@@ -792,7 +792,7 @@ impl Document {
             rev: next_rev(),
             plan_rev: next_rev(),
             bg_links: None,
-            bg_from: None,
+            links_from: None,
             bg_made: None,
             hoop_to_fit: false,
             incomplete: false,
@@ -884,6 +884,7 @@ impl Document {
         for s in self.shapes.iter_mut().filter(|s| s.background) {
             s.echo_holes = holes.clone();
         }
+        self.links_from = self.shapes.iter().any(|s| s.linked).then(|| self.links_from_now());
         Ok(())
     }
 
@@ -1131,9 +1132,11 @@ impl Document {
         // Serialization reproduces the current geometry. Settings are tracked
         // separately; writing their tokens must not turn an image edit into a replan.
         let plan_rev = self.plan_rev;
-        let result = self.import(&uids);
+        let result = self.import_xml(&uids);
         self.plan_rev = plan_rev;
-        result
+        result?;
+        // (Drawn again round what was changed, a linked shape is another.)
+        self.refresh_all_links()
     }
 
     /// The words of a name someone typed for an object, as they go into
@@ -1341,10 +1344,10 @@ impl Document {
         // immediately, including the state reported to the agent.
         if self.bg_links.is_some() && self.background().is_none() {
             self.bg_links = None;
-            self.bg_from = None;
+            self.links_from = None;
             self.bg_made = None;
         }
-        // A Background alone already tracks membership via follow_background.
+        // A Background alone already tracks membership via follow_links.
         // Ordinary links also need a redraw when only some sources survive.
         if self.shapes.iter().any(|s| s.linked && !s.background) {
             // Keep any settings still on the surviving objects before a
@@ -1508,6 +1511,15 @@ impl Document {
     /// their groups' names.
     fn place_design(&mut self, saved: &str, place: Placement) -> Result<Vec<usize>> {
         let mut from = Document::from_svg(saved, "", None).context("parsing the added SVG")?;
+        // (Its Background goes where the rest of it does, as an ordinary
+        // shape. Where there's one already, that one goes round it too.)
+        if let Some(bg) = from.background() {
+            if self.background().is_some() {
+                from.delete(bg)?;
+            } else {
+                from.unlink(&[bg])?;
+            }
+        }
         // (With the width its lines are drawn at.)
         let mut b = crate::geom::Bounds::empty();
         for s in &from.shapes {

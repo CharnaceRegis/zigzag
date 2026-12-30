@@ -39,7 +39,7 @@ fn fill_conversion_keeps_an_excluded_stroke_out() {
     assert_eq!(d.background_linked(1), Some(false));
     assert!(center_count(&d, bg) > 0);
     let (made, _) = d.make_filled_shape(&[1]).unwrap();
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     let saved = reopen(&d);
     let state = |doc: &Document| (doc.background_linked(made[0]), center_count(doc, bg));
     let (now, opened) = (state(&d), state(&saved));
@@ -166,7 +166,7 @@ fn release_review_retracing_keeps_background_exclusion() {
     d.link_to_background(&src, false).unwrap();
     assert!(src.iter().all(|&i| d.background_linked(i) == Some(false)));
     let new = replace_crosses(&mut d, Some(&id));
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     let linked = new.iter().map(|&i| d.background_linked(i)).collect::<Vec<_>>();
     assert_eq!(linked, vec![Some(false); 2]);
 }
@@ -233,7 +233,7 @@ fn trace_replacement_keeps_only_the_excluded_color_after_reopen() {
     d.link_to_background(&members[0..1], false).unwrap();
     let excluded = d.shapes[members[0]].paint;
     replace_crosses(&mut d, Some(&id));
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     let saved = reopen(&d);
     let members = saved.trace_members(&id);
     assert_eq!(members.len(), 2);

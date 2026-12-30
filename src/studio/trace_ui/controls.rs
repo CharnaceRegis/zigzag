@@ -578,10 +578,11 @@ impl TraceUi {
         self.view = View::Original;
     }
 
-    /// Escape: put the eyedropper away, or cancel the pending crop, leaving
-    /// the trace window open. False when there's neither.
+    /// Escape: put the eyedropper, the pencil or the eraser away, or cancel
+    /// the pending crop, leaving the trace window open. False when there's
+    /// none of them.
     pub(crate) fn step_back(&mut self) -> bool {
-        self.cancel_pick() || self.cancel_crop()
+        self.cancel_pick() || self.cancel_crop() || self.put_away()
     }
 
     /// Cancel only the pending crop, leaving the trace window open.

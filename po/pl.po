@@ -14805,16 +14805,16 @@ msgid "{file} ({stitches})"
 msgstr "{file} ({stitches})"
 
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "Nie można umieścić obrysu: {error}"
+
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "Obrysowano {what}. Zachowaj, aby mieć to jako SVG."
 
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "Umieszczono obrysowany {what}."
-
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "Nie można umieścić obrysu: {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

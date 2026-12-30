@@ -4545,10 +4545,25 @@ impl Studio {
             }
             ui.add_space(space::S);
         }
-        // What's waiting for its turn to end, just above the prompt.
-        if !self.agent.queued.is_empty() {
-            if let Some(k) = queued_box(ui, &mut self.agent.queued, &p) {
-                self.send_queued_now(k, ui.ctx());
+        // What's waiting for the stitches, or for its turn to end, just
+        // above the prompt.
+        let here = self.session.rec;
+        let held = self.agent.held.as_ref().filter(|(rec, _)| *rec == here).map(|(_, m)| m);
+        let first = usize::from(held.is_some());
+        let rows: Vec<&Submitted> = held.into_iter().chain(&self.agent.queued).collect();
+        if !rows.is_empty() {
+            let clicked = queued_box(ui, &rows, held.is_some(), &p);
+            match clicked {
+                Some(Waiting::Remove(k)) if k < first => {
+                    self.agent.held = None;
+                    self.agent.chose = None;
+                    self.ws.status.clear();
+                }
+                Some(Waiting::Remove(k)) => {
+                    self.agent.queued.remove(k - first);
+                }
+                Some(Waiting::Send(k)) => self.send_queued_now(k - first, ui.ctx()),
+                None => {}
             }
             ui.add_space(space::S);
         }
@@ -5104,12 +5119,20 @@ impl Studio {
 /// The most queued messages listed at once (the rest are counted).
 const QUEUED_SHOWN: usize = 3;
 
+/// What's clicked on a waiting message, by its row.
+#[derive(Clone, Copy)]
+enum Waiting {
+    Remove(usize),
+    Send(usize),
+}
+
 /// The messages waiting for the agent's turn to end: a darker box along
 /// the top of the prompt, as wide as it, one line each (a × to take it
 /// back on the one under the pointer), divided by hairlines; the first
-/// few, then how many more. Beside the ×, a send arrow (Send Now): the
-/// row it's clicked on, if it is.
-fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::Pal) -> Option<usize> {
+/// few, then how many more. Beside the ×, a send arrow (Send Now): not on
+/// the first when it's `held` for the stitches, and goes as soon as they're
+/// in.
+fn queued_box(ui: &mut egui::Ui, queued: &[&Submitted], held: bool, p: &crate::theme::Pal) -> Option<Waiting> {
     const ROW_H: f32 = 30.0;
     const MORE_H: f32 = 26.0;
     const X: f32 = 16.0;
@@ -5137,15 +5160,15 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::
     let line = |y: f32| {
         painter.hline(r.x_range().shrink(1.0), y, Stroke::new(1.0, groove));
     };
-    let mut gone = None;
-    let mut now = None;
+    let mut clicked = None;
     let mut y = r.top() + space::XS;
     for (k, message) in queued.iter().enumerate().take(shown) {
-        let text = if message.images.is_empty() {
-            message.text.clone()
-        } else {
-            format!("📎 {}  {}", message.images.len(), message.text)
+        // (Notes sent on their own: what they say.)
+        let words = match &message.notes {
+            Some(notes) if message.text.trim().is_empty() => notes.text.values().cloned().collect::<Vec<_>>().join(" · "),
+            _ => message.text.clone(),
         };
+        let text = if message.images.is_empty() { words } else { format!("📎 {}  {words}", message.images.len()) };
         let row = Rect::from_min_max(egui::pos2(left, y), egui::pos2(right, y + ROW_H));
         // A hairline between each and the one above it.
         if k > 0 {
@@ -5189,7 +5212,11 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::
             icons::paint(&painter, x.shrink(4.5), Icon::Close, p.desk);
         }
         if over && xr.on_hover_text(tr("Don't send this")).clicked() {
-            gone = Some(k);
+            clicked = Some(Waiting::Remove(k));
+        }
+        if held && k == 0 {
+            y += ROW_H;
+            continue;
         }
         let sr = ui.interact(send, ui.make_persistent_id(("queued-send", k)), Sense::click());
         sr.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Send Queued Message Now")));
@@ -5202,7 +5229,7 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::
             icons::paint(&painter, send.shrink(3.5), Icon::ArrowUp, p.desk);
         }
         if over && sr.on_hover_text(tr("Send now: stops what it's doing")).clicked() {
-            now = Some(k);
+            clicked = Some(Waiting::Send(k));
         }
         y += ROW_H;
     }
@@ -5217,11 +5244,7 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::
         );
     }
     ui.advance_cursor_after_rect(outer);
-    if let Some(k) = gone {
-        queued.remove(k);
-        return None;
-    }
-    now
+    clicked
 }
 
 /// While it wraps up: when it'll be stopped, and Keep Going (whether
@@ -7444,6 +7467,8 @@ mod tests {
         h.state_mut().mcp = Some(
             crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap(),
         );
+        h.state_mut().dock.reveal(crate::dock::PanelId::Agent);
+        h.run_steps(2);
         let ctx = h.ctx.clone();
         let replans = h.state().ed.replans;
         h.state_mut().ed.planner.pending = true;
@@ -7453,6 +7478,22 @@ mod tests {
         assert!(!h.state().agent.running(), "not yet");
         assert_eq!(h.state().agent.held.as_ref().unwrap().1.text, "make a badge");
         assert!(h.state().agent.prompt.is_empty());
+        // (Seen while it waits, with a × to take it back.)
+        use egui_kittest::kittest::Queryable;
+        let seen = |h: &egui_kittest::Harness<'_, Studio>| (h.query_all_by_label("make a badge").count(), h.query_all_by_label("Send Queued Message Now").count());
+        assert_eq!(seen(&h), (1, 0));
+        let x = h.get_by_label("Remove Queued Message").rect().center();
+        h.hover_at(x);
+        h.run_steps(1);
+        h.drag_at(x);
+        h.run_steps(1);
+        h.drop_at(x);
+        h.run_steps(2);
+        assert_eq!((seen(&h).0, h.state().agent.held.is_none()), (0, true));
+        h.state_mut().agent.prompt = "make a badge".into();
+        h.state_mut().agent_send(&ctx);
+        h.run_steps(2);
+        assert_eq!(seen(&h), (1, 0));
         h.state_mut().agent.prompt = "new draft".into();
         assert_eq!(h.state().ed.replans, replans, "nothing planned here meanwhile");
         // The plan's in.

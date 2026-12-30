@@ -344,8 +344,9 @@
   Embrilliance's own fonts, fills, satin borders and text on a circle stay
   stitches. Missing thread colors are assigned across the whole file to
   preserve thread changes between designs.
-- The web editor also opens editable objects from .be files. It keeps
-  lettering as stitches if its font is unavailable in the browser.
+- The web package's editor engine also opens editable objects from .be
+  files. It keeps lettering as stitches if its font is unavailable in the
+  browser.
   Changing stitch type and underlay together applies the underlay to the
   new stitch type.
 - **Screen size** in **Settings › General** (and **Screen Size…** in the
@@ -359,6 +360,15 @@
   default, with a step to undo. With several selected, it could replace a
   value one of them had. It happened on fabrics other than Standard, such
   as to fills on **Thin cotton cap** and **Leather and vinyl**.
+- Clicking in a number field and leaving it changes nothing. What a field
+  shows is rounded, most of all in inches, and that used to become the
+  setting, with a step to undo.
+- **Reset to Defaults** keeps the lines of a satin outline apart after it's
+  taken off its shape. It used to sew one wide column between them.
+- **Corners** set with several **Contour** fills selected goes to all of
+  them, not only the first.
+- A message sent while the stitches are being worked out is shown above the
+  prompt until it goes, with a × to take it back.
 - In **Trace Image**, opening a line drawing's **Advanced** settings no
   longer sets **Blur** or **Threshold** by itself. They follow **Detail**
   until you change them, and again once they're put back at their mark.

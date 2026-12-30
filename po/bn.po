@@ -14649,16 +14649,16 @@ msgid "{file} ({stitches})"
 msgstr "{file} ({stitches})"
 
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "ট্রেস প্লেস করা যায়নি: {error}"
+
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "{what} ট্রেস হয়েছে। SVG হিসেবে রাখতে সেভ করুন।"
 
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "ট্রেস করা {what} প্লেস করা হয়েছে।"
-
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "ট্রেস প্লেস করা যায়নি: {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

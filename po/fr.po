@@ -14649,16 +14649,16 @@ msgid "{file} ({stitches})"
 msgstr "{file} ({stitches})"
 
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "Impossible d’importer la vectorisation : {error}"
+
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "{what} vectorisé. Enregistrez pour le conserver en SVG."
 
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "{what} vectorisé importé."
-
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "Impossible d’importer la vectorisation : {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

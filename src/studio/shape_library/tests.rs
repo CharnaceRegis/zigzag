@@ -810,7 +810,7 @@ fn release_review_implicit_library_name_does_not_hide_starter() {
 }
 
 #[test]
-fn release_review_library_save_waits_for_writer_confirmation() {
+fn an_agents_change_says_its_still_being_saved() {
     let file = file_for("locked-save-review");
     let mut s = Studio::with_file(None, None);
     s.set_document(doc());
@@ -821,7 +821,9 @@ fn release_review_library_save_waits_for_writer_confirmation() {
         "save_to_library",
         &serde_json::json!({"objects":["Ball"],"name":"Delayed"}),
     );
-    let pending = s.shapes.file.as_ref().unwrap().saving();
+    let said: serde_json::Value = serde_json::from_str(&zigzag::editor::tools::agent::text_of(&result)).unwrap();
+    assert!(!result.is_error, "{said}");
+    assert_eq!((&said["save_status"], &said["name"]), (&"pending".into(), &"Delayed".into()));
     let list = |s: &mut Studio| {
         let result = s.run_tool("list_library", &serde_json::json!({"search":"Delayed"}));
         let text = zigzag::editor::tools::agent::text_of(&result);
@@ -835,12 +837,35 @@ fn release_review_library_save_waits_for_writer_confirmation() {
     assert_eq!(during["save_status"], "pending");
     assert_eq!(list(&mut s)["save_status"], "failed");
     assert!(actual.is_err());
+    // (Known to have failed, a change isn't said to be made.)
+    let again = s.run_tool("edit_library", &serde_json::json!({"shape":"Delayed","folder":"Mine"}));
+    assert!(again.is_error || s.shapes.file.as_ref().unwrap().saving());
     s.shapes.finish();
     std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
-    assert!(
-        result.is_error || actual.is_ok(),
-        "agent got success with pending={pending}, eventual save={actual:?}"
-    );
+}
+
+/// A step of a batch that saves to the library, however long its file
+/// takes, leaves the steps before it done.
+#[test]
+fn a_batch_that_saves_to_the_library_isnt_undone_while_its_written() {
+    let file = file_for("batch");
+    let mut s = Studio::with_file(None, None);
+    s.set_document(doc());
+    s.shapes = ShapeLibrary::load_from(file.clone());
+    let lock = std::fs::File::create(file.with_extension("lock")).unwrap();
+    lock.lock().unwrap();
+    let batch = serde_json::json!({"steps": [
+        {"tool": "set_object", "arguments": {"object": "Ball", "angle": 33}},
+        {"tool": "save_to_library", "arguments": {"objects": "Ball", "name": "Kept"}}]});
+    let result = s.run_tool("batch", &batch);
+    assert!(!result.is_error, "{}", zigzag::editor::tools::agent::text_of(&result));
+    let ball = s.ed.doc.shapes.iter().find(|x| x.id.starts_with("Ball")).unwrap();
+    assert_eq!(ball.params.angle, Some(33.0));
+    drop(lock);
+    settle(&mut s.shapes).unwrap();
+    s.shapes.finish();
+    assert!(std::fs::read_to_string(&file).unwrap().contains("Kept"));
+    std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
 }
 
 #[test]

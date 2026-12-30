@@ -1140,8 +1140,8 @@ impl Studio {
             Action::ShowAll => ms.has_hidden,
             Action::OpenRecent(i) => i < self.recent.files().len(),
             Action::ClearRecent | Action::ShowRecent => !self.recent.files().is_empty(),
-            Action::Undo => !self.ed.undo.is_empty(),
-            Action::Redo => !self.ed.redo.is_empty(),
+            Action::Undo => self.can_undo(),
+            Action::Redo => self.trace.is_none() && !self.ed.redo.is_empty(),
             Action::Copy | Action::Duplicate | Action::AddToLibrary => has_sel,
             Action::Delete | Action::Deselect => has_objects,
             Action::CopySettings
@@ -1273,8 +1273,8 @@ impl Studio {
             }
             Action::OpenRecent(i) => i < self.recent.files().len(),
             Action::ClearRecent | Action::ShowRecent => !self.recent.files().is_empty(),
-            Action::Undo => !self.ed.undo.is_empty(),
-            Action::Redo => !self.ed.redo.is_empty(),
+            Action::Undo => self.can_undo(),
+            Action::Redo => self.trace.is_none() && !self.ed.redo.is_empty(),
             Action::Copy | Action::Duplicate | Action::AddToLibrary => has_sel,
             Action::Delete | Action::Deselect => has_objects,
             Action::CopySettings
@@ -1599,7 +1599,10 @@ impl Studio {
                     self.export_dialog(ext);
                 }
             }
-            Action::Undo => self.ed.pending_history = Some(History::Undo),
+            Action::Undo => match &mut self.trace {
+                Some(t) => t.undo_stroke(),
+                None => self.ed.pending_history = Some(History::Undo),
+            },
             Action::Redo => self.ed.pending_history = Some(History::Redo),
             Action::Copy => self.copy_selected(),
             Action::Paste => {
@@ -1919,19 +1922,28 @@ impl Studio {
     /// Quit's key alone, for while a window that takes every other one is
     /// up. (With the Mac's menu bar it comes from there.)
     pub(crate) fn quit_shortcut(&mut self, ctx: &egui::Context) {
-        if self.native_menu_active() || !ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. }))) {
-            return;
-        }
-        let quit = crate::shortcuts::bindings()
-            .into_iter()
-            .find(|b| b.target.action() == Some(Action::Quit))
-            .and_then(|b| Some((b, b.effective(&self.prefs.shortcuts)?)));
-        if let Some((b, sc)) = quit
-            && sc.cmd
-            && ctx.input(|i| i.events.iter().any(|e| b.matches(e, sc)))
-        {
+        if self.pressed(ctx, Action::Quit) {
             self.run_action(Action::Quit);
         }
+    }
+
+    /// Whether there's anything to undo: in Trace Image while it's open,
+    /// what's drawn there.
+    fn can_undo(&self) -> bool {
+        self.trace.as_ref().map_or(!self.ed.undo.is_empty(), crate::trace_ui::TraceUi::can_undo_stroke)
+    }
+
+    /// Whether an action's own ⌘ shortcut is pressed. (With the macOS menu
+    /// bar active, it comes as a menu event instead.)
+    pub(crate) fn pressed(&self, ctx: &egui::Context, action: Action) -> bool {
+        if self.native_menu_active() || !ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. }))) {
+            return false;
+        }
+        crate::shortcuts::bindings()
+            .into_iter()
+            .filter(|b| b.target.action() == Some(action))
+            .filter_map(|b| Some((b, b.effective(&self.prefs.shortcuts)?)))
+            .any(|(b, sc)| sc.cmd && ctx.input(|i| i.events.iter().any(|e| b.matches(e, sc))))
     }
 
     /// Keyboard shortcuts for every action. With the macOS menu bar active,

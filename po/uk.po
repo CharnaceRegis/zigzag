@@ -15300,6 +15300,11 @@ msgstr "{file} ({stitches})"
 
 #, python-brace-format
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "Не вдалося розмістити результат трасування: {error}"
+
+#, python-brace-format
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "Трасування {what} завершено. Збережіть результат у форматі SVG."
 
@@ -15307,11 +15312,6 @@ msgstr "Трасування {what} завершено. Збережіть ре�
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "Розміщено результат трасування: {what}."
-
-#, python-brace-format
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "Не вдалося розмістити результат трасування: {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

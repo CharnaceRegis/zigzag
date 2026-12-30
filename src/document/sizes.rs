@@ -123,7 +123,13 @@ impl Measure {
     /// nothing to sew, or a hoop with no room in it.
     pub fn fit(&self, hoop_mm: (f64, f64)) -> Option<Fit> {
         let hoop = self.hoop(hoop_mm);
-        let room = |mm: f64| (mm - 2.0 * MARGIN_MM) * 10.0;
+        Some(self.at(self.largest(&hoop, MARGIN_MM)?, hoop))
+    }
+
+    /// The largest scale at which it fits, centred, with `margin` mm to
+    /// spare all round.
+    fn largest(&self, hoop: &Hoop, margin: f64) -> Option<f64> {
+        let room = |mm: f64| (mm - 2.0 * margin) * 10.0;
         let fits = |scale: f64| {
             let b = self.extent(scale);
             if b.width() > room(hoop.w) || b.height() > room(hoop.h) {
@@ -131,7 +137,7 @@ impl Measure {
             }
             let center = b.center();
             hoop.shape == HoopShape::Rect || self.parts.iter().all(|part| {
-                let margin = MARGIN_MM + (part.growing * scale + part.fixed) / 10.0;
+                let margin = margin + (part.growing * scale + part.fixed) / 10.0;
                 part.outline.iter().all(|&(x, y)| {
                     hoop.clearance((x * scale - center.x) / 10.0, (y * scale - center.y) / 10.0) >= margin
                 })
@@ -155,7 +161,7 @@ impl Measure {
             let mid = (low + high) / 2.0;
             if fits(mid) { low = mid } else { high = mid }
         }
-        (low > 1e-6).then(|| self.at(low, hoop))
+        (low > 1e-6).then_some(low)
     }
 
     /// Where the design's stitches reach with its artwork at this scale
@@ -192,17 +198,91 @@ impl Measure {
 impl Document {
     /// See [`Measure`].
     pub fn measure_for_sizes(&self) -> Measure {
+        // (A Background is drawn again in each hoop: it's no part of the
+        // design's size.)
+        let all: Vec<usize> = (0..self.shapes.len()).filter(|&i| !self.shapes[i].background).collect();
+        self.measured(&all, false, self.surrounds())
+    }
+
+    /// The objects at `idx` in the hoop there is, as big as they go with
+    /// `margin` mm to spare: their scale, and where they reach at it (scaled
+    /// about the hoop's middle). Only where a shape among them reaches a
+    /// set distance past others of them: a scale alone doesn't say how
+    /// large they are then. `also`: what's scaled with them.
+    pub fn fit_surrounded(&self, idx: &[usize], also: &Bounds, margin: f64) -> Option<(f64, Bounds)> {
+        let mut around = self.surrounds();
+        around.retain(|(i, _, of)| idx.contains(i) && of.iter().all(|k| idx.contains(k)));
+        if around.is_empty() {
+            return None;
+        }
+        let mut m = self.measured(idx, true, around);
+        if !also.is_empty() {
+            m.parts.push(MeasuredPart {
+                bounds: *also,
+                outline: crate::hoop::corners((also.min.x, also.min.y), (also.max.x, also.max.y)).to_vec(),
+                growing: 0.0,
+                fixed: 0.0,
+            });
+        }
+        let scale = m.largest(&m.current, margin)?;
+        Some((scale, m.extent(scale)))
+    }
+
+    /// [`Measure`]s the objects at `idx`: `unsewn` ones too, if so. Those
+    /// of `around` (see [`Document::surrounds`]) are as large as what
+    /// they're around, and a set distance more.
+    fn measured(&self, idx: &[usize], unsewn: bool, around: Vec<(usize, f64, Vec<usize>)>) -> Measure {
         let current = self.settings.hoop();
         let mut parts = std::collections::BTreeMap::new();
         let mut kept = std::collections::HashSet::new();
-        for (i, s) in self.shapes.iter().enumerate() {
-            // (A Background is drawn again in each hoop: it's no part of
-            // the design's size.)
-            if s.params.kind == Some(Kind::Skip) || s.params.hidden() || s.background {
+        let counts = |s: &crate::svg::Shape| unsewn || s.params.kind != Some(Kind::Skip) && !s.params.hidden();
+        // How far past each object what's around it reaches, and what's
+        // around that.
+        let mut past: std::collections::HashMap<usize, f64> = Default::default();
+        for _ in 0..around.len() {
+            for (i, by, of) in &around {
+                let s = &self.shapes[*i];
+                let own = counts(s).then(|| crate::design::line_reach(s));
+                let Some(more) = own.into_iter().chain(past.get(i).copied()).reduce(f64::max) else { continue };
+                for &k in of {
+                    let past = past.entry(k).or_default();
+                    *past = past.max(by + more);
+                }
+            }
+        }
+        // Group shapes that scale alike. For a rectangular hoop the growing
+        // reach is already included in the bounds.
+        let mut add = |s: &crate::svg::Shape, b: &Bounds, own: f64, held: f64| {
+            let growing = if current.shape == HoopShape::Rect { 0.0 } else { own };
+            let part = parts.entry((growing.to_bits(), held.to_bits())).or_insert_with(|| MeasuredPart {
+                bounds: Bounds::empty(),
+                outline: Vec::new(),
+                growing,
+                fixed: held,
+            });
+            part.bounds.add(b.min - P::new(own, own));
+            part.bounds.add(b.max + P::new(own, own));
+            if current.shape != HoopShape::Rect {
+                part.outline.extend(s.geometry.points().map(|p| (p.x, p.y)));
+            }
+        };
+        for &i in idx {
+            let s = &self.shapes[i];
+            let b = crate::svg::shapes_bounds(std::slice::from_ref(s));
+            if b.is_empty() || around.iter().any(|(k, ..)| *k == i) {
                 continue;
             }
-            let b = crate::svg::shapes_bounds(std::slice::from_ref(s));
-            if b.is_empty() {
+            if let Some(past) = past.get(&i) {
+                let (own, held) = match &s.geometry {
+                    Geometry::Stroke { width, .. } => match s.params.width.filter(|_| s.params.kind == Some(Kind::Satin)) {
+                        Some(mm) => (0.0, mm * 5.0),
+                        None => (width / 2.0, 0.0),
+                    },
+                    Geometry::Fill { .. } => (0.0, 0.0),
+                };
+                add(s, &b, own, held + past);
+            }
+            if !counts(s) {
                 continue;
             }
             // Runs and manual stitches follow their centerline. Their SVG
@@ -217,20 +297,7 @@ impl Document {
                 Geometry::Fill { .. } => false,
             };
             let (own, held) = if grows { (reach, 0.0) } else { (0.0, reach) };
-            // Group shapes that scale alike. For a rectangular hoop the
-            // growing reach is already included in the bounds.
-            let growing = if current.shape == HoopShape::Rect { 0.0 } else { own };
-            let part = parts.entry((growing.to_bits(), held.to_bits())).or_insert_with(|| MeasuredPart {
-                bounds: Bounds::empty(),
-                outline: Vec::new(),
-                growing,
-                fixed: held,
-            });
-            part.bounds.add(b.min - P::new(own, own));
-            part.bounds.add(b.max + P::new(own, own));
-            if current.shape != HoopShape::Rect {
-                part.outline.extend(s.geometry.points().map(|p| (p.x, p.y)));
-            }
+            add(s, &b, own, held);
             // (A BX font's letters are laid again at the spacing they had.)
             let laid_again = || {
                 self.lettering(i).is_some_and(|t| {
@@ -564,6 +631,36 @@ mod tests {
 
     fn made(d: &Document, batch: &Batch) -> Vec<Outcome> {
         make_sizes(d, &HOOPS, batch, &AtomicBool::new(false), &|_, _| {}).into_iter().flatten().collect()
+    }
+
+    /// What's a set distance round the design is as far from it at every
+    /// size: the list says what's made, and it fills the hoop.
+    #[test]
+    fn a_patchs_edge_is_as_far_from_the_design_at_every_size() {
+        for oval in [false, true] {
+            for chain in [false, true] {
+                let mut d = patch();
+                if oval {
+                    d.settings.set_hoop(Hoop { shape: HoopShape::Oval, ..Hoop::rect(130.0, 180.0) }, None);
+                }
+                let edge = d.add_applique_around(&[0, 1], 50.0).unwrap();
+                if chain {
+                    d.add_shape_around(&[edge], 40.0, None, Some(Kind::Fill)).unwrap();
+                }
+                let m = d.measure_for_sizes();
+                for hoop in [(60.0, 60.0), HOOPS[0], HOOPS[1], HOOPS[2]] {
+                    let said = m.fit(hoop).unwrap();
+                    let (_, design, fit) = d.at_hoop(hoop, &mut PlanCache::default()).unwrap_or_else(|e| panic!("{hoop:?}: {e:#}"));
+                    assert!((fit.width_mm - said.width_mm).abs() < 1.5 && (fit.height_mm - said.height_mm).abs() < 1.5, "{hoop:?}: {said:?} {fit:?}");
+                    let b = design.bounds();
+                    if fit.hoop.shape == HoopShape::Rect {
+                        let full = (b.width() / 10.0 / hoop.0).max(b.height() / 10.0 / hoop.1);
+                        assert!((0.9..=1.0).contains(&full), "{hoop:?}: {b:?}");
+                        assert!(b.center().dist(P::default()) < 5.0, "{hoop:?}: {b:?}");
+                    }
+                }
+            }
+        }
     }
 
     /// A Background right up to the hoop's edge, whose stitches reach past

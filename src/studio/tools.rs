@@ -577,7 +577,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "save_to_library",
-            "description": "Keep objects of the design in the person's shape library, for other designs (Object › Add to Library): their outlines together, as one shape, without threads or stitch settings. Only when the person asks for it.",
+            "description": "Keep objects of the design in the person's shape library, for other designs (Object › Add to Library): their outlines together, as one shape, without threads or stitch settings. Only when the person asks for it. The shape is in the library once this returns; with save_status pending its file is still being written: don't save it again, and look at list_library's save_status before you say it's kept.",
             "inputSchema": { "type": "object", "properties": {
                 "objects": { "description": "The objects: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] },
                 "name": { "type": "string", "description": "One no other shape in the library has. Default: the first object's name." },

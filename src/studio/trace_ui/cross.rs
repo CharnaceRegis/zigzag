@@ -193,6 +193,24 @@ impl TraceUi {
         self.keep_edits();
     }
 
+    /// Whether there's a stroke to undo.
+    pub(crate) fn can_undo_stroke(&self) -> bool {
+        self.mode == Mode::Cross && self.hand.stroke.is_none() && !self.hand.undo.is_empty()
+    }
+
+    /// Undo what was drawn or erased last.
+    pub(crate) fn undo_stroke(&mut self) {
+        if self.can_undo_stroke() {
+            self.hand.undo_stroke(&mut self.cross.left_out);
+            self.drawn_changed();
+        }
+    }
+
+    /// Put the pencil or the eraser away. False when neither's out.
+    pub(super) fn put_away(&mut self) -> bool {
+        self.mode == Mode::Cross && self.hand.tool.take().is_some()
+    }
+
     /// The crosses that were being made are the ones in the preview now.
     pub(super) fn crosses_shown(&mut self) {
         let (w, h) = self.image.size();
@@ -282,8 +300,7 @@ impl TraceUi {
             let button = tool(ui, at(2.), tr("Undo"), false, true);
             crate::icons::paint(ui.painter(), button.rect.shrink(6.), Icon::Undo, Color32::WHITE);
             if button.clicked() {
-                self.hand.undo_stroke(&mut self.cross.left_out);
-                self.drawn_changed();
+                self.undo_stroke();
             }
         }
     }

@@ -143,7 +143,9 @@ impl Studio {
         Ok(ToolResult::json(&self.object_json(i)))
     }
 
-    /// An agent's told whether the library was saved: that takes a moment.
+    /// What an agent's told of a change to the library: the shape as it is
+    /// now, and whether that's saved (`save_status`, as `list_library` has
+    /// it). An error only if it isn't, and won't be.
     fn library_kept(&mut self, id: Key) -> Result<ToolResult, String> {
         // Bound the whole wait to a fraction of a frame. Never claim a
         // save while its change (or a later change) is unacknowledged.
@@ -155,13 +157,15 @@ impl Studio {
                 return Err(said);
             }
         }
-        if self.shapes.file.as_ref().is_some_and(|f| f.saving()) {
-            return Err("Library change pending. Check list_library save_status before reporting success. Do not repeat the change.".into());
-        }
-        if let Some(e) = &self.shapes.save_error {
+        // (Its file's still being written: the change is made, and isn't to
+        // be made again.)
+        let pending = self.shapes.file.as_ref().is_some_and(|f| f.saving());
+        if let Some(e) = self.shapes.save_error.as_ref().filter(|_| !pending) {
             return Err(e.clone());
         }
-        Ok(ToolResult::json(&self.shapes.json(id)))
+        let mut shape = self.shapes.json(id);
+        shape["save_status"] = json!(if pending { "pending" } else { "ready" });
+        Ok(ToolResult::json(&shape))
     }
 
     pub(crate) fn tool_save_to_library(&mut self, args: &Value) -> Result<ToolResult, String> {

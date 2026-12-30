@@ -20,6 +20,7 @@ use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use std::sync::mpsc::{Receiver, channel};
+use zigzag::document::SavedTrace;
 use zigzag::photo::{FlashOptions, LIGHT_THREAD, Photo};
 use zigzag::trace::cross::{CrossOptions, cross};
 use zigzag::trace::{FABRIC_TOLERANCE, Image, ImageEdits, LineDrawing, LineFinder, MaskOptions, SketchCache, TraceOptions, Traced};
@@ -214,7 +215,12 @@ pub struct TraceUi {
     pub path: PathBuf,
     pub name: String,
     pub target: Target,
-    editing: Option<(String, u64)>,
+    /// The placed trace that's edited, and how it was saved when opened.
+    editing: Option<(String, SavedTrace)>,
+    /// Its frame is the whole picture's, however little of it is sewn.
+    whole_frame: bool,
+    /// Why it couldn't be placed, said in the window until it's changed.
+    refused: Option<String>,
     /// The file as it was read: what a photo keeps in its design.
     bytes: Option<Arc<Vec<u8>>>,
     original_uri: Arc<OnceLock<Arc<str>>>,
@@ -687,6 +693,8 @@ impl Studio {
         self.trace = Some(TraceUi {
             path: path.to_path_buf(),
             editing: None,
+            whole_frame: true,
+            refused: None,
             name,
             target,
             bytes: Some(Arc::new(bytes)),
@@ -855,6 +863,7 @@ impl Studio {
             }
         }
         t.whole = None;
+        t.refused = None;
         t.traced = Some(want.clone());
         t.asked += 1;
         let n = t.asked;
@@ -1143,6 +1152,7 @@ impl Studio {
                         let line = match &t.result {
                             _ if t.cropping() => tr("Drag the box or its handles.").to_string(),
                             _ if t.picking.is_some() => tr("Click the fabric color in the picture.").to_string(),
+                            _ if t.refused.is_some() => t.refused.clone().unwrap_or_default(),
                             Some(Ok(Made::Photo(p))) => {
                                 let mut parts = vec![
                                     trn!("{n} color", "{n} colors", n = 1),
@@ -1193,7 +1203,7 @@ impl Studio {
                             Some(Err(e)) => tr(e).to_string(),
                             None => tr("Tracing…").into(),
                         };
-                        let line = if t.zoom.is_zoomed() && t.hand.tool.is_none() && matches!(t.result, Some(Ok(_))) {
+                        let line = if t.zoom.is_zoomed() && t.hand.tool.is_none() && t.refused.is_none() && matches!(t.result, Some(Ok(_))) {
                             format!("{} · {line}", tr("Drag to pan"))
                         } else {
                             line
@@ -1282,10 +1292,14 @@ impl Studio {
             self.prefs.save();
         }
         if ok {
-            if let Some(t) = self.trace.take()
+            if let Some(mut t) = self.trace.take()
                 && let Some(Ok(made)) = &t.result
             {
-                self.finish_trace(made, &t);
+                // (Refused, it stays open with all that's been done in it.)
+                if let Err(e) = self.finish_trace(made, &t) {
+                    t.refused = Some(e);
+                    self.trace = Some(t);
+                }
             }
         } else if cancel || !open {
             self.trace = None;
@@ -1293,7 +1307,8 @@ impl Studio {
         }
     }
 
-    fn finish_trace(&mut self, made: &Made, t: &TraceUi) {
+    /// Open or place it, and say so. An error, said too, if it couldn't be.
+    fn finish_trace(&mut self, made: &Made, t: &TraceUi) -> Result<(), String> {
         let (path, target) = (t.path.as_path(), t.target);
         let what = match made {
             Made::Shapes(r) => tr!(
@@ -1314,13 +1329,17 @@ impl Studio {
                 stitches = trn!("{count} stitch", "{count} stitches", n = p.stitches, count = crate::sew::n(p.stitches))
             ),
         };
-        self.ws.status = match (self.apply_trace(t, made), target) {
+        let done = self.apply_trace(t, made).map_err(|e| match target {
+            Target::Open => tr!("Couldn't open the trace: {error}", error = format!("{e:#}")),
+            Target::Place => tr!("Couldn't place the trace: {error}", error = format!("{e:#}")),
+        });
+        self.ws.status = match (&done, target) {
+            (Err(e), _) => e.clone(),
             (Ok(()), Target::Open) => tr!("Traced {what}. Save to keep it as SVG.", what = what),
             (Ok(()), Target::Place) if t.editing.is_some() => what,
             (Ok(()), Target::Place) => tr!("Placed traced {what}.", what = what),
-            (Err(e), Target::Open) => tr!("Couldn't open the trace: {error}", error = format!("{e:#}")),
-            (Err(e), Target::Place) => tr!("Couldn't place the trace: {error}", error = format!("{e:#}")),
         };
+        done
     }
 }
 
@@ -3029,7 +3048,7 @@ mod tests {
             wait_for_trace(&mut h);
             let t = h.state_mut().trace.take().unwrap();
             let Some(Ok(made)) = &t.result else { panic!("no trace") };
-            h.state_mut().finish_trace(made, &t);
+            h.state_mut().finish_trace(made, &t).unwrap();
             h.run_steps(3);
             let s = h.state_mut();
             assert!(s.ed.doc.shapes.len() >= 2, "{button}");
@@ -3154,7 +3173,8 @@ mod tests {
             h.state_mut().editing = None;
             h.run_steps(3);
             assert!(h.query_all_by_label("Width").next().is_some());
-            h.state_mut().editing = Some(("Trace-1".into(), 1));
+            let was = SavedTrace { original: "".into(), mask: None, settings: String::new() };
+            h.state_mut().editing = Some(("Trace-1".into(), was));
             h.run_steps(3);
             assert!(h.query_all_by_label("Width").next().is_none());
         }
@@ -3612,5 +3632,151 @@ mod tests {
         }
         // Where it was, give or take a cross of the new size.
         assert!(boxed(&h, blue).iter().zip(was).all(|(a, b)| (a - b).abs() < 46.), "{:?} {was:?}", boxed(&h, blue));
+    }
+    /// How many crosses are drawn by hand, or erased.
+    fn by_hand(h: &Harness<'_, Studio>) -> usize {
+        h.state().trace.as_ref().expect("the window's gone").hand.drawn.iter().map(|d| d.crosses.len()).sum()
+    }
+
+    /// A placed trace opened again, picked as it is when Edit Trace is
+    /// chosen, with Draw Crosses out.
+    fn drawing_in_a_placed_trace(name: &str) -> Harness<'static, Studio> {
+        let mut h = crosses_open(name);
+        place_crosses(&mut h, "Place");
+        reopen_crosses(&mut h);
+        h.state_mut().set_selection(&[0]);
+        h.get_by_label("Draw Crosses").click();
+        h.run_steps(2);
+        h
+    }
+
+    fn press(h: &mut Harness<'_, Studio>, m: egui::Modifiers, key: Key) {
+        h.key_press_modifiers(m, key);
+        h.run_steps(4);
+    }
+
+    /// While a trace is open, the keys are the window's: Undo takes back
+    /// the last stroke, and nothing's done to the design behind it.
+    #[test]
+    fn keys_go_to_the_trace_and_not_the_design_behind() {
+        use egui::Modifiers;
+        let mut h = drawing_in_a_placed_trace("keys");
+        let rev = h.state().ed.doc.rev();
+        assert!(!h.state().action_enabled(crate::commands::Action::Undo));
+        stroke(&mut h, egui::vec2(20., 60.), egui::vec2(60., 60.));
+        let first = by_hand(&h);
+        stroke(&mut h, egui::vec2(20., 100.), egui::vec2(60., 100.));
+        assert!(first > 0 && by_hand(&h) > first);
+        press(&mut h, Modifiers::COMMAND, Key::Z);
+        assert_eq!(by_hand(&h), first);
+        for key in [Key::Backspace, Key::Delete, Key::ArrowLeft, Key::H] {
+            press(&mut h, Modifiers::NONE, key);
+        }
+        press(&mut h, Modifiers::COMMAND | Modifiers::SHIFT, Key::Z);
+        press(&mut h, Modifiers::COMMAND, Key::D);
+        assert_eq!((by_hand(&h), h.state().ed.doc.rev()), (first, rev));
+        press(&mut h, Modifiers::COMMAND, Key::Z);
+        press(&mut h, Modifiers::COMMAND, Key::Z);
+        assert_eq!((by_hand(&h), h.state().ed.doc.rev()), (0, rev));
+        // Once it's closed, they're the design's again.
+        h.state_mut().trace = None;
+        press(&mut h, Modifiers::COMMAND, Key::Z);
+        assert_ne!(h.state().ed.doc.rev(), rev);
+    }
+
+    /// Escape puts the pencil away first, and keeps what's drawn.
+    #[test]
+    fn escape_puts_the_pencil_away_before_the_window() {
+        let mut h = drawing_in_a_placed_trace("escape");
+        stroke(&mut h, egui::vec2(20., 60.), egui::vec2(60., 60.));
+        let drawn = by_hand(&h);
+        press(&mut h, egui::Modifiers::NONE, Key::Escape);
+        assert!(h.state().trace.as_ref().unwrap().hand.tool.is_none());
+        assert!(drawn > 0 && by_hand(&h) == drawn);
+        press(&mut h, egui::Modifiers::NONE, Key::Escape);
+        assert!(h.state().trace.is_none());
+    }
+
+    /// An Apply that can't be done says why, and keeps the window with what
+    /// was drawn in it. Another change to the design is no reason.
+    #[test]
+    fn an_apply_thats_refused_keeps_what_was_drawn() {
+        let mut h = crosses_open("refused");
+        place_crosses(&mut h, "Place");
+        let last = h.state().ed.doc.shapes.len() - 1;
+        let paint = h.state().ed.doc.shapes[last].paint;
+        h.state_mut().ed.doc.shapes[last].params.stop = Some(true);
+        reopen_crosses(&mut h);
+        h.get_by_label("Draw Crosses").click();
+        h.run_steps(2);
+        stroke(&mut h, egui::vec2(20., 60.), egui::vec2(60., 60.));
+        h.state_mut().trace.as_mut().unwrap().cross.left_out.push(paint);
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        let (drawn, objects) = (by_hand(&h), h.state().ed.doc.shapes.len());
+        h.get_by_label("Apply").click();
+        h.run_steps(4);
+        assert!(drawn > 0 && by_hand(&h) == drawn);
+        assert_eq!(h.state().ed.doc.shapes.len(), objects);
+        let why = h.state().ws.status.clone();
+        assert!(why.contains("stop"), "{why}");
+        assert_eq!(h.state().trace.as_ref().unwrap().refused.as_deref(), Some(why.as_str()));
+        // The design's changed and the color's back: it's applied.
+        let s = h.state_mut();
+        s.ed.doc.shapes[last].params.stop = None;
+        s.ed.doc.settings.set_hoop(zigzag::hoop::Hoop::rect(200., 200.), None);
+        s.ed.doc.add_svg(r##"<svg xmlns="http://www.w3.org/2000/svg" width="9mm" height="9mm" viewBox="0 0 9 9"><path d="M0 0H9V9H0Z"/></svg>"##, Default::default()).unwrap();
+        s.trace.as_mut().unwrap().cross.left_out.clear();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        assert!(h.state().trace.as_ref().unwrap().refused.is_none());
+        place_crosses(&mut h, "Apply");
+        assert_eq!(h.state().ed.doc.shapes.len(), objects + 1);
+    }
+
+    /// Crosses of a picture whose subject is off to one side stay where
+    /// they are when they're made into shapes, and back.
+    #[test]
+    fn crosses_made_into_shapes_stay_where_they_are() {
+        let dir = std::env::temp_dir().join(format!("zigzag-trace-side-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let png = vectorcraft_trace::Raster::from_fn(200, 100, |x, y| {
+            if (10..50).contains(&x) && (10..50).contains(&y) { [220, 30, 40, 255] } else { [255; 4] }
+        })
+        .encode_png();
+        let path = dir.join("side.png");
+        std::fs::write(&path, png).unwrap();
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400., 1000.))
+            .with_step_dt(1.0 / 60.0)
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        open(&mut h, &path, Target::Place);
+        wait_for_trace(&mut h);
+        h.get_by_role_and_label(egui::accesskit::Role::Tab, "Cross").click();
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        place_crosses(&mut h, "Place");
+        let at = |h: &Harness<'_, Studio>| {
+            let b = zigzag::svg::shapes_bounds(&h.state().ed.doc.shapes);
+            [b.min.x, b.min.y, b.max.x, b.max.y]
+        };
+        // (Give or take a cross.)
+        let near = |a: [f64; 4], b: [f64; 4]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 21.);
+        let was = at(&h);
+        reopen_crosses(&mut h);
+        h.state_mut().trace.as_mut().unwrap().mode = Mode::Shapes;
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        place_crosses(&mut h, "Apply");
+        assert!(near(at(&h), was), "{:?} {was:?}", at(&h));
+        // (Shapes are converted as they're placed: undone, the trace is back.)
+        assert!(h.state_mut().apply_history(crate::app::History::Undo));
+        let shapes = at(&h);
+        reopen_crosses(&mut h);
+        h.state_mut().trace.as_mut().unwrap().mode = Mode::Cross;
+        h.run_steps(2);
+        wait_for_trace(&mut h);
+        place_crosses(&mut h, "Apply");
+        assert!(near(at(&h), shapes) && near(at(&h), was), "{:?} {was:?}", at(&h));
     }
 }
