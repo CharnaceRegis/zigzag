@@ -677,7 +677,7 @@ msgstr "Ajuster à la fenêtre"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "Ajuster au cadre"
+msgstr "Voir tout le cadre"
 
 #: src/studio/commands.rs
 msgid "Actual Size"
@@ -13078,8 +13078,8 @@ msgid "Blend"
 msgstr "Fondre"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "Franchir les écarts jusqu’à cette longueur là où le fil est de couleur proche de ce qu’il traverse : le même fil, un plus clair ou plus foncé, ou un tissu de sa couleur. Plus il se verrait, moins il va loin (rouge clair sur rouge un peu plus de la moitié ; blanc sur noir pas du tout). Évalué par rapport à Aperçu sur pour le tissu nu, donc réglez-le sur la couleur du tissu."
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "Franchir les écarts jusqu’à cette longueur là où le fil ne se voit pas : sur sa propre couleur ou sous ce qui est brodé ensuite. Là où il se verrait, il est coupé. Évalué par rapport à Aperçu sur pour le tissu nu, donc réglez-le sur la couleur du tissu."
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"
@@ -14649,16 +14649,16 @@ msgid "{file} ({stitches})"
 msgstr "{file} ({stitches})"
 
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "Impossible d’importer la vectorisation : {error}"
+
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "{what} vectorisé. Enregistrez pour le conserver en SVG."
 
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "{what} vectorisé importé."
-
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "Impossible d’importer la vectorisation : {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

@@ -1,7 +1,32 @@
 # Changelog
 
-## 0.1.29
+## 0.1.29 — 2026-12-29
 
+- **Blend** no longer sews lines across the picture. The thread goes under
+  what's sewn later, over its own color, or along the edges of shapes, and
+  is cut where a line would show, even on a lighter or darker shade.
+  Designs saved with Blend on may have more trims. **Connect** still sews
+  every gap up to its length, now by the way that shows least.
+- Before they finish, agents run Auto-Fix, then fix what's left themselves,
+  with steps to try for most issues. For them, Auto-Fix also joins short
+  pieces where the thread stays out of sight, and one fix that doesn't work
+  no longer undoes the others.
+- Agents build a patch's border from the design's own outline, so the
+  space around it is even. A design review points out a border that isn't.
+- The Agent panel no longer warns about steps the agent puts right itself, or
+  about issues it already looked at. Open the steps to see why one failed.
+- Agents can write a gradient's stops from 0 to 1, with a color for each.
+- The library behind the connection between ZigZag and agents on your
+  computer is updated, with fixes for two security issues found in it.
+- You can use any word in an object's name, such as **satin** or
+  **border**.
+- Editing a cross-stitch trace keeps stops, trims and links on the colors
+  that remain. Resizing a placed cross-stitch SVG scales its grid too.
+  Drawing crosses uses less undo memory, and scattered crosses plan faster.
+- Complex joined outlines redraw in the background as their distance changes.
+- The Library keeps individually selected outlines. Picking a pattern again
+  after editing a copy in another design keeps both drawings separate.
+  Library tools distinguish shapes by key and report unfinished saves.
 - **Layers** shows a link on every layer the **Background** goes around.
   Click it to remove that layer’s gap. Point at the row and click again
   to restore it. A group’s link covers everything in it, and with several
@@ -104,7 +129,7 @@
   If no layer fits, the satin keeps its usual underlay. Cancel keeps
   everything you selected, including shapes other than satins.
 - **Window › Library** opens a new panel with shapes to keep between designs.
-  Drag one onto the canvas, or double-click it: it's added like a shape just
+  Click one, or drag it onto the canvas: it's added like a shape just
   drawn, as a fill or, with **Outline** chosen, a line along its edge. **Object ›
   Add to Library** keeps the selected drawing there (its outline, not its
   thread or stitches), to rename, put in folders and search for (the glass in
@@ -336,8 +361,9 @@
   Embrilliance's own fonts, fills, satin borders and text on a circle stay
   stitches. Missing thread colors are assigned across the whole file to
   preserve thread changes between designs.
-- The web editor also opens editable objects from .be files. It keeps
-  lettering as stitches if its font is unavailable in the browser.
+- The web package's editor engine also opens editable objects from .be
+  files. It keeps lettering as stitches if its font is unavailable in the
+  browser.
   Changing stitch type and underlay together applies the underlay to the
   new stitch type.
 - **Screen size** in **Settings › General** (and **Screen Size…** in the
@@ -351,6 +377,15 @@
   default, with a step to undo. With several selected, it could replace a
   value one of them had. It happened on fabrics other than Standard, such
   as to fills on **Thin cotton cap** and **Leather and vinyl**.
+- Clicking in a number field and leaving it changes nothing. What a field
+  shows is rounded, most of all in inches, and that used to become the
+  setting, with a step to undo.
+- **Reset to Defaults** keeps the lines of a satin outline apart after it's
+  taken off its shape. It used to sew one wide column between them.
+- **Corners** set with several **Contour** fills selected goes to all of
+  them, not only the first.
+- A message sent while the stitches are being worked out is shown above the
+  prompt until it goes, with a × to take it back.
 - In **Trace Image**, opening a line drawing's **Advanced** settings no
   longer sets **Blur** or **Threshold** by itself. They follow **Detail**
   until you change them, and again once they're put back at their mark.

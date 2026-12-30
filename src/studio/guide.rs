@@ -45,7 +45,7 @@ fn panel_holds(p: PanelId) -> &'static str {
             "The design as it's sewn: a numbered bar for each color block with its thread, and the objects it sews under it. A tab beside **Layers**."
         }
         PanelId::Library => {
-            "Shapes kept between designs: the person's own, and a set to start with. Drag one onto the canvas, or double-click it, to add it; choose Solid or Outline first (patterns are only lines, so they're listed under Outline, or by choosing their folder). The folder menu narrows the list, and so does the search field, which the magnifying glass in the panel's header shows and puts away. A right-click on one of the person's own renames it, moves it to a folder or deletes it. **Object › Add to Library** keeps what's selected there. Hidden until it's opened from the Window menu."
+            "Shapes kept between designs: the person's own, and a set to start with. Click one to add it in the middle of the view, or drag it onto the canvas; choose Solid or Outline first (patterns are only lines, so they're listed under Outline, or by choosing their folder). The folder menu narrows the list, and so does the search field, which the magnifying glass in the panel's header shows and puts away. A right-click on one of the person's own renames it, moves it to a folder or deletes it. **Object › Add to Library** keeps what's selected there. Hidden until it's opened from the Window menu."
         }
         PanelId::Stitch => {
             "The selected object's stitch type, as a tile for each type, and under it that type's settings ([[Angle]], [[Spacing]], [[Length]], [[Underlay]] and so on: see the settings topic). Below those, its [[Sewing]] row: a [[Start]] menu (where its sewing starts, and a cut before it) and an [[End]] menu (where it finishes, how the thread connects to the next object and whether to stop the machine), each showing the marks of what's set."
@@ -86,8 +86,8 @@ const BY_HAND: &[(&str, &str)] = &[
     ("add_text", "The **Type** tool: click on the canvas and type. (**Type › Add Text…** asks for the words in a window instead.)"),
     ("edit_text", "Click the text with the **Type** tool to change its letters. Its font, height, spacing, case and baseline are in the **Lettering** panel."),
     ("list_fonts", "The font menu at the top of the **Lettering** panel."),
-    ("list_library", "The **Library** panel (**Window › Library**): its folder menu and search field."),
-    ("add_from_library", "Drag the shape from the **Library** panel (**Window › Library**) onto the canvas, or double-click it, with Solid or Outline chosen at the top of the panel."),
+    ("list_library", "Search **Window › Library** by name or folder. Use the returned key for an exact match. Check save_status after a pending change."),
+    ("add_from_library", "Choose Solid or Outline at the top of the **Library** panel (**Window › Library**), then click the shape, or drag it onto the canvas."),
     ("save_to_library", "Select the objects, then **Object › Add to Library**, and type a name."),
     ("edit_library", "Right-click one of your own shapes in the **Library** panel: Rename, Move to Folder or Delete."),
     ("open_file", "**File › Open…**, or drop the file on the window. A machine file opens as manual stitches; an image opens the Trace Image window."),

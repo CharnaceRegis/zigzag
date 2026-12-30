@@ -2278,8 +2278,10 @@ impl eframe::App for Studio {
                 }
                 // (Quit goes through whatever is open: it asks about unsaved
                 // changes itself, as closing the window does.)
+                // (And Undo while a trace is open is of what's drawn in it.)
                 if a == crate::commands::Action::Quit
-                    || !self.modal_open() && !self.teach.busy()
+                    || (!self.modal_open() || a == crate::commands::Action::Undo && self.trace.is_some())
+                        && !self.teach.busy()
                 {
                     self.run_action(a);
                 }
@@ -2806,6 +2808,9 @@ impl Studio {
         self.free_held = ctx.input(|i| free.held(i));
         self.poll_images(&ctx);
         self.finish_background_links(&ctx);
+        if self.ws.poll_around(&mut self.ed) {
+            ctx.request_repaint_after(std::time::Duration::from_millis(16));
+        }
         // Settings that follow you, while signed in (see `sync`).
         self.take_account_news();
         self.sync_tick(&ctx);
@@ -2818,10 +2823,10 @@ impl Studio {
         // Hoop menu, a machine or an agent, it's drawn again in it.)
         // (And when an object is hidden or shown. Once the step to undo
         // that has been kept.)
-        if !self.mid_gesture() && self.ed.doc.background_behind() {
+        if !self.mid_gesture() && self.ed.doc.links_behind() {
             if self.ed.editing {
                 ctx.request_repaint();
-            } else if self.ed.doc.follow_background().unwrap_or(false) {
+            } else if self.ed.doc.follow_links().unwrap_or(false) {
                 self.ed.stable = self.ed.doc.clone();
                 self.ed.dirty = true;
             }
@@ -3252,11 +3257,12 @@ impl Studio {
     }
 
     /// A modal window that takes no other commands while it's up: a
-    /// question, a dialog, or Export Names. (Like the native menu,
-    /// which is shut behind them too. Print Template isn't one: it's a
+    /// question, a dialog, Trace Image, or Export Names. (Like the native
+    /// menu, which is shut behind them too. Print Template isn't one: it's a
     /// window beside the design, and follows what's done to it.)
     fn modal_open(&self) -> bool {
         self.asking()
+            || self.trace.is_some()
             || self.pattern_editor.is_some()
             || self.previewing()
             || self.asks_values()
@@ -3325,8 +3331,12 @@ impl Studio {
             self.dock_ui.flyout = None;
             return;
         }
-        // A modal dialog takes no other commands, but for Quit.
+        // A modal dialog takes no other commands, but for Quit. (In a trace
+        // there's Undo, of what's drawn in it.)
         if self.keys_held(ctx) || self.library.open {
+            if self.trace.is_some() && !crate::stitch_bar::typing(ctx) && self.pressed(ctx, crate::commands::Action::Undo) {
+                self.run_action(crate::commands::Action::Undo);
+            }
             self.quit_shortcut(ctx);
             return;
         }
@@ -5012,7 +5022,8 @@ pub(crate) fn share_changes_with(
         blanket_stitch: BlanketStitch, prong_side: ProngSide, prong_strokes: ProngStrokes,
         blanket_passes: BlanketPasses, blanket_pitch: BlanketPitch,
         applique_tack: AppliqueTack, applique_cover: AppliqueCover,
-        applique_material: AppliqueMaterial, applique_place_twice: AppliquePlaceTwice
+        applique_material: AppliqueMaterial, applique_place_twice: AppliquePlaceTwice,
+        bends: Bends
     );
     // (Made a spiral or rings, each goes round what it did.)
     if now.spiral != was.spiral || set == Some(Setting::Spiral) {
@@ -5104,7 +5115,9 @@ pub(crate) fn share_changes_with(
 
 /// How `shape` is stitched, back to its stitch type's defaults. What else
 /// is kept with that stays: its thread, its place in the order, whether
-/// it's locked or hidden, a satin's rails, and what its thread does.
+/// it's locked or hidden, what its lines are (a satin's rails, an outline
+/// taken off its shape, the cells it was made in, which way it's been
+/// flipped), and what its thread does.
 pub(crate) fn reset_settings(shape: &mut Shape) {
     let own = shape.params.clone();
     shape.params = Params {
@@ -5112,6 +5125,9 @@ pub(crate) fn reset_settings(shape: &mut Shape) {
         thread: own.thread,
         order: own.order,
         rails: own.rails,
+        centerlines: own.centerlines,
+        grid: own.grid,
+        prong_mirror: own.prong_mirror,
         start: own.start,
         end: own.end,
         via: own.via,

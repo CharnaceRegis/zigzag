@@ -677,7 +677,7 @@ msgstr "Adatta alla finestra"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "Adatta al telaio"
+msgstr "Mostra tutto il telaio"
 
 #: src/studio/commands.rs
 msgid "Actual Size"
@@ -13078,8 +13078,8 @@ msgid "Blend"
 msgstr "Fondi"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "Attraversa gli spazi fino a questa lunghezza dove il filo ha un colore vicino a ciò che attraversa: lo stesso filo, uno più chiaro o più scuro, o tessuto del suo colore. Più si vedrebbe, meno lontano va (rosso chiaro su rosso poco più di metà; bianco su nero per niente). Valutato rispetto ad Anteprima su per il tessuto scoperto, quindi impostalo sul colore del tessuto."
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "Attraversa gli spazi fino a questa lunghezza dove il filo non si vede: sul suo stesso colore o sotto ciò che si cuce dopo. Dove si vedrebbe, viene tagliato. Valutato rispetto ad Anteprima su per il tessuto scoperto, quindi impostalo sul colore del tessuto."
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"
@@ -14649,16 +14649,16 @@ msgid "{file} ({stitches})"
 msgstr "{file} ({stitches})"
 
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "Impossibile inserire il ricalco: {error}"
+
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "Ricalcato {what}. Salva per conservarlo come SVG."
 
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "Inserito il ricalco: {what}."
-
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "Impossibile inserire il ricalco: {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

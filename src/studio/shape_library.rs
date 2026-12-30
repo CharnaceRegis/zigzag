@@ -258,6 +258,9 @@ pub(crate) struct ShapeLibrary {
     file: Option<file::File>,
     /// Why its file couldn't be read, if it couldn't.
     pub unread: Option<String>,
+    /// Remains visible to a tool checking on a pending change until a
+    /// subsequent acknowledged save (which also retries prior changes).
+    save_error: Option<String>,
     /// What's been listed since anything changed.
     lists: RefCell<Lists>,
     ui: panel::PanelUi,
@@ -276,7 +279,15 @@ struct Lists {
 impl ShapeLibrary {
     /// Your shapes from last time; saved from now on.
     pub fn load() -> ShapeLibrary {
-        crate::dock::config_file("shapes.json").map(Self::load_from).unwrap_or_default()
+        if let Some(path) = crate::dock::config_file("shapes.json") {
+            return Self::load_from(path);
+        }
+        let error = std::io::ErrorKind::NotFound.to_string();
+        Self {
+            unread: Some(error.clone()),
+            save_error: Some(tr!("Couldn't save the library: {error}", error = error)),
+            ..Default::default()
+        }
     }
 
     fn load_from(path: PathBuf) -> ShapeLibrary {
@@ -307,14 +318,15 @@ impl ShapeLibrary {
         }
     }
 
-    /// How the saves since it was last asked went, waiting `patience` for
-    /// each that hasn't ended: what there is to say, and as an error if the
-    /// last couldn't be saved.
+    /// Poll acknowledgements for up to `patience` in total. A timeout
+    /// leaves outstanding changes queued and the file marked as saving.
     fn saved(&mut self, patience: Duration) -> Result<Option<String>, String> {
+        let deadline = std::time::Instant::now() + patience;
         let mut went = Ok(None);
         while let Some(file) = self.file.as_mut().filter(|f| f.saving())
-            && let Some((said, news)) = file.answer(patience)
+            && let Some((said, news)) = file.answer(deadline.saturating_duration_since(std::time::Instant::now()))
         {
+            self.save_error = said.as_ref().err().cloned();
             if let Some(shelf) = news {
                 self.shelf = shelf;
                 self.changed();
@@ -444,7 +456,7 @@ impl ShapeLibrary {
         let id = item.id;
         self.change(move |l| {
             let mut item = item.clone();
-            item.name = l.free_name(&item.name, id);
+            item.name = l.free_name(&item.name, id, item.pattern.is_none());
             l.entries.insert(0, Entry::Shape(Box::new(item)));
         });
         Ok(Key::Mine(id))
@@ -473,7 +485,7 @@ impl ShapeLibrary {
             return;
         }
         self.change(move |l| {
-            let name = l.free_name(&name, id);
+            let name = l.free_name(&name, id, true);
             if let Some(s) = l.shape_mut(id) {
                 s.name = name;
             }
@@ -678,10 +690,15 @@ fn closed(mut sp: bezier::SubPath) -> bezier::SubPath {
 pub(crate) fn outline_of(doc: &Document, indices: &[usize]) -> BezPath {
     use zigzag::svg::Geometry;
     // (A fill's own outline is drawn along it: once is enough.)
-    let whole = |i: &usize| doc.shapes.get(*i).is_some_and(|s| !s.outline);
-    let any = indices.iter().any(whole);
+    let fills: std::collections::HashSet<_> = indices.iter()
+        .filter_map(|&i| doc.shapes.get(i))
+        .filter(|s| matches!(s.geometry, Geometry::Fill { .. }))
+        .map(|s| &s.id)
+        .collect();
     let paths = doc.all_edit_paths();
-    let mut order: Vec<usize> = indices.iter().copied().filter(|i| !any || whole(i)).collect();
+    let mut order: Vec<usize> = indices.iter().copied().filter(|&i| {
+        doc.shapes.get(i).is_some_and(|s| !s.outline || !fills.contains(&s.id))
+    }).collect();
     order.sort_unstable();
     let mut parts = Vec::new();
     for i in order {
@@ -716,16 +733,7 @@ pub(crate) fn add_pattern(
     if let Some(p) = doc.settings.patterns.iter().find(same) {
         return Ok(p.id);
     }
-    let mut id = doc.save_pattern(new)?;
-    // (Drawn on here, it's this design's own. By the id it was made
-    // with, the library's would follow it.)
-    if made == Some(id)
-        && let Some(p) = doc.settings.patterns.last_mut()
-    {
-        id = id.wrapping_add(1).max(100);
-        p.id = id;
-    }
-    Ok(id)
+    doc.save_pattern_except(new, made)
 }
 
 impl Studio {

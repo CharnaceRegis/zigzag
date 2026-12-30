@@ -1,4 +1,5 @@
 use super::*;
+use zigzag::document::Document;
 
 /// Opening More moves nothing: a changed setting that's above it stays
 /// there, the others are below, and one that's changed there stays
@@ -978,4 +979,115 @@ fn a_disabled_slider_isnt_reset_by_a_double_click() {
     }
     h.run_steps(3);
     assert_eq!(*h.state(), Some(0.7));
+}
+
+/// The Stitch or Transform panel, everything under its "…"s shown.
+fn opened(panel: PanelId, doc: Document, sel: &[usize]) -> Harness<'static, Studio> {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::NodeT;
+    let mut h = compact_harness(panel, doc);
+    h.state_mut().prefs.compact = false;
+    h.state_mut().prefs.set_fold("more-stitch", true);
+    h.state_mut().set_selection(sel);
+    h.run_steps(8);
+    for _ in 0..12 {
+        let closed = h.query_all_by_role(Role::Button).find(|n| {
+            let a = n.accesskit_node();
+            a.supports_expand_collapse() && a.data().is_expanded() == Some(false) && n.rect().left() > 640.0
+        });
+        let Some(at) = closed.map(|n| n.rect().center()) else { break };
+        press_at(&mut h, at);
+    }
+    h
+}
+
+fn two_squares() -> Document {
+    Document::from_svg(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="60mm" viewBox="0 0 100 60">
+            <rect id="one" x="5" y="5" width="15" height="15" fill="#c00000"/>
+            <rect id="two" x="35" y="5" width="15" height="15" fill="#c00000"/>
+        </svg>"##,
+        "t",
+        None,
+    )
+    .unwrap()
+}
+
+/// A number field clicked and left, nothing typed in it, changes nothing:
+/// what it says is rounded, in inches most of all.
+#[test]
+fn a_field_left_as_it_was_changes_nothing() {
+    use crate::units::Unit;
+    use egui::accesskit::Role;
+    for (panel, around, unit) in [
+        (PanelId::Stitch, false, Unit::In),
+        (PanelId::Stitch, true, Unit::Mm),
+        (PanelId::Transform, false, Unit::In),
+    ] {
+        let mut doc = two_squares();
+        let i = if around { doc.add_shape_around(&[0, 1], 22.6, None, None).unwrap() } else { 0 };
+        let mut h = opened(panel, doc, &[i]);
+        h.state_mut().set_units(unit);
+        h.run_steps(20);
+        let all = |h: &Harness<'_, Studio>| {
+            let ed = &h.state().ed;
+            format!("{} {} {:?}", ed.undo.len(), ed.doc.xml, ed.doc.shapes.iter().map(|s| &s.params).collect::<Vec<_>>())
+        };
+        let was = all(&h);
+        let mut left = 0;
+        for k in 0..h.query_all_by_role(Role::SpinButton).count() {
+            let Some(at) = h.query_all_by_role(Role::SpinButton).nth(k).map(|n| n.rect().center()) else { continue };
+            if at.y > 880.0 || at.x < 640.0 {
+                continue;
+            }
+            press_at(&mut h, at);
+            h.key_press(egui::Key::Tab);
+            h.run_steps(12);
+            left += 1;
+            assert_eq!(all(&h), was, "{panel:?} in {unit:?}, field {k}");
+        }
+        assert!(left > 2, "{panel:?}: only {left} fields");
+        crate::units::set_current(Unit::Mm);
+    }
+}
+
+/// Corners set for two contour fills is set for both.
+#[test]
+fn corners_go_to_every_contour_selected() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::NodeT;
+    let mut doc = two_squares();
+    for s in &mut doc.shapes {
+        s.params.kind = Some(Kind::Contour);
+    }
+    let mut h = opened(PanelId::Stitch, doc, &[0, 1]);
+    let round = |n: &egui_kittest::Node<'_>| n.accesskit_node().label().is_some_and(|l| l == "Round");
+    let at = h.query_all_by_role(Role::Tab).find(round).unwrap().rect().center();
+    press_at(&mut h, at);
+    let bends: Vec<_> = h.state().ed.doc.shapes.iter().map(|s| s.params.bends).collect();
+    assert_eq!(bends, [Some(zigzag::stitch::contour::Bends::Round); 2]);
+}
+
+/// A satin outline taken off a shape with a hole is two lines, and stays
+/// two when it's reset; which way it's been flipped stays too.
+#[test]
+fn reset_keeps_what_an_outlines_lines_are() {
+    let mut doc = Document::from_svg(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="60mm" viewBox="0 0 60 60">
+            <path id="ring" fill-rule="evenodd" d="M10 10H50V50H10ZM16 16V44H44V16Z" fill="#c00000" stroke="#0000c0" stroke-width="2"/>
+        </svg>"##,
+        "t",
+        None,
+    )
+    .unwrap();
+    let line = doc.shapes.iter().position(|s| s.outline).unwrap();
+    doc.shapes[line].params.kind = Some(Kind::Satin);
+    let i = doc.detach_outlines(&[line]).unwrap()[0];
+    let shape = &mut doc.shapes[i];
+    assert!(shape.params.centerlines == Some(true) && !shape.can_pair_rails());
+    shape.params.prong_mirror = Some(true);
+    shape.params.spacing = Some(0.7);
+    crate::app::reset_settings(shape);
+    assert_eq!((shape.params.centerlines, shape.params.prong_mirror, shape.params.spacing), (Some(true), Some(true), None));
+    assert!(!shape.can_pair_rails(), "still two lines, not a column between them");
 }

@@ -964,7 +964,7 @@ pub fn number(ui: &mut egui::Ui, field: egui::DragValue) -> Response {
 pub const MIXED: &str = "?";
 
 /// A [`number`] for `v`, with its unit (`suffix`); `mixed`, it's [`MIXED`]
-/// until it's set. Whether a person set it, to what it was or not.
+/// until it's set. Whether a person set it: `mixed`, to what it was or not.
 pub fn number_of(
     ui: &mut egui::Ui,
     v: &mut f64,
@@ -972,20 +972,31 @@ pub fn number_of(
     suffix: &str,
     build: impl for<'a> FnOnce(egui::DragValue<'a>) -> egui::DragValue<'a>,
 ) -> (Response, bool) {
+    number_read(ui, v, mixed, suffix, crate::units::number, build)
+}
+
+/// [`number_of`], what's typed in it read with `parse`.
+fn number_read(
+    ui: &mut egui::Ui,
+    v: &mut f64,
+    mixed: bool,
+    suffix: &str,
+    parse: impl Fn(&str) -> Option<f64>,
+    build: impl for<'a> FnOnce(egui::DragValue<'a>) -> egui::DragValue<'a>,
+) -> (Response, bool) {
     let set = std::cell::Cell::new(false);
     let r = {
         // (A value outside the field's range, as a file can have, stays
         // what it is until it's set: clamped by being shown, it would be
         // "set" by a click in the field, for every object selected.)
-        let field = build(egui::DragValue::from_get_set(|to| {
+        let field = egui::DragValue::from_get_set(|to| {
             if let Some(to) = to {
                 *v = to;
                 set.set(true);
             }
             *v
-        })
-        .custom_parser(crate::units::number))
-        .clamp_existing_to_range(false);
+        });
+        let field = build(crate::units::Said::field(field, parse)).clamp_existing_to_range(false);
         let field = if mixed {
             field.custom_formatter(|_, _| MIXED.to_string())
         } else {
@@ -2214,11 +2225,10 @@ pub fn length_field(
     let suffix = if placeholder.is_some() { "" } else { unit(ui, &suffix) };
     let mut shown = *mm / k;
     let decimals = length_decimals(u, step);
-    let (r, set) = number_of(ui, &mut shown, false, suffix, |d| {
+    let (r, set) = number_read(ui, &mut shown, false, suffix, |s| u.parse(s), |d| {
         let field = d.range(range.start() / k..=range.end() / k)
             .speed(step / k)
-            .fixed_decimals(decimals)
-            .custom_parser(move |s| u.parse(s));
+            .fixed_decimals(decimals);
         match placeholder {
             Some(text) => field.custom_formatter(move |_, _| text.to_owned()),
             None => field,

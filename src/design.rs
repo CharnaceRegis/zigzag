@@ -158,12 +158,48 @@ pub fn contrast(a: [u8; 3], b: [u8; 3]) -> f64 {
 /// way round is found by asking what's under some thousands of points.
 pub struct Backdrop<'a> {
     pub under: &'a [(Arc<Banded>, [u8; 3])],
+    /// What's sewn later and hides the thread under it.
+    pub later: &'a [Arc<Banded>],
     pub own: Option<&'a Banded>,
     pub cloth: [u8; 3],
     pub thread: [u8; 3],
 }
 
+/// How much of a thread a [`contrast`] of `w` with what it lies on leaves
+/// in sight, 0 to 1. A shade the eye can't tell apart hides it, but a
+/// lighter or darker one doesn't: brown on tan is a line as plain as any.
+pub fn in_sight(w: f64) -> f64 {
+    ((w - UNSEEN) / (SEEN - UNSEEN)).clamp(0.0, 1.0)
+}
+const UNSEEN: f64 = 0.06;
+const SEEN: f64 = 0.16;
+/// How much of what's in sight counts along the edge of something: the
+/// thread reads as part of the drawing there, not as a line across it.
+const ON_EDGE: f64 = 0.25;
+/// How near an edge is (units): half a thread or so.
+const EDGE_NEAR: f64 = 3.0;
+
 impl Backdrop<'_> {
+    /// How much the thread stands out at `q`, for how far it may go there
+    /// (see [`blend_reach`]): not at all under what's sewn later, and less
+    /// along the edge between two colors than in the middle of one.
+    fn stands_out(&self, q: P) -> f64 {
+        if self.later.iter().any(|b| b.inside(q)) {
+            return 0.0;
+        }
+        let on = self.color_at(q);
+        let w = contrast(self.thread, on);
+        if in_sight(w) <= 0.0 {
+            return w;
+        }
+        let e = EDGE_NEAR;
+        let edge = [(e, 0.0), (-e, 0.0), (0.0, e), (0.0, -e)].iter().any(|&(x, y)| {
+            let by = self.color_at(q + P::new(x, y));
+            by != on && in_sight(contrast(on, by)) >= 1.0
+        });
+        if edge { UNSEEN + (SEEN - UNSEEN) * ON_EDGE * in_sight(w) } else { w }
+    }
+
     /// The color under point `q`: the last-sewn object there, or the cloth.
     pub fn color_at(&self, q: P) -> [u8; 3] {
         self.under
@@ -177,11 +213,7 @@ impl Backdrop<'_> {
     /// edge, where it's about to sew).
     pub fn shows_at(&self, q: P, start: P) -> f64 {
         let own = q.dist(start) > 6.0 && self.own.is_some_and(|own| own.inside(q));
-        if own {
-            1.0
-        } else {
-            contrast(self.thread, self.color_at(q))
-        }
+        if own { 1.0 } else { self.stands_out(q) }
     }
 
     /// How much of `pieces`, sewn one after another, stands out (units:
@@ -201,6 +233,15 @@ impl Backdrop<'_> {
             }
         }
         shows
+    }
+
+    /// How much of `line` (to its last point) is in sight, units.
+    pub fn seen_along(&self, line: &[P]) -> f64 {
+        self.spends(line, &|w| match in_sight(w) {
+            s if s > 0.0 => 1.0 / s,
+            _ => f64::INFINITY,
+        })
+        .unwrap_or(0.0)
     }
 
     /// What sewing along `line` (to its last point) spends of a budget of
@@ -252,27 +293,7 @@ impl Backdrop<'_> {
         // follow an edge, and no more of it than the length allows.
         let step = (gap / 50.0).clamp(5.0, 12.0);
         let best_reach = reach(0.0).max(1e-9);
-        let cloth_reach = reach(contrast(self.thread, self.cloth));
-        let own_reach = reach(1.0);
-        let under_reach: Vec<f64> = self
-            .under
-            .iter()
-            .map(|u| reach(contrast(self.thread, u.1)))
-            .collect();
-        let reach_at = |q: P| -> f64 {
-            if let Some(own) = self.own
-                && q.dist(start) > 6.0
-                && own.inside(q)
-            {
-                return own_reach;
-            }
-            for ((covers, _), &r) in self.under.iter().zip(&under_reach) {
-                if covers.inside(q) {
-                    return r;
-                }
-            }
-            cloth_reach
-        };
+        let reach_at = |q: P| -> f64 { reach(self.shows_at(q, start)) };
         let at = |c: (i32, i32)| prev + P::new(c.0 as f64 * step, c.1 as f64 * step);
         let fixed = |x: f64| (x * 1e7) as u64;
         // (Nodes: grid places, and the end itself.)
@@ -654,12 +675,19 @@ fn route_pieces(path: &crate::bezier::SubPath) -> Vec<Polyline> {
 }
 
 /// How far (units) a gap may be sewn across where the thread stands out
-/// `w` (see [`contrast`]) from what it lies on: the document's Connect
-/// where it shows in full, its Blend where it can't be seen, and
-/// evenly in between.
+/// `w` (see [`contrast`]) from what it lies on: the document's Blend where
+/// it can't be seen, no more than [`BLEND_SHOWS`] of it where it can, and
+/// the document's Connect at least.
 pub fn blend_reach(opt: &PlanOptions, w: f64) -> f64 {
-    opt.connect + (opt.blend - opt.connect).max(0.0) * (1.0 - w)
+    if opt.blend <= 0.0 {
+        return opt.connect;
+    }
+    (1.0 / (1.0 / opt.blend + in_sight(w) / BLEND_SHOWS)).max(opt.connect)
 }
+
+/// How much of a thread sewn across a gap by Blend may be in sight, units:
+/// a step over something narrow, not a line of its own on the work.
+pub const BLEND_SHOWS: f64 = 6.0;
 
 /// One stretch of travel in a [`Design`]: `blocks[block].runs[run].pts`
 /// from point `from` (where the last piece ended) to point `to` (where
@@ -1341,8 +1369,12 @@ const RING_HOP: f64 = 15.0;
 /// [`route_inside`] along rings already worked out by [`travel_ring`].
 fn route_along(inset: &TravelRings, from: P, to: P, max_len: f64) -> Option<Polyline> {
     // Both ends must be nearest the same inset ring.
-    let (ia, a) = inset.pick(from)?;
-    let (ib, b) = inset.pick(to)?;
+    route_between(inset, from, to, max_len, inset.pick(from)?, inset.pick(to)?)
+}
+
+fn route_between(
+    inset: &TravelRings, from: P, to: P, max_len: f64, (ia, a): (usize, f64), (ib, b): (usize, f64),
+) -> Option<Polyline> {
     if ia != ib {
         return None;
     }
@@ -5845,6 +5877,26 @@ impl Kept {
     }
 }
 
+/// How far outside a filled shape the satin along its edge is sewn, units:
+/// an appliqué's cover (an E or V stitch one points in), or a border.
+pub fn edge_reach(s: &Shape) -> f64 {
+    use crate::params::{AppliqueCover, AppliqueStep};
+    let p = &s.params;
+    let (width, at) = match (&s.geometry, p.kind) {
+        (Geometry::Fill { .. }, Some(Kind::Applique))
+            if p.applique_cover() == AppliqueCover::Satin
+                && p.step.is_none_or(|step| step == AppliqueStep::Cover) =>
+        {
+            (p.width.unwrap_or(defaults::APPLIQUE_WIDTH), p.applique_position_pct())
+        }
+        (Geometry::Fill { .. }, Some(Kind::Satin)) if p.is_border() => {
+            (p.width.unwrap_or(defaults::OUTLINE_SATIN_WIDTH), p.satin_position_pct())
+        }
+        _ => return 0.0,
+    };
+    (mm(width) * (1.0 - at / 100.0)).max(0.0)
+}
+
 /// How far a shape's stitches reach either side of its lines, units: half
 /// a stroke's width, and as far again as a satin or an appliqué's cover is
 /// moved off its line (see [`Params::satin_position`]).
@@ -7672,6 +7724,32 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                     .collect()
             })
         };
+        // What's sewn later and hides what's under it.
+        let covers_later: std::cell::OnceCell<Vec<Arc<Banded>>> = std::cell::OnceCell::new();
+        let hides_later = || {
+            covers_later.get_or_init(|| {
+                order[pos + 1..]
+                    .iter()
+                    .filter(|&&j| match shapes[j].params.kind.unwrap_or(Kind::Fill) {
+                        Kind::Satin => true,
+                        Kind::Fill => shapes[j].params.fill_hides(&opt.fabric, HIDING_SPACING),
+                        _ => false,
+                    })
+                    .filter_map(|&j| {
+                        grounds.borrow_mut()[j]
+                            .get_or_insert_with(|| {
+                                let mut covers = covers.borrow_mut();
+                                let (rings, rule) = covers[j]
+                                    .get_or_insert_with(|| Covered::new(kept.coverage(&shapes[j])))
+                                    .cover
+                                    .as_ref()?;
+                                Some(Arc::new(Banded::new(rings, *rule)))
+                            })
+                            .clone()
+                    })
+                    .collect()
+            })
+        };
         let blends = |prev: P, start: P, same_shape: bool| -> Option<Vec<P>> {
             let gap = prev.dist(start);
             if opt.blend <= 0.0 || gap > opt.blend.max(opt.connect) {
@@ -7687,6 +7765,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 .get_or_init(|| sr.area.as_ref().map(|(rings, rule)| Banded::new(rings, *rule)));
             let ground = Backdrop {
                 under,
+                later: hides_later(),
                 // (Coming to it from another object, none of it is sewn
                 // yet: there's nothing of its own to sew over.)
                 own: own.as_ref().filter(|_| same_shape),
@@ -7705,6 +7784,38 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
             blend_ways.borrow_mut().insert(key, way.clone());
             way
         };
+        // The way across a gap that Connect sews whatever it lies on, where
+        // one round about shows clearly less than straight across: along an
+        // edge, over its own color or under what's sewn later.
+        let roundabout: RefCell<HashMap<[i64; 5], Option<Vec<P>>>> = RefCell::new(HashMap::new());
+        let less_seen = |prev: P, start: P, same_shape: bool| -> Option<Vec<P>> {
+            let key = [prev.x, prev.y, start.x, start.y, same_shape as u8 as f64]
+                .map(|v| (v * 4.0).round() as i64);
+            if let Some(hit) = roundabout.borrow().get(&key) {
+                return hit.clone();
+            }
+            let own = own_ground
+                .get_or_init(|| sr.area.as_ref().map(|(rings, rule)| Banded::new(rings, *rule)));
+            let ground = Backdrop {
+                under: sewn_before(),
+                later: hides_later(),
+                own: own.as_ref().filter(|_| same_shape),
+                cloth: opt.cloth,
+                thread: shape.color,
+            };
+            let reach = |w: f64| 1.0 / (0.2 + in_sight(w));
+            let gap = prev.dist(start);
+            // (Three units, half a stitch, isn't worth going round for.)
+            let way = ground
+                .spends(&[prev, start], &reach)
+                .and_then(|c| ground.least_seen(prev, start, &reach, gap * 2.0 + 10.0, c - 3.0))
+                .map(|(line, _)| {
+                    let stretches: Vec<Polyline> = line.windows(2).map(|w| w.to_vec()).collect();
+                    sewn_along(&stretches)
+                });
+            roundabout.borrow_mut().insert(key, way.clone());
+            way
+        };
         // The lines a way round the shape is sewn along.
         let ways_round = |rings: &[Polyline], rule: FillRule| {
             if sr.links.is_some_and(|l| l.on_edge) {
@@ -7713,6 +7824,9 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 kept.travel_ring(rings, rule)
             }
         };
+        // Different candidate connections share the same corners. The
+        // inset and its nearest edge at a corner are fixed for this shape.
+        let mut corners = HashMap::new();
         let mut connect =
             |prev: P, start: P, force_trim: bool, same_shape: bool| -> (Option<Vec<P>>, bool) {
                 let gap = prev.dist(start);
@@ -7748,12 +7862,13 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                     && opt.travel_route > 0.0
                     && let Some((rings, rule)) = sr.area.as_ref()
                 {
-                    across = route_along(
-                        travel.get_or_init(|| ways_round(rings, *rule)),
-                        prev,
-                        start,
-                        opt.travel_route,
-                    );
+                    let inset = travel.get_or_init(|| ways_round(rings, *rule));
+                    across = if sr.crosses.is_some() {
+                        let mut pick = |p: P| *corners.entry((p.x.to_bits(), p.y.to_bits())).or_insert_with(|| inset.pick(p));
+                        pick(prev).zip(pick(start)).and_then(|(a, b)| route_between(inset, prev, start, opt.travel_route, a, b))
+                    } else {
+                        route_along(inset, prev, start, opt.travel_route)
+                    };
                     how.set(TravelHow::Edge);
                     // (Not over rows already sewn, there either: at the
                     // edge it shows less, but it shows.)
@@ -7985,7 +8100,8 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 // sewn across.
                 if across.is_none() && gap <= opt.connect {
                     how.set(TravelHow::Open);
-                    return (Some(straight()), true);
+                    let way = less_seen(prev, start, same_shape).unwrap_or_else(straight);
+                    return (Some(way), true);
                 }
                 // Or where the thread doesn't show against what it crosses.
                 if across.is_none()
@@ -9572,31 +9688,12 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                         let pieces = if !same {
                             let ground = Backdrop {
                                 under: sewn_before(),
+                                later: &[],
                                 own: None,
                                 cloth: opt.cloth,
                                 thread: shape.color,
                             };
-                            // (What's sewn later and hides what's under it.)
-                            let later: Vec<Arc<Banded>> = order[pos + 1..]
-                                .iter()
-                                .filter(|&&j| match shapes[j].params.kind.unwrap_or(Kind::Fill) {
-                                    Kind::Satin => true,
-                                    Kind::Fill => shapes[j].params.fill_hides(&opt.fabric, HIDING_SPACING),
-                                    _ => false,
-                                })
-                                .filter_map(|&j| {
-                                    grounds.borrow_mut()[j]
-                                        .get_or_insert_with(|| {
-                                            let mut covers = covers.borrow_mut();
-                                            let (rings, rule) = covers[j]
-                                                .get_or_insert_with(|| Covered::new(kept.coverage(&shapes[j])))
-                                                .cover
-                                                .as_ref()?;
-                                            Some(Arc::new(Banded::new(rings, *rule)))
-                                        })
-                                        .clone()
-                                })
-                                .collect();
+                            let later = hides_later();
                             let hidden = |q: P| later.iter().any(|b| b.inside(q));
                             // (By a millimetre at least: what was drawn is
                             // what's sewn, but for a leg that clearly shows.)
@@ -12298,31 +12395,40 @@ fn cross_lines(
     onward: &dyn Fn(&crosses::Part) -> Vec<usize>,
 ) -> Vec<Piece> {
     let mut left: Vec<usize> = (0..parts.len()).collect();
-    let mut boxes: Vec<Bounds> = parts.iter().map(|part| near::within(&part.corners)).collect();
-    // The few nearest to a place, and where each is come to.
-    let few = |p: P, left: &[usize], boxes: &[Bounds]| {
-        nearest_few(NEXT_TRIED, boxes, p, |i| {
-            let part = &parts[left[i]];
-            let (d, v) = part.nearest(p);
-            [(d, part.corners[v])]
-        })
+    let mut boxes = Boxes::new(parts.iter().map(|part| near::within(&part.corners)).collect());
+    let mut rank = left.clone();
+    // The first visible connection is only a fallback if none are hidden.
+    let mut choose = |p: P, same: bool, boxes: &Boxes, rank: &[usize]| {
+        let near = boxes.few(p, NEXT_TRIED, |k| {
+            let (d, v) = parts[k].nearest(p);
+            (d, rank[k], parts[k].corners[v])
+        });
+        let mut first = (0, None, false);
+        for (j, (_, i, q)) in near.into_iter().enumerate() {
+            let way = goes(p, q, same);
+            if way == Some(false) {
+                return (i, Some(q), true);
+            }
+            if j == 0 {
+                first = (i, way.map(|_| q), false);
+            }
+        }
+        first
     };
     let beside = crosses_a_hop_apart(parts, opt.max_jump_no_trim);
     let mut done = vec![false; parts.len()];
     let mut out: Vec<Piece> = Vec::with_capacity(parts.len());
     let mut here = from;
+    let mut next = None;
     while !left.is_empty() {
-        let same = !out.is_empty();
-        let near = here.map_or(Vec::new(), |p| few(p, &left, &boxes));
-        let (i, begin) = match (here, near.first()) {
-            (Some(p), Some(first)) => match near.iter().find(|n| goes(p, n.2, same) == Some(false)) {
-                Some(n) => (n.1, Some(n.2)),
-                None => (first.1, goes(p, first.2, same).map(|_| first.2)),
-            },
-            _ => (0, None),
-        };
+        let (i, begin, _) = next.take().unwrap_or_else(|| {
+            here.map_or((0, None, false), |p| choose(p, !out.is_empty(), &boxes, &rank))
+        });
         let k = left.swap_remove(i);
-        boxes.swap_remove(i);
+        if let Some(&moved) = left.get(i) {
+            rank[moved] = i;
+        }
+        boxes.remove(k);
         done[k] = true;
         let part = &parts[k];
         let begin = begin.map(|p| part.nearest(p).1);
@@ -12336,12 +12442,24 @@ fn cross_lines(
             hops.dedup();
             let best = part.ends(begin, &hops, most);
             // (Back where it began, if it's from there that it goes on.)
-            let mut on = |v: usize| {
-                let q = part.corners[v];
-                few(q, &left, &boxes).iter().any(|n| goes(q, n.2, true) == Some(false))
-            };
-            let back = begin.or(here.map(|p| part.nearest(p).1)).unwrap_or(best.0);
-            if hops.is_empty() && !on(best.1) && on(back) { (back, back) } else { best }
+            if hops.is_empty() {
+                // Nothing else is sewn between testing this exit and
+                // taking it. Reuse the whole choice, including a cut.
+                let forward = choose(part.corners[best.1], true, &boxes, &rank);
+                let back = begin.or_else(|| here.map(|p| part.nearest(p).1)).unwrap_or(best.0);
+                if !forward.2 && back != best.1
+                    && let alternate = choose(part.corners[back], true, &boxes, &rank)
+                    && alternate.2
+                {
+                    next = Some(alternate);
+                    (back, back)
+                } else {
+                    next = Some(forward);
+                    best
+                }
+            } else {
+                best
+            }
         };
         let line = part.line(times, from, to);
         here = line.last().copied();
@@ -16282,9 +16400,9 @@ mod tests {
             blend: 150.0,
             ..PlanOptions::default()
         };
-        // Light red under it: the red thread goes across, and nothing
+        // Nearly the same red under it: the thread goes across, and nothing
         // says it shows.
-        let d = on([255, 120, 120], &blend);
+        let d = on([210, 10, 10], &blend);
         let trims_light = d.trim_count();
         assert_eq!(d.blends.len(), 1, "sewn across where it blends");
         assert!(d.bridges.is_empty(), "not a bridge in plain view");
@@ -16293,23 +16411,21 @@ mod tests {
         let d = on([0, 0, 0], &blend);
         assert!(d.blends.is_empty());
         assert_eq!(d.trim_count(), trims_light + 1);
+        // On a lighter shade too: a line across it is as plain as any.
+        let d = on([255, 120, 120], &blend);
+        assert!(d.blends.is_empty());
         // And off, it's cut on anything.
-        let d = on([255, 120, 120], &PlanOptions::default());
+        let d = on([210, 10, 10], &PlanOptions::default());
         assert!(d.blends.is_empty());
         assert_eq!(d.trim_count(), trims_light + 1);
         // How far it reaches falls off with how plainly it would show.
         let reach = |a, b| blend_reach(&blend, contrast(a, b));
         assert_eq!(reach(red, red), 150.0);
-        assert_eq!(reach([255; 3], [0; 3]), 0.0);
-        let (light, navy) = (
-            reach([255, 120, 120], red),
-            reach([20, 30, 90], [30, 80, 200]),
-        );
-        assert!((75.0..105.0).contains(&light), "{light}");
-        assert!(
-            navy > light,
-            "a darker shade of the same blue is nearer still"
-        );
+        for (a, b) in [([255; 3], [0; 3]), ([255, 120, 120], red), ([20, 30, 90], [30, 80, 200])] {
+            assert!(reach(a, b) <= BLEND_SHOWS, "{a:?} on {b:?}: {}", reach(a, b));
+        }
+        let near = reach([200, 0, 0], [225, 40, 40]);
+        assert!(near < 150.0, "{near}");
         // On bare cloth it's the cloth's color that counts.
         let apart = |cloth: [u8; 3], thread: [u8; 3]| {
             let a = shape(fill(sq(0.0, 0.0, 100.0)), Kind::Fill, thread);
@@ -16331,6 +16447,70 @@ mod tests {
             "white on a white shirt"
         );
         assert_eq!(apart([250, 250, 250], [0, 0, 0]), 0, "black on white");
+    }
+
+    /// Blend goes under what's sewn after it, and along the edge between
+    /// two colors rather than across either.
+    #[test]
+    fn a_gap_is_sewn_out_of_sight_or_along_an_edge() {
+        let rect = |x: f64, y: f64, w: f64, h: f64| {
+            fill(vec![P::new(x, y), P::new(x + w, y), P::new(x + w, y + h), P::new(x, y + h)])
+        };
+        let (red, tan, black) = ([200, 0, 0], [230, 200, 160], [0, 0, 0]);
+        let blend = PlanOptions { blend: 150.0, ..PlanOptions::default() };
+        let mut shapes = vec![
+            shape(rect(-100.0, -100.0, 400.0, 300.0), Kind::Fill, tan),
+            shape(rect(0.0, 0.0, 40.0, 40.0), Kind::Fill, red),
+            shape(rect(100.0, 0.0, 40.0, 40.0), Kind::Fill, red),
+        ];
+        assert!(plan("p", &shapes, &blend).blends.is_empty(), "red on tan is cut");
+        // Black sewn over the gap afterwards: nothing of the thread shows.
+        shapes.push(shape(rect(30.0, -10.0, 80.0, 60.0), Kind::Fill, black));
+        let off = plan("p", &shapes, &PlanOptions::default());
+        let d = plan("p", &shapes, &blend);
+        assert!(d.trim_count() <= off.trim_count());
+        for way in &d.blends {
+            for w in way.windows(2) {
+                for k in 0..=10 {
+                    let q = w[0].lerp(w[1], k as f64 / 10.0);
+                    let red = q.x <= 41.0 || q.x >= 99.0;
+                    assert!(red || (-11.0..51.0).contains(&q.y), "in sight at {q:?}");
+                }
+            }
+        }
+        // Where the thread stands out alike on both sides of an edge, it
+        // counts for less along the edge than off it.
+        let dark: Arc<Banded> = Arc::new(Banded::new(&[sq(0.0, 0.0, 100.0)], FillRule::NonZero));
+        let under = [(dark.clone(), black)];
+        let ground = |later| Backdrop { under: &under, later, own: None, cloth: tan, thread: red };
+        let line = |x: f64| [P::new(x, 10.0), P::new(x, 90.0)];
+        let bare = ground(&[]);
+        assert!(bare.seen_along(&line(99.5)) < 0.3 * bare.seen_along(&line(50.0)));
+        assert_eq!(ground(std::slice::from_ref(&dark)).seen_along(&line(50.0)), 0.0, "covered later");
+    }
+
+    /// Connect sews a gap whatever it lies on, but by the way that shows
+    /// least of those about as short.
+    #[test]
+    fn a_gap_connect_sews_goes_where_it_shows_least() {
+        let rect = |x: f64, y: f64, w: f64, h: f64| {
+            fill(vec![P::new(x, y), P::new(x + w, y), P::new(x + w, y + h), P::new(x, y + h)])
+        };
+        let shapes = vec![
+            shape(rect(-100.0, -100.0, 300.0, 300.0), Kind::Fill, [210, 10, 10]),
+            shape(rect(42.0, -14.0, 14.0, 40.0), Kind::Fill, [255; 3]),
+            shape(rect(0.0, 0.0, 40.0, 40.0), Kind::Fill, [200, 0, 0]),
+            shape(rect(58.0, 0.0, 40.0, 40.0), Kind::Fill, [200, 0, 0]),
+        ];
+        let off = plan("p", &shapes, &PlanOptions::default());
+        let d = plan("p", &shapes, &PlanOptions { connect: 60.0, ..PlanOptions::default() });
+        assert_eq!(d.trim_count() + 1, off.trim_count(), "sewn, not cut");
+        // (Its needle points that lie on the white bar, between the two.)
+        let on_white = |q: &P| q.x > 43.0 && q.x < 55.0 && q.y > -13.0 && q.y < 25.0;
+        let last = &d.blocks.last().unwrap().runs;
+        let red: Vec<P> = last.iter().flat_map(|r| r.pts.iter().copied()).collect();
+        let across = red.windows(2).any(|w| (1..10).any(|k| on_white(&w[0].lerp(w[1], k as f64 / 10.0))));
+        assert!(!across, "it went over the white");
     }
 
     #[test]

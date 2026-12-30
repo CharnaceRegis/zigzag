@@ -13650,8 +13650,8 @@ msgid "Blend"
 msgstr "Злиття кольорів"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "Прокладає з’єднувальні строчки через проміжки до заданої довжини, якщо колір нитки близький до кольору стібків або тканини під нею. Що контрастніша нитка, то меншою буде допустима довжина переходу (світло-червона на червоному – трохи більше половини заданої довжини; біла на чорному – перехід не створюється). Для невишитих ділянок враховується колір тканини для візуалізації, тому задайте фактичний колір тканини."
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "Прокладає з’єднувальні строчки через проміжки до заданої довжини там, де нитки не видно: поверх її власного кольору або під тим, що вишивається пізніше. Там, де її було б видно, нитка обрізається. Для невишитих ділянок враховується колір тканини для візуалізації, тому задайте фактичний колір тканини."
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"
@@ -15300,6 +15300,11 @@ msgstr "{file} ({stitches})"
 
 #, python-brace-format
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "Не вдалося розмістити результат трасування: {error}"
+
+#, python-brace-format
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "Трасування {what} завершено. Збережіть результат у форматі SVG."
 
@@ -15307,11 +15312,6 @@ msgstr "Трасування {what} завершено. Збережіть ре�
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "Розміщено результат трасування: {what}."
-
-#, python-brace-format
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "Не вдалося розмістити результат трасування: {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

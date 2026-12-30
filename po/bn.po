@@ -13078,8 +13078,8 @@ msgid "Blend"
 msgstr "ব্লেন্ড"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "যে রঙের উপর দিয়ে যাবে, সুতার রং তার কাছাকাছি হলে এত লম্বা ফাঁক পর্যন্ত সেলাই করে পার হোন: একই সুতা, একটু হালকা বা গাঢ়, বা একই রঙের কাপড়। যত চোখে পড়বে, তত কম দূর যাবে (লালের উপর হালকা লাল এর অর্ধেকের একটু বেশি; কালোর উপর সাদা একদম নয়)। খালি কাপড়ের জন্য ‘প্রিভিউ’-এর রং ধরা হয়, তাই সেটি কাপড়ের রঙে দিন।"
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "যেখানে সুতা চোখে পড়বে না, সেখানে এত লম্বা ফাঁক পর্যন্ত সেলাই করে পার হোন: নিজের রঙের উপর, বা পরে যা সেলাই হবে তার নিচে। যেখানে চোখে পড়বে, সেখানে সুতা কাটা হয়। খালি কাপড়ের জন্য ‘প্রিভিউ’-এর রং ধরা হয়, তাই সেটি কাপড়ের রঙে দিন।"
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"
@@ -14649,16 +14649,16 @@ msgid "{file} ({stitches})"
 msgstr "{file} ({stitches})"
 
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "ট্রেস প্লেস করা যায়নি: {error}"
+
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "{what} ট্রেস হয়েছে। SVG হিসেবে রাখতে সেভ করুন।"
 
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "ট্রেস করা {what} প্লেস করা হয়েছে।"
-
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "ট্রেস প্লেস করা যায়নি: {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

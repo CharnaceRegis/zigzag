@@ -194,6 +194,24 @@ pub struct Traced {
     pub method: &'static str,
 }
 
+impl Traced {
+    /// The part of the picture that its shapes and lines are in (left, top,
+    /// right and bottom, as parts of its width and height). None with
+    /// nothing traced.
+    pub fn sewn_part(&self) -> Option<[f64; 4]> {
+        let doc = crate::document::Document::from_svg(&self.svg, "trace", None).ok()?;
+        let b = crate::svg::shapes_bounds(&doc.shapes);
+        if b.is_empty() {
+            return None;
+        }
+        let xml = crate::svg::parse_xml(&self.svg).ok()?;
+        let size = |name| xml.root_element().attribute(name)?.strip_suffix("mm")?.parse::<f64>().ok().filter(|v| *v > 0.);
+        let (w, h) = (size("width")? * 10., size("height")? * 10.);
+        let (min, max) = (b.min + doc.offset, b.max + doc.offset);
+        Some([min.x / w, min.y / h, max.x / w, max.y / h])
+    }
+}
+
 /// The most anchor points a trace may have before it is refused (a photo
 /// traced in detail makes far more stitch-objects than anyone could sew).
 const MAX_ANCHORS: usize = 60_000;

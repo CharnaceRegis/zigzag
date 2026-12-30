@@ -1816,7 +1816,7 @@ impl Document {
         // stitches edited by hand would be.)
         let stitched = s.stitches.as_ref().map(|st| st.placed(s.origin));
         // The text stays recorded in the name, for Convert to Text.
-        let words = svg::name_words(&s.id);
+        let words = svg::name_tokens(&s.id);
         let base = words
             .iter()
             .filter(|w| w.as_str() != "text")
@@ -1940,7 +1940,7 @@ impl Document {
                 .ok_or_else(|| anyhow!("there's no group {id}"))?;
             let at = g.attributes().find(|a| a.name() == "id").expect("has id").range_value();
             // (Two texts that say the same are told apart by their ids.)
-            let base = format!("{}_{}", svg::name_words(id).join("_"), spec.id_tokens().join("_"));
+            let base = format!("{}_{}", svg::name_tokens(id).join("_"), spec.id_tokens().join("_"));
             let taken: std::collections::HashSet<&str> =
                 doc.descendants().filter_map(|n| n.attribute("id")).collect();
             let new = std::iter::once(base.clone())
@@ -2021,7 +2021,7 @@ impl Document {
             members.iter().map(|&k| self.shapes[k].clone()).collect();
         let c = svg::shapes_bounds(&picked).center();
         let at = members[0];
-        let words: Vec<String> = svg::name_words(&src)
+        let words: Vec<String> = svg::name_tokens(&src)
             .into_iter()
             .filter(|w| w != "outlines" && w != "text")
             .collect();

@@ -336,6 +336,7 @@ fn main() -> eframe::Result {
         let mut studio = app::Studio::with_file(None, None);
         studio.prefs = prefs;
         studio.load_machines();
+        studio.shapes = shape_library::ShapeLibrary::load();
         studio.start_headless(paths.into_iter().next(), select);
         studio.apply_agent_log();
         let instructions = format!(
@@ -348,6 +349,8 @@ fn main() -> eframe::Result {
             studio.log_call(name, args, at, &result);
             result
         });
+        // (What's still being saved to the library.)
+        studio.shapes.finish();
         return Ok(());
     }
     // macOS: files from the Finder come as an event, not on the command

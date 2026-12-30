@@ -31,7 +31,7 @@ fn rounded_hoop_keeps_the_requested_margin_after_a_radius_edit() {
     d.settings.set_hoop_shape(HoopShape::Rounded { radius: 8. });
     d.add_background(50., 30.).unwrap();
     d.settings.set_hoop_shape(HoopShape::Rounded { radius: 35. });
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     let hoop = d.settings.hoop();
     let room = hoop.room_over(&d.plan().reach_in(&hoop));
     assert!(room >= 4.9, "expected 5 mm of clearance, got {room} mm");
@@ -45,7 +45,7 @@ fn background_follows_retyped_letters_before_reopening() {
     d.add_background(50., 30.).unwrap();
     spec.retype("Annabel");
     d.set_lettering(1, &spec).unwrap();
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     let points = |d: &Document| d.plan().shape_stitches(d.background().unwrap())
         .iter().map(Vec::len).sum::<usize>();
     let saved = reopen(&d);
@@ -73,11 +73,11 @@ fn an_empty_background_recovers_when_the_hoop_is_restored() {
     let i = d.add_background(50., 30.).unwrap();
     let before = d.plan().shape_stitches(i);
     d.settings.set_hoop(Hoop::rect(20., 20.), None);
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     assert!(d.plan().shape_stitches(i).is_empty());
     assert!(reopen(&d).plan().shape_stitches(i).is_empty());
     d.settings.set_hoop(Hoop::rect(100., 100.), None);
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     assert!(d.plan().shape_stitches(i) == before);
 }
 
@@ -116,7 +116,7 @@ fn partially_deleted_sources_leave_no_phantom_surround() {
     let mut d = doc(r#"<rect id="a_fill" width="10" height="10" x="20" y="20"/><rect id="b_fill" width="10" height="10" x="65" y="20"/>"#);
     let i = d.add_shape_around(&[0, 1], 30., None, None).unwrap();
     d.delete_many(&[2]).unwrap();
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     let width = shapes_bounds(&d.shapes[i..=i]).width() / 10.;
     assert!((width - 16.).abs() < 0.1, "one 10 mm square left, width {width} mm");
 }
@@ -163,7 +163,7 @@ fn background_follows_the_last_supported_level_of_linked_shapes() {
     }
     let bg = d.add_background(50., 30.).unwrap();
     d.transform(&[5], [1., 0., 0., 1., 160., 0.]).unwrap();
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     let hole_left = |d: &Document| {
         let Geometry::Fill { rings, .. } = &d.shapes[bg].geometry else { panic!() };
         assert_eq!(rings.len(), 2);

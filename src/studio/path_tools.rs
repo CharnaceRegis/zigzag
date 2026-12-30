@@ -180,6 +180,7 @@ impl Studio {
         self.cancel_distort_dialog();
         self.cancel_layers_dialog();
         self.close_rotate_dialog();
+        self.cancel_around_edit();
     }
 
     /// Open Object › Path › Clean Up….

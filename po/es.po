@@ -677,7 +677,7 @@ msgstr "Ajustar a la ventana"
 
 #: src/studio/commands.rs src/studio/zoom.rs
 msgid "Zoom to Hoop"
-msgstr "Ajustar al bastidor"
+msgstr "Ver todo el bastidor"
 
 #: src/studio/commands.rs
 msgid "Actual Size"
@@ -13078,8 +13078,8 @@ msgid "Blend"
 msgstr "Fundir"
 
 #: src/studio/simplify.rs
-msgid "Sew across gaps up to this long where the thread is close in color to what it crosses: the same thread, a lighter or darker one, or cloth of its own color. The plainer it would show, the less far it goes (light red on red a bit over half this; white on black not at all). Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "Borda huecos de hasta esta longitud donde el hilo tiene un color parecido a lo que cruza: el mismo hilo, uno más claro o más oscuro, o tela de su mismo color. Cuanto más se notaría, menos distancia cubre (rojo claro sobre rojo, algo más de la mitad; blanco sobre negro, nada). Se juzga con Vista previa sobre para la tela sin bordar, así que ajústalo al color de la tela."
+msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
+msgstr "Borda huecos de hasta esta longitud donde el hilo no se ve: sobre su propio color o debajo de lo que se borda después. Donde se vería, se corta. Se juzga con Vista previa sobre para la tela sin bordar, así que ajústalo al color de la tela."
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"
@@ -14649,16 +14649,16 @@ msgid "{file} ({stitches})"
 msgstr "{file} ({stitches})"
 
 #: src/studio/trace_ui.rs
+msgid "Couldn't place the trace: {error}"
+msgstr "No se pudo colocar el calco: {error}"
+
+#: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
 msgstr "Calcado: {what}. Guarda para conservarlo como SVG."
 
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
 msgstr "Calco colocado: {what}."
-
-#: src/studio/trace_ui.rs
-msgid "Couldn't place the trace: {error}"
-msgstr "No se pudo colocar el calco: {error}"
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."

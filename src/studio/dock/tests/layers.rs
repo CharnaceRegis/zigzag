@@ -1010,8 +1010,8 @@ fn a_double_click_on_a_layers_name_renames_it_and_nothing_less_does() {
     h.state_mut().replan();
     h.run_steps(3);
     assert_eq!(h.state().ed.names[0], "patch");
-    // Escape leaves the name alone; so does a name that's a stitch
-    // setting, with a word about why.
+    // Escape leaves the name alone. A name that's a stitch setting is only
+    // a name: the stripe is still satin.
     h.run_steps(A_WHILE);
     let stripe = on_name(row(&h, "stripe"));
     click(&mut h, stripe, 2);
@@ -1028,13 +1028,8 @@ fn a_double_click_on_a_layers_name_renames_it_and_nothing_less_does() {
     h.run_steps(2);
     h.key_press(egui::Key::Enter);
     h.run_steps(4);
-    assert_eq!(h.state().ed.names[1], "stripe");
+    assert_eq!(h.state().ed.names[1], "fill");
     assert_eq!(h.state().ed.doc.shapes[1].params.kind, Some(Kind::Satin));
-    assert!(
-        h.state().ws.status.contains("stitch setting"),
-        "{}",
-        h.state().ws.status
-    );
 }
 
 fn rename_fixture(extra_rows: usize) -> Harness<'static, Studio> {

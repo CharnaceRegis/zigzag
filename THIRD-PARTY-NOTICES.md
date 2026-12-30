@@ -1990,7 +1990,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
-- tiny_http 0.12.0 (https://github.com/tiny-http/tiny-http)
+- tiny_http 0.12.2 (https://github.com/tiny-http/tiny-http)
 
 ```
 Copyright (c) 2014-2019 The tiny-http contributors
@@ -10329,4 +10329,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
 
-<!-- Cargo.lock: 5a57a79f51c7160cd8dc1d0b56e74f10e85599da62dc73fbd2ea74b0780f5a96 -->
+<!-- Cargo.lock: 78bcc3e1c515a74eed28d114bde893ae94635bd9ce809549082e4412af99e14d -->

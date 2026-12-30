@@ -39,7 +39,7 @@ fn fill_conversion_keeps_an_excluded_stroke_out() {
     assert_eq!(d.background_linked(1), Some(false));
     assert!(center_count(&d, bg) > 0);
     let (made, _) = d.make_filled_shape(&[1]).unwrap();
-    d.follow_background().unwrap();
+    d.follow_links().unwrap();
     let saved = reopen(&d);
     let state = |doc: &Document| (doc.background_linked(made[0]), center_count(doc, bg));
     let (now, opened) = (state(&d), state(&saved));
@@ -127,4 +127,117 @@ fn mixed_blanket_mirrors_open_prongs() {
 fn reflected_standalone_closed_blanket_keeps_its_side() {
     assert_horizontal_mirror_preserves_top(doc(r#"<path id="line_blanket" fill="none"
         stroke="red" stroke-width="0.2" d="M40 40H60V60H40Z"/>"#));
+}
+
+// Use the same SVG generator as the Cross tab, with two adjacent color regions.
+fn review_grid() -> String {
+    let colors = vec![[255, 0, 0], [0, 0, 255]];
+    let cells = (0..200).map(|k| Some(colors[(k % 20) / 10])).collect();
+    zigzag_core::trace::cross::Crossed {
+        cols: 20,
+        rows: 10,
+        cell_mm: 2.,
+        times: 1,
+        wanted: 2,
+        colors,
+        left_out: vec![],
+        cells,
+    }
+    .svg()
+}
+
+fn replace_crosses(d: &mut Document, id: Option<&str>) -> Vec<usize> {
+    let saved = zigzag_core::document::SavedTrace {
+        original: "data:image/png;base64,YQ==".into(),
+        mask: None,
+        settings: "v=1".into(),
+    };
+    let added = d.add_svg(&review_grid(), Default::default()).unwrap();
+    d.keep_trace_of(&added, [0., 0., 1., 1.], saved, id).unwrap()
+}
+
+#[test]
+fn release_review_retracing_keeps_background_exclusion() {
+    let mut d = Document::empty();
+    let items = replace_crosses(&mut d, None);
+    let id = d.trace_id(items[0]).unwrap().to_owned();
+    d.add_background(50., 30.).unwrap();
+    let src = d.trace_members(&id);
+    d.link_to_background(&src, false).unwrap();
+    assert!(src.iter().all(|&i| d.background_linked(i) == Some(false)));
+    let new = replace_crosses(&mut d, Some(&id));
+    d.follow_links().unwrap();
+    let linked = new.iter().map(|&i| d.background_linked(i)).collect::<Vec<_>>();
+    assert_eq!(linked, vec![Some(false); 2]);
+}
+
+#[test]
+fn release_review_retracing_keeps_surround() {
+    let mut d = Document::empty();
+    let items = replace_crosses(&mut d, None);
+    let id = d.trace_id(items[0]).unwrap().to_owned();
+    let surround = d.add_shape_around(&items, 30., None, None).unwrap();
+    let uid = d.shapes[surround].uid;
+    assert_eq!(d.linked_to(&[surround])[0].1.len(), 2);
+    let new = replace_crosses(&mut d, Some(&id));
+    let i = d.shapes.iter().position(|s| s.uid == uid).unwrap();
+    assert_eq!(d.linked_to(&[i]), vec![(i, new)]);
+}
+
+#[test]
+fn release_review_stretched_crosses_keep_grid_when_placed() {
+    let mut d = Document::empty();
+    let p = zigzag_core::document::Placement {
+        width_mm: Some(80.),
+        ..Default::default()
+    };
+    let added = d.add_svg(&review_grid(), p).unwrap();
+    let s = &d.shapes[added[0]];
+    assert_eq!(s.params.kind, Some(Kind::Cross));
+    assert!(
+        (s.params.cross_cell() - 4.).abs() < 0.01,
+        "cell={} mm",
+        s.params.cross_cell()
+    );
+    let again = reopen(&d);
+    assert!((again.shapes[added[0]].params.cross_cell() - 4.).abs() < 0.01);
+}
+
+#[test]
+fn release_review_retracing_keeps_manual_machine_stop() {
+    let mut d = Document::empty();
+    d.settings.group_colors = false;
+    let items = replace_crosses(&mut d, None);
+    let id = d.trace_id(items[0]).unwrap().to_owned();
+    d.shapes[items[1]].color = d.shapes[items[0]].color;
+    d.shapes[items[0]].params.stop = Some(true);
+    let before = d.plan().block_shapes;
+    assert_eq!(before.len(), 2, "test needs a real same-thread machine stop");
+    let items = replace_crosses(&mut d, Some(&id));
+    assert_eq!(d.shapes[items[0]].color, d.shapes[items[1]].color);
+    assert_eq!(
+        d.plan().block_shapes,
+        before,
+        "reapplying the same trace removed a stop"
+    );
+    assert_eq!(reopen(&d).plan().block_shapes, before);
+}
+
+#[test]
+fn trace_replacement_keeps_only_the_excluded_color_after_reopen() {
+    let mut d = Document::empty();
+    let added = replace_crosses(&mut d, None);
+    let id = d.trace_id(added[0]).unwrap().to_owned();
+    d.add_background(50., 30.).unwrap();
+    let members = d.trace_members(&id);
+    d.link_to_background(&members[0..1], false).unwrap();
+    let excluded = d.shapes[members[0]].paint;
+    replace_crosses(&mut d, Some(&id));
+    d.follow_links().unwrap();
+    let saved = reopen(&d);
+    let members = saved.trace_members(&id);
+    assert_eq!(members.len(), 2);
+    for i in members {
+        assert_eq!(saved.background_linked(i), Some(saved.shapes[i].paint != excluded));
+    }
 }

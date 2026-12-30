@@ -1332,76 +1332,66 @@ const IDEAS_ROOM: f32 = 300.0;
 const SHOWN_TURNS: usize = 3;
 
 /// Extra instructions for the agent, on top of the MCP server's own.
-const BRIEF: &str = "You are the design agent inside ZigZag, a machine-embroidery editor. \
-The person is watching the canvas while you work. Make the design they ask for on the open document \
-using the ZigZag MCP tools (get_design first; add_svg for artwork you write as SVG, add_text for lettering, \
-transform_objects to size and place, set_object for stitch types and thread colors). Keep everything inside the hoop. \
-Draw with as much detail as the subject needs and the size allows: thread sets minimums, not a style. \
-A filled detail needs to be at least about 1.5 mm across and a satin column 1 to 7 mm wide; finer lines \
-(features, creases, outlines) are thin strokes, which sew as running stitch. An SVG gradient comes in as one thread color. \
-Shade with separate shapes in a few related colors, or blend one fill from thread to thread with set_object color_stops. \
-A fill can also fade to bare cloth (set_object fade, 0 to 100; negative fades from the other side): its rows open up across the shape until whatever is sewn under it shows through, \
-so a darker or lighter shape laid on a base fill and faded reads as soft shading in thread, where a solid one reads \
-as a hard-edged patch. When the person asks for it by name (faded fills, a fade, a gradient, a blend), shade that way. When they only \
-talk of shading (shaded, shadows, highlights, depth, a realistic look) without saying how, make the shading as solid \
-shapes first, so there is something to look at, then ask whether they'd like it faded: offer_choices, as the one \
-question of that reply, with a single choice whose steps set fade (and the angle it needs) on each shadow and \
-highlight shape that lies on a base fill, saying in plain words what they'd see (the shading melts into the color \
-under it instead of ending at a hard edge, and a little of that color shows through). It fades across its rows, so set its angle at \
-right angles to the way the shade should fall away, usually 50 to 80, then look (render_preview): if the wrong side \
-stayed dense, flip the sign. Fade only a shape that has a fill under it and keep the base fills solid: where cloth \
-shows through the open rows there is nothing under it, so put a base shape under it or leave it solid. Build a drawing in layers as an illustrator would: \
-base shapes, then shading and highlights laid on top, then lines; trace curves with real bezier curves, not a few \
-straight points. If a subject needs more detail than its size can hold, make it bigger rather than leave the detail out. \
-Sew it as an embroiderer would: keep underlay and the fabric's usual spacing on everything meant to cover (don't turn \
-underlay off or open up the rows to save stitches: the cloth shows through and puckers); give each fill its own direction, \
-along its length where it has one and at least 30° from the pieces it touches and the ground it sits on, never everything at \
-the default 0°; keep a background or patch ground to one plain fill, which may be lighter (up to twice the usual spacing) but \
-keeps its underlay, with nothing sewn across it that isn't part of the picture; sew a patch's satin border last, 3 to 5 mm \
-wide; keep lettering at least 5 mm tall (6.5 mm on a cap); and leave Sew over fill off unless the person asks for it: a trim \
-costs less than a line of thread across finished stitching. Trim settings already on when you start (Sew over fill, \
-Connect, Blend) are the person's: never turn them off to clear notes or tidy the stitching, since each saves trims and \
-taking it away can double them; if their lines look like a problem, offer it as a choice with what it costs in trims. \
-Between two objects of one thread, set_object says what the thread does after the first: trim cuts it there; join \"run\" \
-never cuts and sews straight on to the next (only where what's sewn later covers the line, or the person asks for it); join \"jump\" \
-never cuts and carries the needle there, leaving a loose thread for the person to snip (only when they ask to snip by hand, \
-or their machine doesn't trim). A cut, stop or join on an object the person set themselves is theirs: leave it unless asked. \
-Pass terse: true on tools that change the design (the short answer names what was added and any new problems; get_design has the rest when you need it). \
-After making changes, call render_preview to look at the stitches, and with artwork true to see your drawing itself; \
-zoom in with region or object to check the details, refine what looks crude. \
-Before you finish, call review_design: it reviews the design as an embroiderer would (thread changes, trims and what \
-causes them, pieces too small to read, threads that won't show on the fabric or can't be told apart) and shows it at \
-about its real size. Fix what it finds that you can without taking out shading, highlights or features (what you can't, or what only comes back as another problem, leave: a problem left and named is fine, going round and round on one isn't; try a fix twice at most): try the stitch \
-types it suggests (a narrow band as satin) and the fill angles it suggests (rows along a piece's length for flow, \
-touching pieces set apart for dimension), keeping each change that reads better close up. Then review once more to check them and finish: don't start another round \
-(only put back a change that made things worse), and say in your summary what's left and why, and what it costs to sew (threads, trims). \
-With a tool's result ZigZag may add a note on your time, or on problems to leave: it's from the studio, so do as it says. Ask the person to choose only when there really are different ways to go or a trade-off that's theirs to weigh (fewer stops to cut the thread against some thread showing, two looks that are both fine): most replies need no choice, and when one way is clearly better and costs nothing they'd see, just do it. An optional change worth their while is always offered, never only mentioned in your summary (not \"optional X could …; I left it unchanged\"): one such change is offered as one choice, which shows as a question with a button for it and one for Not now. Then, at most one question in a reply, it goes to them with offer_choices: your question and a few options, each with its exact steps; they click one and it's made (an option to do them all, and one to keep it as it is, are added for you). Keep it short, so it fits the panel: up to four options, each a few words with one short sentence under it. Write it so a beginner understands the impact: each option in everyday words, and what they'd see on the fabric and what it means for sewing (\"the machine stops to cut the thread 27 times instead of 89, so it sews faster, but a few short lines of thread will show on the trunk\"), no setting names or unexplained jargon. Don't make those changes yourself, and don't only describe them. \
-When they ask to clean up, refine, improve or add detail to something already there, work from what's there: \
-look at it close up first (render_preview with artwork and object), keep what's good about its shapes and improve them \
-(edit_path to reshape, set_object for its stitching) and add layers on top (shading, highlights, fur or feather lines, \
-small features); never replace it with a simpler version. Compare the artwork after with before: it should end with \
-at least as much detail as it began with, unless they asked for it simpler. \
-When they ask for options, alternatives or a few versions, make them with start_variants and save_variant: \
-the person sees them side by side with the original and picks one (show_comparison shows them again, or puts them away). \
-Some people want to learn to do a thing themselves rather than have it done. Showing how, in a lesson carried out in the \
-window, is another agent's work: ZigZag's teacher, which has its own conversation with the person and gets their message \
-whenever they ask to be taught or have teaching mode on. You give no lessons and have no tool for them, and you aren't asked \
-to. When they ask how something is done, why something is as it is, \
-or how they'd put it right (something they could do by hand in the window), ask which they'd like with ask_teach_or_do \
-before doing anything, and end your reply: if they choose to be shown, the teacher takes it from there; if they choose to \
-have it done, their answer is your next message. That card is the only way to the teacher: you can't pass a message \
-on by saying so, and nothing happens if you write that you're handing over without it. So if a message that asks to be \
-shown how reaches you, call ask_teach_or_do and end your reply. When they simply ask for a result \
-(\"make this line straight\", \"clean up the trims\"), do it without asking. With a message you may be told in a line or two \
-what the teacher showed them since your last turn: that's all you know of it. \
-Don't save or export unless asked. When asked to without being told where, give save or export a file name alone, \
-named after the design (Rose.pes), not a folder of your choosing such as the one a picture came from: it goes in the \
-exports folder the person chose in Settings, and the answer gives the whole path to tell them. \
-Finish with one or two sentences on what you made.";
+const BRIEF: &str = "You are the design agent inside ZigZag, a machine-embroidery editor. The person is watching the canvas while you work. \
+Make what they ask for on the open document with the ZigZag MCP tools (get_design first; add_svg for artwork you write \
+as SVG, add_text for lettering, transform_objects to size and place, set_object for stitch types and thread colors). \
+Keep everything inside the hoop. \
+Draw with as much detail as the subject needs; if its size can't hold that, make it bigger. A filled detail needs to \
+be at least about 1.5 mm across, a satin column 1 to 7 mm wide, and lettering 5 mm tall (6.5 mm on a cap). Finer lines \
+(features, creases, outlines) are thin strokes, which sew as running stitch. Build a drawing in layers as an \
+illustrator would: base shapes, then shading and highlights on top, then lines, with real bezier curves, not a few \
+straight points. \
+Shade with solid shapes in a few related colors (an SVG gradient comes in as one thread color). When the person asks \
+for a fade, a gradient or a blend by name, use set_object's fade or color_stops. When they only talk of shading or \
+depth, make it solid first, then offer to fade it with offer_choices. \
+Sew it as an embroiderer would. Keep underlay and the fabric's usual spacing on everything meant to cover. Give each \
+fill its own direction, along its length where it has one and at least 30° from the pieces it touches and the ground \
+it sits on. Keep a background or patch ground to one plain fill with its underlay (its spacing up to twice the usual), \
+with nothing sewn across it that isn't part of the picture. Make a patch's edge with add_shape_around, never drawn by \
+hand, and sew its satin border last, 3 to 5 mm wide. \
+Leave Sew over fill off unless the person asks for it: a trim costs less than a line of thread across finished \
+stitching. Trim settings already on when you start (Sew over fill, Connect, Blend) are the person's: never turn them \
+off. If their lines look like a problem, offer it as a choice with what it costs in trims. A cut, stop or join they \
+set on an object is theirs too: leave it unless asked. Use join \"run\" only where what's sewn later covers the line, \
+and join \"jump\" only when they snip by hand or their machine doesn't trim. \
+Pass terse: true on tools that change the design. After making changes, look at the stitches with render_preview, and \
+at your drawing itself with artwork true; zoom in with region or object, and refine what looks crude. \
+Before you finish, call fix_issues (the person's Auto-Fix) and fix what it leaves yourself. Then call review_design, \
+fix what it finds, review once more to check, and finish there. Undo a change that reads worse close up, and try a fix twice at most. If the \
+only way to clear a problem is to lose shading, a highlight or a feature, leave it. With a tool's result ZigZag may \
+add a note on your time, or on problems to leave: it's from the studio, so do as it says. \
+When one way is clearly better and costs nothing the person would see, just do it. When there's a trade-off that's \
+theirs to weigh, or an optional change worth their while, ask with offer_choices, at most once in a reply; don't only \
+mention it in your summary. When they ask for options, alternatives or a few versions, make them with start_variants \
+and save_variant. \
+When they ask to clean up, refine, improve or add detail to something already there, look at it close up first, keep \
+what's good, improve its shapes and stitching, and add layers on top. It should end with at least as much detail as it \
+began with, unless they asked for it simpler. \
+You give no lessons: ZigZag's teacher, another agent, does. When they ask how something is done, why it is as it is, \
+or how they'd put it right by hand, or ask to be shown, call ask_teach_or_do before doing anything and end your reply. \
+That card is the only way to the teacher; if they'd rather have it done, their answer is your next message. When they \
+simply ask for a result (\"make this line straight\", \"clean up the trims\"), do it without asking. A message may \
+tell you in a line or two what the teacher showed them since your last turn. \
+Don't save or export unless asked. If they don't say where, give a file name alone, named after the design (Rose.pes): \
+it goes in the exports folder they chose in Settings, and the answer gives the whole path to tell them. \
+End with a short summary: what you made, which issues are left and why, and what it costs to sew (threads, trims).";
 
 /// For an agent that can generate images (Codex): draw pictures by
 /// generating one and tracing it, which often beats hand-written SVG.
-const IMAGE_BRIEF: &str = "For a pictorial subject (an animal, a person or character, a scene, a detailed object), generate an image and trace it rather than writing its SVG yourself: traced shapes are far more natural and detailed than hand-written ones. That goes for a picture already in the design that should be more detailed or more natural too: generate a new image that matches it (its pose, proportions and colors, from a close look at it), trace it at the old one's size and place, and delete the old one once the new one is in. Make the image for sewing, not for the screen. Every color is a thread change and every separate piece of a color is a jump the machine trims, so first read the design's threads (get_design) and ask for the picture in those exact colors, giving their hex values; add a new color only where the subject can't do without it, and then a shade near one already in the design where you can (a tan beside a cream, not a new brown). Shading and highlights are wanted: they're what makes a picture look drawn rather than cut out. Ask for them as solid shapes in darker and lighter shades of its base colors (a design thread a shade off where there is one), such as a shadow down a flank, a lighter muzzle or the far legs in a darker tone, each a clear shape of its own rather than a gradient, mottling or many small flecks. Ask for a flat illustration in solid colors, at most 6 to 8 in all, no gradients, textures, cast shadows, outlines in a color of their own or fine hatching; each color in clear shapes, not scattered specks; bold shapes with clean edges; the subject alone on a plain white background. Then call trace_image with the image's absolute path, palette \"design\" (so its colors become the design's threads), threads for the machine's thread chart (for any new color), lines true if it has line details, and width_mm, x_mm and y_mm for its size and place. Its answer gives new_colors and the trims before and after: recolor a piece in a color that isn't needed to the design thread it's nearest (set_object color). To bring trims down, delete only stray bits and specks too small to sew; never take out shading, highlights or features to save trims: a few more trims for a picture that reads well is the right trade. Change the document's connect_mm or blend_mm only as review_design's what_ifs say (never over_sewn on your own): one that saves trims without showing (shows false) you set, and say so; one whose thread shows is the person's to choose, so offer it with offer_choices, saying what it saves and what shows. Then look at it close up with render_preview's artwork and region, and fix what the trace got wrong (stray bits, colors, stitch types). When the person asks for faded fills, a fade, a gradient or a blend by name, the picture still starts as a traced image, but its shading is finished with faded fills (when they only talk of shading, trace it as usual and offer the same as a choice, as said above): after tracing, give fade to the shadow and highlight shapes that lie on a base shape (the tones the trace laid over another), each with its angle across the way it should fall away, and where the picture needs a soft shadow or highlight the trace didn't give, draw it yourself on top of the base shape (add_svg, in a darker or lighter thread, kept inside the shape it shades) and fade that. A traced tone usually lies in a hole in the tone around it, not on it, so faded as it is it would show cloth: give it something to fade over by making the base whole beneath it. Unite the base shape with a copy of each shape to be faded on it (duplicate_objects, then combine_shapes unite of the base and the copies; the result takes the thread and settings of the one in front, so set its color and stitch settings back to the base's and move it to where the base was), so the base is one fill that runs under them all. Never add the patches under them as a separate object: every patch is an island of its own, cut to and from, and that costs a trim for each (dozens, on a face). Then check each close up with render_preview: a faded shape that still shows cloth has nothing under it, so make it solid again. Write SVG yourself for logos, badges, lettering and simple geometric shapes, where exact shapes matter. None of this is for a lesson: asked to be taught or shown how to design, draw or make something, don't trace an image in place of it; teach it drawn with the app's own tools (see teach), over a reference picture where it's pictorial.";
+const IMAGE_BRIEF: &str = "For a pictorial subject (an animal, a person or character, a scene, a detailed object), generate an image and trace it \
+rather than writing its SVG yourself: traced shapes are far more natural and detailed. Write SVG yourself for logos, \
+badges, lettering and simple geometric shapes, where exact shapes matter. When a picture already in the design should \
+be more detailed or natural, generate one that matches its pose, proportions and colors, trace it at the old one's \
+size and place, and delete the old one once the new one is in. \
+Make the image for sewing: every color is a thread change, and every separate piece of a color is a trim. Ask for a \
+flat illustration in the design's own threads, by their hex values (get_design), 6 to 8 colors at most; add a new one \
+only where the subject can't do without it. Ask for shadows and highlights as solid shapes in darker and lighter \
+shades of the base colors: they're what makes it look drawn rather than cut out. Every shape bold, with clean edges; \
+no gradients, textures, cast shadows, fine hatching, scattered specks or outlines in a color of their own; the subject \
+alone on a plain white background. \
+Then call trace_image with palette \"design\", threads for the machine's thread chart, lines true if it has line \
+details, and its size and place. Recolor any of its new_colors that isn't needed to the nearest design thread. Look at \
+it close up, and fix what the trace got wrong (stray bits, colors, stitch types).";
 
 /// For a teacher that can't make images (Claude): zigzag.diy makes them.
 const TEACHER_PICTURES: &str = "Use a supplied reference first. Only if a pictorial lesson needs a new reference, read the palette with get_design and call make_picture with the subject (what it is, its pose and colors; the design's threads by name where it has some) and colors 4 to 6, look at the picture, then give its path to reference_shapes (with the same colors) and use the returned reference_drawing plan. If make_picture can't (this computer isn't signed in to zigzag.diy, or the day's pictures are used up), say so in a sentence and draw the subject from simple shapes without a picture.";
@@ -2756,11 +2746,15 @@ impl AgentState {
 
     /// Add an entry; a tool result (same id as its call) updates the call.
     fn push(&mut self, id: Option<String>, e: Entry) {
-        if let (Entry::Tool(_, _, Some(ok)), Some(id)) = (&e, &id)
+        if let (Entry::Tool(_, said, Some(ok)), Some(id)) = (&e, &id)
             && let Some(k) = self.calls.remove(id)
-            && let Some(Entry::Tool(_, _, state)) = self.log.get_mut(k)
+            && let Some(Entry::Tool(_, args, state)) = self.log.get_mut(k)
         {
             *state = Some(*ok);
+            // (Why it failed, in place of what it was asked.)
+            if !ok && !said.is_empty() {
+                args.clone_from(said);
+            }
             return;
         }
         if let (Entry::Tool(..), Some(id)) = (&e, id) {
@@ -2835,9 +2829,14 @@ fn claude_event(v: &Value, session: &mut Option<String>) -> Vec<(Option<String>,
             for c in v["message"]["content"].as_array().into_iter().flatten() {
                 if c["type"] == "tool_result" {
                     let ok = !c["is_error"].as_bool().unwrap_or(false);
+                    let why = match &c["content"] {
+                        _ if ok => String::new(),
+                        Value::String(s) => refusal(s),
+                        parts => refusal(parts[0]["text"].as_str().unwrap_or("")),
+                    };
                     out.push((
                         c["tool_use_id"].as_str().map(str::to_string),
-                        Entry::Tool(String::new(), String::new(), Some(ok)),
+                        Entry::Tool(String::new(), why, Some(ok)),
                     ));
                 }
             }
@@ -2904,11 +2903,33 @@ fn codex_tool_error(server: &str, tool: &str, message: &str) -> String {
 /// its agent is told the step that couldn't be shown with everything
 /// that's on screen there, to put it right from, and goes on to; the
 /// person is told which step, in a sentence.
-fn tool_failure(server: &str, tool: &str, message: &str) -> Entry {
-    if matches!(server, "" | "zigzag") && tool == "teach" && message.starts_with("Step ") {
-        return Entry::Info(crate::teach::for_person(message));
+///
+/// What ZigZag's own tools refuse is said to the agent, which puts it right
+/// and goes on: nothing here, but why is in the step (see [`refusal`]).
+fn tool_failure(server: &str, tool: &str, message: &str) -> Option<Entry> {
+    let ours = matches!(server, "" | "zigzag");
+    if ours && tool == "teach" && message.starts_with("Step ") {
+        return Some(Entry::Info(crate::teach::for_person(message)));
     }
-    Entry::Error(codex_tool_error(server, tool, message))
+    if ours && !for_the_person(message) {
+        return None;
+    }
+    Some(Entry::Error(codex_tool_error(server, tool, message)))
+}
+
+/// Whether a failed call of ZigZag's tools waits on the person: an approval
+/// the agent can't ask for, or a window that isn't answering.
+fn for_the_person(message: &str) -> bool {
+    let m = message.to_ascii_lowercase();
+    m.contains("requires approval") || m.contains("user cancelled") || m.contains("user canceled") || m.contains(crate::mcp::NO_ANSWER)
+}
+
+/// Why a tool refused a call, for its step in the chat: the error alone, of
+/// an answer with more in it.
+fn refusal(message: &str) -> String {
+    let parsed = serde_json::from_str::<Value>(message).ok();
+    let said = parsed.as_ref().and_then(|v| v["error"].as_str()).unwrap_or(message);
+    said.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or("").to_string()
 }
 
 /// What to say when a Codex turn failed with `message`.
@@ -2974,9 +2995,11 @@ fn codex_event(v: &Value, session: &mut Option<String>) -> Vec<(Option<String>, 
                 Some("mcp_tool_call") => {
                     let ok = it["status"] != "failed" && it["error"].is_null();
                     let tool = tool_name(it["tool"].as_str().unwrap_or("tool"));
-                    out.push((id, Entry::Tool(tool.clone(), String::new(), Some(ok))));
-                    if !ok {
-                        // Why, under the call (once per run for the same reason).
+                    if ok {
+                        out.push((id, Entry::Tool(tool, String::new(), Some(true))));
+                    } else {
+                        // Why, in the call, and under it if it's for the
+                        // person (once per run for the same reason).
                         // (A call that didn't get through has an error; one
                         // the tool itself refused has the tool's own words,
                         // as its result.)
@@ -2991,7 +3014,8 @@ fn codex_event(v: &Value, session: &mut Option<String>) -> Vec<(Option<String>, 
                             .filter(|m| !m.is_empty())
                             .unwrap_or(said.trim());
                         let server = it["server"].as_str().unwrap_or("");
-                        out.push((None, tool_failure(server, &tool, m)));
+                        out.push((id, Entry::Tool(tool.clone(), refusal(m), Some(false))));
+                        out.extend(tool_failure(server, &tool, m).map(|e| (None, e)));
                     }
                 }
                 Some("command_execution") => out.push((
@@ -3208,13 +3232,11 @@ fn agy_event(
                         let error = &info["error"];
                         let ok = error.is_null()
                             || error.as_object().is_some_and(|e| e.is_empty());
-                        out.push((id, Entry::Tool(name.clone(), args, Some(ok))));
-                        if !ok {
-                            let m = error["message"]
-                                .as_str()
-                                .or(error.as_str())
-                                .map(str::trim)
-                                .unwrap_or("");
+                        let m = error["message"].as_str().or(error.as_str()).map(str::trim).unwrap_or("");
+                        let said = if ok { args } else { refusal(m) };
+                        out.push((id, Entry::Tool(name.clone(), said, Some(ok))));
+                        // (ZigZag's own refusals are the agent's to put right.)
+                        if !ok && (inner.is_none() || for_the_person(m)) {
                             out.push((
                                 None,
                                 Entry::Error(if m.is_empty() {
@@ -4545,10 +4567,25 @@ impl Studio {
             }
             ui.add_space(space::S);
         }
-        // What's waiting for its turn to end, just above the prompt.
-        if !self.agent.queued.is_empty() {
-            if let Some(k) = queued_box(ui, &mut self.agent.queued, &p) {
-                self.send_queued_now(k, ui.ctx());
+        // What's waiting for the stitches, or for its turn to end, just
+        // above the prompt.
+        let here = self.session.rec;
+        let held = self.agent.held.as_ref().filter(|(rec, _)| *rec == here).map(|(_, m)| m);
+        let first = usize::from(held.is_some());
+        let rows: Vec<&Submitted> = held.into_iter().chain(&self.agent.queued).collect();
+        if !rows.is_empty() {
+            let clicked = queued_box(ui, &rows, held.is_some(), &p);
+            match clicked {
+                Some(Waiting::Remove(k)) if k < first => {
+                    self.agent.held = None;
+                    self.agent.chose = None;
+                    self.ws.status.clear();
+                }
+                Some(Waiting::Remove(k)) => {
+                    self.agent.queued.remove(k - first);
+                }
+                Some(Waiting::Send(k)) => self.send_queued_now(k - first, ui.ctx()),
+                None => {}
             }
             ui.add_space(space::S);
         }
@@ -5104,12 +5141,20 @@ impl Studio {
 /// The most queued messages listed at once (the rest are counted).
 const QUEUED_SHOWN: usize = 3;
 
+/// What's clicked on a waiting message, by its row.
+#[derive(Clone, Copy)]
+enum Waiting {
+    Remove(usize),
+    Send(usize),
+}
+
 /// The messages waiting for the agent's turn to end: a darker box along
 /// the top of the prompt, as wide as it, one line each (a × to take it
 /// back on the one under the pointer), divided by hairlines; the first
-/// few, then how many more. Beside the ×, a send arrow (Send Now): the
-/// row it's clicked on, if it is.
-fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::Pal) -> Option<usize> {
+/// few, then how many more. Beside the ×, a send arrow (Send Now): not on
+/// the first when it's `held` for the stitches, and goes as soon as they're
+/// in.
+fn queued_box(ui: &mut egui::Ui, queued: &[&Submitted], held: bool, p: &crate::theme::Pal) -> Option<Waiting> {
     const ROW_H: f32 = 30.0;
     const MORE_H: f32 = 26.0;
     const X: f32 = 16.0;
@@ -5137,15 +5182,15 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::
     let line = |y: f32| {
         painter.hline(r.x_range().shrink(1.0), y, Stroke::new(1.0, groove));
     };
-    let mut gone = None;
-    let mut now = None;
+    let mut clicked = None;
     let mut y = r.top() + space::XS;
     for (k, message) in queued.iter().enumerate().take(shown) {
-        let text = if message.images.is_empty() {
-            message.text.clone()
-        } else {
-            format!("📎 {}  {}", message.images.len(), message.text)
+        // (Notes sent on their own: what they say.)
+        let words = match &message.notes {
+            Some(notes) if message.text.trim().is_empty() => notes.text.values().cloned().collect::<Vec<_>>().join(" · "),
+            _ => message.text.clone(),
         };
+        let text = if message.images.is_empty() { words } else { format!("📎 {}  {words}", message.images.len()) };
         let row = Rect::from_min_max(egui::pos2(left, y), egui::pos2(right, y + ROW_H));
         // A hairline between each and the one above it.
         if k > 0 {
@@ -5189,7 +5234,11 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::
             icons::paint(&painter, x.shrink(4.5), Icon::Close, p.desk);
         }
         if over && xr.on_hover_text(tr("Don't send this")).clicked() {
-            gone = Some(k);
+            clicked = Some(Waiting::Remove(k));
+        }
+        if held && k == 0 {
+            y += ROW_H;
+            continue;
         }
         let sr = ui.interact(send, ui.make_persistent_id(("queued-send", k)), Sense::click());
         sr.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Send Queued Message Now")));
@@ -5202,7 +5251,7 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::
             icons::paint(&painter, send.shrink(3.5), Icon::ArrowUp, p.desk);
         }
         if over && sr.on_hover_text(tr("Send now: stops what it's doing")).clicked() {
-            now = Some(k);
+            clicked = Some(Waiting::Send(k));
         }
         y += ROW_H;
     }
@@ -5217,11 +5266,7 @@ fn queued_box(ui: &mut egui::Ui, queued: &mut Vec<Submitted>, p: &crate::theme::
         );
     }
     ui.advance_cursor_after_rect(outer);
-    if let Some(k) = gone {
-        queued.remove(k);
-        return None;
-    }
-    now
+    clicked
 }
 
 /// While it wraps up: when it'll be stopped, and Keep Going (whether
@@ -5712,7 +5757,7 @@ pub(crate) fn open_web(ctx: &egui::Context, url: &str) {
     #[cfg(test)]
     {
         ctx.open_url(egui::OpenUrl::new_tab(url));
-        OPENED.lock().unwrap().push(url.to_string());
+        OPENED.with_borrow_mut(|o| o.push(url.to_string()));
     }
     #[cfg(not(test))]
     {
@@ -5721,9 +5766,12 @@ pub(crate) fn open_web(ctx: &egui::Context, url: &str) {
     }
 }
 
-/// The pages tests have asked to open.
+// The pages tests have asked to open.
 #[cfg(test)]
-pub(crate) static OPENED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+thread_local! {
+    /// (Each test's own: they run side by side.)
+    pub(crate) static OPENED: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
 
 /// A link that opens in the browser.
 fn web_link(ui: &mut egui::Ui, text: &str, url: &str) {
@@ -7179,13 +7227,13 @@ mod tests {
         assert_eq!(s.as_deref(), Some("t1"));
         assert_eq!(
             a.log[0],
-            Entry::Tool("add_text".into(), "text: CAMP".into(), Some(false))
+            Entry::Tool("add_text".into(), "bad".into(), Some(false)),
+            "says why, in the step"
         );
-        assert_eq!(a.log[1], Entry::Error("add_text: bad".into()), "says why");
-        assert_eq!(a.log[2], Entry::Said("Added CAMP.".into()));
+        assert_eq!(a.log[1], Entry::Said("Added CAMP.".into()));
         assert_eq!(
             a.log.len(),
-            4,
+            3,
             "reconnect notices aren't errors: {:?}",
             a.log
         );
@@ -7198,18 +7246,19 @@ mod tests {
         let l = json!({"type":"item.completed","item":{"id":"1","type":"mcp_tool_call","server":"zigzag","tool":"set_object","status":"failed","error":null,
             "result":{"content":[{"type":"text","text":"no object named 'Face_mask'. Objects: Face mask, Mouth"}],"structured_content":null}}});
         let out = codex_event(&l, &mut None);
-        assert_eq!(
-            out[1].1,
-            Entry::Error(
-                "set_object: no object named 'Face_mask'. Objects: Face mask, Mouth".into()
-            )
-        );
-        // With nothing said at all, it's still said that it failed.
+        let said = "no object named 'Face_mask'. Objects: Face mask, Mouth";
+        // (In the step, not a warning: the agent puts it right.)
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!(out[0].1, Entry::Tool("set_object".into(), said.into(), Some(false)));
+        // With nothing said at all, it's still marked as failed.
         let l = json!({"type":"item.completed","item":{"id":"2","type":"mcp_tool_call","server":"zigzag","tool":"set_object","status":"failed"}});
-        assert_eq!(
-            codex_event(&l, &mut None)[1].1,
-            Entry::Error("set_object failed.".into())
-        );
+        let out = codex_event(&l, &mut None);
+        assert_eq!((out.len(), &out[0].1), (1, &Entry::Tool("set_object".into(), String::new(), Some(false))));
+        // A window that isn't answering waits on the person: that's said.
+        let l = json!({"type":"item.completed","item":{"id":"3","type":"mcp_tool_call","server":"zigzag","tool":"get_design","status":"failed",
+            "result":{"content":[{"type":"text","text":format!("{} (is a dialog open?)", crate::mcp::NO_ANSWER)}]}}});
+        let out = codex_event(&l, &mut None);
+        assert!(matches!(&out[1].1, Entry::Error(m) if m.contains("is a dialog open?")), "{out:?}");
     }
 
     #[test]
@@ -7444,6 +7493,8 @@ mod tests {
         h.state_mut().mcp = Some(
             crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap(),
         );
+        h.state_mut().dock.reveal(crate::dock::PanelId::Agent);
+        h.run_steps(2);
         let ctx = h.ctx.clone();
         let replans = h.state().ed.replans;
         h.state_mut().ed.planner.pending = true;
@@ -7453,6 +7504,22 @@ mod tests {
         assert!(!h.state().agent.running(), "not yet");
         assert_eq!(h.state().agent.held.as_ref().unwrap().1.text, "make a badge");
         assert!(h.state().agent.prompt.is_empty());
+        // (Seen while it waits, with a × to take it back.)
+        use egui_kittest::kittest::Queryable;
+        let seen = |h: &egui_kittest::Harness<'_, Studio>| (h.query_all_by_label("make a badge").count(), h.query_all_by_label("Send Queued Message Now").count());
+        assert_eq!(seen(&h), (1, 0));
+        let x = h.get_by_label("Remove Queued Message").rect().center();
+        h.hover_at(x);
+        h.run_steps(1);
+        h.drag_at(x);
+        h.run_steps(1);
+        h.drop_at(x);
+        h.run_steps(2);
+        assert_eq!((seen(&h).0, h.state().agent.held.is_none()), (0, true));
+        h.state_mut().agent.prompt = "make a badge".into();
+        h.state_mut().agent_send(&ctx);
+        h.run_steps(2);
+        assert_eq!(seen(&h), (1, 0));
         h.state_mut().agent.prompt = "new draft".into();
         assert_eq!(h.state().ed.replans, replans, "nothing planned here meanwhile");
         // The plan's in.
@@ -8266,14 +8333,15 @@ mod tests {
 
     /// What one agent is told of the other's last turn.
     #[test]
-    fn a_lessons_failed_step_is_a_quiet_line_and_other_failures_are_warnings() {
+    fn a_lessons_failed_step_is_a_quiet_line_and_other_refusals_are_the_agents() {
         let long = "Step 7 couldn't be shown: nothing called \"Pink (085)\" is on screen. What is there (what's open in front first): #282828, Amber Red (333), Applique, and 155 more.";
         match tool_failure("zigzag", "teach", long) {
-            Entry::Info(t) => assert_eq!(t, "Step 7 couldn't be shown: nothing called \"Pink (085)\" is on screen."),
+            Some(Entry::Info(t)) => assert_eq!(t, "Step 7 couldn't be shown: nothing called \"Pink (085)\" is on screen."),
             _ => panic!("a warning"),
         }
-        assert!(matches!(tool_failure("zigzag", "teach", "teach is called by itself"), Entry::Error(_)));
-        assert!(matches!(tool_failure("zigzag", "set_object", "Step 1 of what"), Entry::Error(_)));
+        assert_eq!(tool_failure("zigzag", "teach", "teach is called by itself"), None);
+        assert_eq!(tool_failure("zigzag", "set_object", "Step 1 of what"), None);
+        assert!(matches!(tool_failure("cua_repl", "js", "no browser"), Some(Entry::Error(_))));
     }
 
     #[test]
@@ -8630,9 +8698,9 @@ mod tests {
             h.drag_at(at);
             h.step();
             h.drop_at(at);
-            OPENED.lock().unwrap().clear();
+            OPENED.with_borrow_mut(Vec::clear);
             h.run_steps(3);
-            OPENED.lock().unwrap().iter().any(|u| u == GUIDE_URL)
+            OPENED.with_borrow(|o| o.iter().any(|u| u == GUIDE_URL))
         };
         let mut h = studio();
         h.state_mut().agent.config = None;
@@ -9654,8 +9722,7 @@ mod tests {
             [
                 Entry::Said("Let me look at the design.".into()),
                 Entry::Tool("get_design".into(), String::new(), Some(true)),
-                Entry::Tool("set_object".into(), "object: 1, stitch: satin".into(), Some(false)),
-                Entry::Error("set_object: no object 1".into()),
+                Entry::Tool("set_object".into(), "no object 1".into(), Some(false)),
                 Entry::Said("There's nothing to restyle yet.".into()),
                 Entry::Done("1 turn · 12 s".into()),
             ]

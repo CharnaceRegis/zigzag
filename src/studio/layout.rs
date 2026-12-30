@@ -566,6 +566,7 @@ impl Studio {
         }
         let idx = self.sel_indices();
         let mut b = self.art_bounds(&idx);
+        let mut pictures = Bounds::empty();
         if had_sel {
             let selected = self.selected_images();
             for image in self
@@ -575,8 +576,10 @@ impl Studio {
             {
                 let bounds = image.bounds();
                 if !bounds.is_empty() {
-                    b.add(bounds.min);
-                    b.add(bounds.max);
+                    for p in [bounds.min, bounds.max] {
+                        b.add(p);
+                        pictures.add(p);
+                    }
                 }
             }
         }
@@ -595,6 +598,10 @@ impl Studio {
             }
         }
         let s = hoop.fit_scale(&reach, HOOP_MARGIN_MM).unwrap_or(f64::NAN);
+        // (With a patch's edge or the like, which stays as far from the
+        // design as it is, that's not how large it all comes to.)
+        let around = self.ed.doc.fit_surrounded(&idx, &pictures, HOOP_MARGIN_MM);
+        let s = around.map_or(s, |(s, _)| s);
         let done = |me: &mut Studio| {
             if !had_sel {
                 me.set_selection(&[]);
@@ -604,8 +611,14 @@ impl Studio {
             done(self);
             return None;
         }
-        let c = b.center();
-        let m = affine_mul(translation(P::default() - c), scale_about(c, s, s));
+        let fitted = around.map_or_else(
+            || Bounds { min: (b.min - b.center()) * s, max: (b.max - b.center()) * s },
+            |(_, fitted)| fitted,
+        );
+        let m = match around {
+            Some(_) => affine_mul(translation(P::default() - fitted.center()), scale_about(P::default(), s, s)),
+            None => affine_mul(translation(P::default() - b.center()), scale_about(b.center(), s, s)),
+        };
         // Opening an oversized SVG resizes its artwork. Keep any backdrop
         // aligned with that artwork in the same undo step, including a locked
         // backdrop: this is a whole-document import adjustment, not a drag.
@@ -637,7 +650,7 @@ impl Studio {
         }
         let (percent, size, hoop) = (
             format!("{:.0}", s * 100.0),
-            crate::units::fmt_size(b.width() * s, b.height() * s),
+            crate::units::fmt_size(fitted.width(), fitted.height()),
             crate::units::fmt_size(hw * 10.0, hh * 10.0),
         );
         self.ws.status = if had_sel {
@@ -1520,13 +1533,8 @@ impl Studio {
         let indices: Vec<usize> = (0..self.ed.doc.shapes.len())
             .filter(|&i| uids.contains(&self.ed.doc.shapes[i].uid))
             .collect();
-        let selected: Vec<usize> =
-            self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
-        // (Double-clicked back to its default: one step with the click that
-        // moved it.)
         let joins = self.ed.join_burst && self.ed.last_burst == Some(self.ed.undo.len());
-        let first = joins.then(|| self.ed.undo.pop()).flatten();
-        let done = self.structural(|d| {
+        let edit = move |d: &mut Document| {
             match (by, gap) {
                 (Some(by), Some(gap)) => d.set_around_and_gap(&indices, by, gap)?,
                 (Some(by), None) => d.set_around(&indices, by)?,
@@ -1540,7 +1548,23 @@ impl Studio {
                 d.set_around_fit(&indices, joined, smooth)?;
             }
             Ok(())
-        });
+        };
+        if self.ws.large_around() {
+            self.start_linked_edit(Some(joins), edit);
+            self.ws.land_around(&mut self.ed);
+        } else {
+            self.apply_around(joins, edit);
+        }
+    }
+
+    pub(crate) fn apply_around(
+        &mut self, joins: bool, edit: impl FnOnce(&mut Document) -> anyhow::Result<()>,
+    ) {
+        let selected: Vec<usize> =
+            self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
+        // A double-click back to default joins the first click's edit.
+        let first = joins.then(|| self.ed.undo.pop()).flatten();
+        let done = self.structural(edit);
         match (first, &done) {
             (Some(first), Ok(())) => {
                 if let Some(step) = self.ed.undo.last_mut() {
@@ -2222,6 +2246,25 @@ mod tests {
 
     /// The stitches of a dropped object, while a big design's new plan is
     /// still being made on the worker: where the object is, not where it was.
+    /// Fit to Hoop fills the hoop with a patch's edge too, which stays as
+    /// far from the design as it was, and a second time changes nothing.
+    #[test]
+    fn a_patch_fits_the_hoop_with_its_edge() {
+        let mut s = Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><path d="M40 45h20v10h-20z" fill="#d00"/></svg>"##;
+        let mut d = Document::from_svg(svg, "test", None).unwrap();
+        d.settings.set_hoop(zigzag::hoop::Hoop::rect(100., 100.), None);
+        d.add_shape_around(&[0], 100., None, None).unwrap();
+        s.set_document(d);
+        for again in [false, true] {
+            let k = s.fit_to_hoop(false).unwrap();
+            let b = s.art_bounds(&[0, 1]);
+            assert!((b.width() - (100. - 2. * HOOP_MARGIN_MM) * 10.).abs() < 3., "{b:?}");
+            assert!(b.center().dist(P::default()) < 2., "{b:?}");
+            assert!((k - if again { 1. } else { 3.8 }).abs() < 0.02, "{k}");
+        }
+    }
+
     #[test]
     fn dropped_stitches_follow_the_object_while_the_worker_plans() {
         let mut h = studio();

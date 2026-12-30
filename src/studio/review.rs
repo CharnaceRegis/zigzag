@@ -913,13 +913,14 @@ impl Studio {
             }
         } else if changed {
             self.review.turns[k].after = Some(self.version("After"));
-            // What it left wrong that wasn't before: said, with the way
-            // to have it put right.
-            // (Problems: not the notes on how something will be sewn.)
+            // What it left that can't be sewn, and could before: said, with
+            // the way to have it put right. (Errors alone. It has been
+            // through the warnings by now and says what it left, the Issues
+            // list has them, and in a new design all of them are new.)
             let new: Vec<Value> = self
                 .new_problems(&self.review.turns[k].problems)
                 .into_iter()
-                .filter(|p| p["level"] != "note")
+                .filter(|p| p["level"] == "error")
                 .collect();
             // (Not after a lesson: what it drew was to show how, the
             // teacher puts nothing right, and the Issues list has them.)
@@ -2963,6 +2964,30 @@ mod tests {
         let t = &h.state().review.turns[0];
         assert_eq!(t.variants.len(), 1, "no copy of the choice kept");
         assert_eq!(doc_key(&h.state().ed.doc), chosen, "the choice stays");
+    }
+
+    #[test]
+    fn a_turn_is_only_said_to_leave_problems_that_cant_be_sewn() {
+        use zigzag::checks::Level;
+        for (svg, wide, worst) in [
+            // Thinner than a satin sews well: a warning, for the Issues list.
+            (r#"<path id="hair_satin" d="M5 30 L55 30" stroke="black" stroke-width="0.6" fill="none"/>"#, 50.0, Level::Warning),
+            // Bigger than the hoop.
+            (r#"<path id="line" d="M5 30 L55 30" stroke="black" stroke-width="1" fill="none"/>"#, 900.0, Level::Error),
+        ] {
+            let mut h = studio();
+            h.state_mut().agent.log.push(crate::agent::Entry::You("add it".into()));
+            h.state_mut().begin_turn("add it".into(), 0);
+            let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">{svg}</svg>"#);
+            h.state_mut().run_mcp_call("add_svg", &json!({ "svg": svg, "width_mm": wide }));
+            assert_eq!(h.state().ed.issues.iter().map(|i| i.level).max(), Some(worst), "{:?}", h.state().ed.issues);
+            h.state_mut().agent.log.push(crate::agent::Entry::Done(String::new()));
+            h.run_steps(3);
+            let said = h.state().agent.log.iter().any(
+                |e| matches!(e, crate::agent::Entry::Error(m) if m.contains("didn't have before")),
+            );
+            assert_eq!(said, worst == Level::Error);
+        }
     }
 
     #[test]
