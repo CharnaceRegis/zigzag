@@ -2549,7 +2549,7 @@ msgstr "Satin le plus étroit"
 
 #: src/limits.rs
 msgid "Satins narrower than this on average are better as Run, and under it in places they sew thin and ragged. How narrow a column still sews cleanly depends on your fabric and thread. 0 never warns."
-msgstr "Les satins plus étroits que cela en moyenne sont meilleurs en Point droit, et là où ils passent en dessous, ils se brodent maigres et irréguliers. La largeur à laquelle une colonne se brode encore proprement dépend de votre tissu et de votre fil. 0 n’avertit jamais."
+msgstr "Si un satin est en moyenne plus étroit que cette limite, mieux vaut le broder en Point droit. S’il ne l’est que par endroits, ces endroits seront trop fins et irréguliers. La largeur minimale pour un résultat propre dépend de votre tissu et de votre fil. Avec 0, aucun avertissement."
 
 #: src/limits.rs
 msgid "Widest satin"
@@ -2655,7 +2655,7 @@ msgstr[1] "Trous d’aiguille groupés à {n} endroits : {many} ou plus en {limi
 
 #: src/issue_text.rs
 msgid "Thread piles up over {area} mm²: up to {worst} mm of thread per mm² (at {x}, {y} mm). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map)."
-msgstr "Le fil s’accumule sur {area} mm² : jusqu’à {worst} mm de fil par mm² (à {x}, {y} mm). C’est raide, et dur pour les aiguilles. Augmentez l’espacement ou réduisez les chevauchements (Présentation › Carte de densité)."
+msgstr "Le fil s’accumule sur {area} mm² : jusqu’à {worst} mm de fil par mm² (à {x}, {y} mm). La broderie sera raide, et l’aiguille risque de s’abîmer. Augmentez l’espacement ou réduisez les chevauchements (Présentation › Carte de densité)."
 
 #: src/issue_text.rs
 msgid "Long jumps left uncut: {n} jump over {limit} mm (longest {worst} mm, at {x}, {y} mm). Let them be trimmed, or sew closer."
@@ -2731,7 +2731,7 @@ msgstr "Brodé en rangs qui tournent avec la forme : jusqu’à {max} mm de larg
 
 #: src/issue_text.rs
 msgid "Long stitches split: up to {max} mm wide, split past {split} mm."
-msgstr "Longs points divisés : jusqu’à {max} mm de large, divisés au-delà de {split} mm."
+msgstr "Ce satin atteint {max} mm de large : les points de plus de {split} mm sont divisés en plusieurs."
 
 #: src/issue_text.rs
 msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill."
@@ -4263,15 +4263,15 @@ msgstr "Zone fermée remplie avec une nouvelle forme."
 
 #: src/editor/tools/build_tools.rs
 msgid "Nothing encloses that spot: click inside an outline, or close more of its gaps."
-msgstr "Rien n’entoure cet endroit : cliquez dans un contour, ou fermez davantage ses trous."
+msgstr "Aucun contour fermé ici : cliquez dans un contour, ou augmentez « Ouverture max. »."
 
 #: src/editor/tools/build_tools.rs
 msgid "Close gaps"
-msgstr "Fermer les trous"
+msgstr "Ouverture max."
 
 #: src/editor/tools/build_tools.rs
 msgid "Breaks in an outline narrower than this are closed, so the fill stays inside"
-msgstr "Les coupures du contour plus étroites que ceci sont fermées, pour que le remplissage reste à l’intérieur"
+msgstr "Largeur maximale des ouvertures du contour que le remplissage peut ignorer"
 
 #: src/editor/tools/build_tools.rs
 msgid "Overlap"
@@ -4295,11 +4295,11 @@ msgstr "Cliquez sur l’autre bord : ici, le point va d’un point à l’autre 
 
 #: src/editor/tools/column.rs
 msgid "Click the next pair, further along (click: a corner, right-click: a curve, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
-msgstr "Cliquez la paire suivante, plus loin (clic : un angle, clic droit : une courbe, Maj : par pas de 45°) · faites glisser un point pour le déplacer · Retour arrière reprend le dernier · Entrée termine la colonne"
+msgstr "Placez les deux points suivants, un sur chaque bord (clic : un angle, clic droit : une courbe, Maj : par pas de 45°) · faites glisser un point pour le déplacer · Retour arrière supprime le dernier point · Entrée termine la colonne"
 
 #: src/editor/tools/column.rs
 msgid "Click the next pair, further along (Alt-click: a corner, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
-msgstr "Cliquez la paire suivante, plus loin (Alt-clic : un angle, Maj : par pas de 45°) · faites glisser un point pour le déplacer · Retour arrière reprend le dernier · Entrée termine la colonne"
+msgstr "Placez les deux points suivants, un sur chaque bord (Alt-clic : un angle, Maj : par pas de 45°) · faites glisser un point pour le déplacer · Retour arrière supprime le dernier point · Entrée termine la colonne"
 
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
@@ -7550,7 +7550,7 @@ msgstr "Réinitialiser la séquence"
 
 #: src/studio/dock.rs
 msgid "Sew layers of one thread the shortest way round again, where you've put them in an order of your own."
-msgstr "Broder de nouveau les calques d’un même fil par le chemin le plus court, là où vous les avez ordonnés vous-même."
+msgstr "Efface l’ordre que vous avez choisi : l’appli brode les calques d’un même fil par le chemin le plus court."
 
 #: src/studio/dock.rs
 msgid "Auto-Adjust"
@@ -8691,14 +8691,14 @@ msgstr[1] "{n} coupes réduites à {cuts}"
 #: src/studio/dock.rs
 msgid "{n} cut: none this short"
 msgid_plural "{n} cuts: none this short"
-msgstr[0] "{n} coupe : aucune aussi courte"
-msgstr[1] "{n} coupes : aucune aussi courte"
+msgstr[0] "{n} coupe : l’écart est plus long que ce réglage"
+msgstr[1] "{n} coupes : les écarts sont tous plus longs que ce réglage"
 
 #: src/studio/dock.rs
 msgid "{n} cut: drag to sew across the short ones"
 msgid_plural "{n} cuts: drag to sew across the short ones"
-msgstr[0] "{n} coupe : faites glisser pour broder par-dessus les courtes"
-msgstr[1] "{n} coupes : faites glisser pour broder par-dessus les courtes"
+msgstr[0] "{n} coupe : glissez pour relier les formes proches sans couper le fil"
+msgstr[1] "{n} coupes : glissez pour relier les formes proches sans couper le fil"
 
 #: src/studio/dock.rs
 msgid "No cuts"
@@ -10088,7 +10088,7 @@ msgstr "Récupération de vos dessins…"
 
 #: src/studio/library.rs
 msgid "Nothing here yet. Save to Cloud puts the design in front here, to open anywhere you're signed in."
-msgstr "Rien ici pour l’instant. Enregistrer dans le cloud place le dessin au premier plan ici, pour l’ouvrir partout où vous êtes connecté."
+msgstr "Aucun dessin pour l’instant. « Enregistrer dans le cloud » ajoute ici le dessin ouvert, pour le retrouver sur tout ordinateur connecté à votre compte."
 
 #: src/studio/library.rs
 msgid "Delete from Cloud…"
@@ -13082,7 +13082,7 @@ msgstr "Simplifier le dessin"
 
 #: src/studio/simplify.rs
 msgid "Merge the threads most alike until this many are left. Each pair becomes the one that sews more, so they stay real threads."
-msgstr "Fusionner les fils les plus semblables jusqu’à n’en garder que ce nombre. Chaque paire devient celui qui brode le plus, pour qu’ils restent de vrais fils."
+msgstr "Nombre de fils à garder. Les objets de couleurs proches passent au même fil, celui des deux qui brode le plus. Moins de fils, c’est moins de changements sur la machine."
 
 #: src/studio/simplify.rs
 msgid "Threads to keep"
@@ -13098,7 +13098,7 @@ msgstr "Détails"
 
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
-msgstr "Retirer les calques plus petits que ceci : des détails trop petits pour bien se broder, qui coûtent chacun un arrêt. Le lettrage n’est pas touché."
+msgstr "Retire les calques plus petits que cette taille : trop petits pour être bien brodés, ils ajoutent chacun un arrêt. Les textes ne sont pas touchés."
 
 #: src/studio/simplify.rs
 msgid "Smallest detail to keep"
@@ -13106,7 +13106,7 @@ msgstr "Plus petit détail à garder"
 
 #: src/studio/simplify.rs
 msgid "Sew across gaps up to this long with running stitches instead of cutting the thread, between objects or the parts of one. These stitches show: they light up on the canvas as you drag. (Travel that's out of sight, under a fill or what's sewn on top, is made anyway.)"
-msgstr "Franchir les écarts jusqu’à cette longueur avec des points droits au lieu de couper le fil, entre objets ou entre les parties d’un objet. Ces points se voient : ils s’allument sur le plan de travail pendant que vous faites glisser. (Les déplacements cachés, sous un remplissage ou sous ce qui est brodé par-dessus, sont faits de toute façon.)"
+msgstr "Si deux formes sont plus proches que cette distance, le fil passe de l’une à l’autre sans être coupé. Ce fil restera visible sur la broderie. Pendant le réglage, l’appli le met en évidence à l’écran."
 
 #: src/studio/simplify.rs
 msgid "Connect gaps"
@@ -13118,7 +13118,7 @@ msgstr "Fondre"
 
 #: src/studio/simplify.rs
 msgid "Sew across gaps up to this long where the thread stays out of sight: over its own color, or under what's sewn later. Where it would show, it's cut. Judged against Preview on for bare cloth, so set that to the cloth's color."
-msgstr "Franchir les écarts jusqu’à cette longueur là où le fil ne se voit pas : sur sa propre couleur ou sous ce qui est brodé ensuite. Là où il se verrait, il est coupé. Évalué par rapport à Aperçu sur pour le tissu nu, donc réglez-le sur la couleur du tissu."
+msgstr "Comme Relier, mais seulement là où le fil ne se verra pas : sur sa propre couleur, ou sous ce qui est brodé ensuite. Ailleurs, il est coupé. Indiquez la couleur de votre tissu dans « Aperçu sur » pour que l’appli en tienne compte."
 
 #: src/studio/simplify.rs
 msgid "Blend gaps"
@@ -13160,7 +13160,7 @@ msgstr "Les calques d’un même fil qui se touchent et sont brodés de la même
 
 #: src/studio/simplify.rs
 msgid "Layers in one thread that touch become one shape, whatever they're sewn as: the fewest stitches, and detail in the same thread goes."
-msgstr "Les calques d’un même fil qui se touchent deviennent une seule forme, quelle que soit leur broderie : le moins de points possible, et les détails du même fil disparaissent."
+msgstr "Les calques d’un même fil qui se touchent deviennent une seule forme, quel que soit leur type de point. C’est ce qui donne le moins de points, mais les détails brodés du même fil disparaissent."
 
 #: src/studio/simplify.rs
 msgid "Back to the design as it was"
@@ -13921,7 +13921,7 @@ msgstr "Votre dessin"
 
 #: src/studio/teach.rs
 msgid "Make your design the teacher's, as it is now (Undo takes it back)"
-msgstr "Faire de votre design celui du professeur, tel qu'il est maintenant (Annuler le reprend)"
+msgstr "Remplace votre dessin par celui du professeur, tel qu’il est maintenant. Pour retrouver le vôtre, utilisez Annuler."
 
 #: src/studio/teach.rs src/studio/theme.rs
 msgctxt "panel"
@@ -15781,7 +15781,7 @@ msgstr "Machine Wi-Fi : {state}{name}. Cliquez pour afficher la fenêtre Envoyer
 
 #: src/studio/wlan.rs
 msgid "Back to Send to Machine"
-msgstr "Retour à Envoyer à la machine"
+msgstr "Revenir à « Envoyer à la machine »"
 
 #: src/studio/wlan.rs
 msgid "Connections, in Settings › Machines: add a machine by its address, or remove one"
@@ -15809,15 +15809,15 @@ msgstr "Est-elle branchée à cet ordinateur avec son câble USB ?"
 
 #: src/studio/wlan.rs
 msgid "Wake the machine: turn it on and touch its screen."
-msgstr "Réveillez la machine : allumez-la et touchez son écran."
+msgstr "Allumez la machine. Si elle est en veille, touchez son écran."
 
 #: src/studio/wlan.rs
 msgid "In its Settings, turn Wireless LAN Enable on and join this computer's network (2.4 GHz only)."
-msgstr "Dans ses réglages, activez le réseau sans fil (Wireless LAN Enable) et rejoignez le réseau de cet ordinateur (2,4 GHz uniquement)."
+msgstr "Sur l’écran de la machine, ouvrez les réglages, activez le Wi-Fi (Wireless LAN Enable) et choisissez le même réseau que cet ordinateur (2,4 GHz uniquement)."
 
 #: src/studio/wlan.rs
 msgid "Still missing? Add it by its address in Settings › Machines, under Connections."
-msgstr "Toujours absente ? Ajoutez-la par son adresse dans Réglages › Machines, sous Connexions."
+msgstr "Toujours introuvable ? Dans ZigZag, ouvrez Réglages › Machines, puis ajoutez-la par son adresse sous « Connexions »."
 
 #: src/studio/wlan.rs
 msgid "Plug the machine into this computer with its USB cable (the machine's port for a computer), and turn it on: it shows up as a drive."
@@ -15853,7 +15853,7 @@ msgstr "La machine de destination. Cliquez pour en choisir une autre"
 
 #: src/studio/wlan.rs
 msgid "0 of {n} found"
-msgstr "0 sur {n} trouvée"
+msgstr "Aucune machine ({n} adresses testées)"
 
 #: src/studio/wlan.rs
 msgid "Looking on this network · {k} of {of} addresses"
@@ -15935,7 +15935,7 @@ msgstr "Éjectez avant de débrancher le câble."
 
 #: src/studio/wlan.rs
 msgid "Designs from the computer are gone when the machine turns off: save it to the machine's memory to keep it."
-msgstr "Les dessins de l’ordinateur disparaissent quand la machine s’éteint : enregistrez-le dans la mémoire de la machine pour le garder."
+msgstr "Le dessin envoyé s’efface de la machine quand elle s’éteint. Pour le garder, enregistrez-le dans la mémoire de la machine."
 
 #: src/studio/wlan.rs
 msgid "On the machine: pocket key › Wi-Fi pocket › the design › Set."
