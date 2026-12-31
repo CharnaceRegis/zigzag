@@ -15877,7 +15877,7 @@ msgstr "Interrogation de {host}…"
 
 #: src/studio/wlan.rs
 msgid "A machine not found by itself, added by the address it shows in its Settings, under Wireless LAN › Others."
-msgstr "Une machine non trouvée automatiquement, ajoutée par l’adresse affichée dans ses réglages, sous Wireless LAN › Others."
+msgstr "Si ZigZag ne trouve pas votre machine, tapez ici son adresse. Elle est affichée sur l’écran de la machine, dans les réglages : Wireless LAN › Others."
 
 #: src/studio/wlan.rs
 msgid "Found"
@@ -15885,7 +15885,7 @@ msgstr "Trouvées"
 
 #: src/studio/wlan.rs
 msgid "None yet: one found or added is listed here."
-msgstr "Aucune pour l’instant : une machine trouvée ou ajoutée s’affiche ici."
+msgstr "Aucune machine pour l’instant. Celles que ZigZag trouve ou que vous ajoutez s’afficheront ici."
 
 #: src/studio/wlan.rs
 msgid "{host} · not found"
