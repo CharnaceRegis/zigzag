@@ -929,7 +929,7 @@ msgstr "Câble USB (Brother, Baby Lock)"
 
 #: src/machine/protocol.rs
 msgid "Needs homing"
-msgstr "Retour à l’origine requis"
+msgstr "Retour à la position de départ requis"
 
 #: src/machine/protocol.rs
 msgid "The needle is down"
@@ -961,7 +961,7 @@ msgstr "Retirez le fil du dessus du tissu, puis retirez l’aiguille."
 
 #: src/machine/protocol.rs
 msgid "Remove the thread from under the fabric and clean any thread out of the bobbin case."
-msgstr "Retirez le fil sous le tissu et nettoyez le boîtier de la canette de tout fil."
+msgstr "Retirez le fil sous le tissu et nettoyez le boîtier de la canette."
 
 #: src/machine/protocol.rs
 msgid "Check the bobbin case for scratches or dirt."
@@ -989,7 +989,7 @@ msgstr "Le dispositif de sécurité du bobineur l’a arrêté."
 
 #: src/machine/protocol.rs
 msgid "Check whether the thread is tangled."
-msgstr "Vérifiez si le fil est emmêlé."
+msgstr "Vérifiez que le fil n’est pas emmêlé."
 
 #: src/machine/protocol.rs
 msgid "Bobbin winder"
@@ -1113,7 +1113,7 @@ msgstr "Arrêté"
 
 #: src/machine/protocol.rs
 msgid "Moving the hoop clear"
-msgstr "Dégagement du cadre"
+msgstr "Déplacement du cadre"
 
 #: src/machine/protocol.rs
 msgid "Receiving"
@@ -1125,7 +1125,7 @@ msgstr "Fil supérieur"
 
 #: src/machine/protocol.rs
 msgid "The top thread broke or came out."
-msgstr "Le fil supérieur s’est cassé ou est sorti."
+msgstr "Le fil supérieur est cassé ou n’est plus enfilé."
 
 #: src/machine/protocol.rs
 msgid "Rethread the top thread."
@@ -1157,7 +1157,7 @@ msgstr "Fil supérieur au départ"
 
 #: src/machine/protocol.rs
 msgid "The top thread wasn't caught when sewing started."
-msgstr "Le fil supérieur n’a pas été pris au début de la broderie."
+msgstr "Le fil supérieur n’a pas accroché au début de la broderie."
 
 #: src/machine/protocol.rs
 msgid "Press the Accept button on the machine."
@@ -1177,11 +1177,11 @@ msgstr "Mauvais cadre"
 
 #: src/machine/protocol.rs
 msgid "This embroidery frame can't sew this design."
-msgstr "Ce cadre de broderie ne peut pas broder ce dessin."
+msgstr "Ce cadre ne convient pas à ce dessin."
 
 #: src/machine/protocol.rs
 msgid "Use a frame the design fits in."
-msgstr "Utilisez un cadre dans lequel le dessin tient."
+msgstr "Utilisez un cadre dans lequel le dessin rentre."
 
 #: src/machine/protocol.rs
 msgid "No frame"
@@ -1197,7 +1197,7 @@ msgstr "Fixez le cadre de broderie."
 
 #: src/machine/protocol.rs src/studio/sew.rs
 msgid "Home the machine"
-msgstr "Retour à l’origine"
+msgstr "Retour à la position de départ"
 
 #: src/machine/protocol.rs
 msgid "The machine needs to find its starting position."
@@ -1221,7 +1221,7 @@ msgstr "Entretien à prévoir"
 
 #: src/machine/protocol.rs
 msgid "The machine has sewn enough that a service is recommended."
-msgstr "La machine a assez brodé pour qu’un entretien soit recommandé."
+msgstr "La machine a beaucoup brodé : un entretien est recommandé."
 
 #: src/machine/protocol.rs
 msgid "Contact a Brother service center when you can; you can keep sewing."
@@ -3191,7 +3191,7 @@ msgstr "Ajoutez une bordure satin tout autour"
 
 #: src/studio/agent.rs
 msgid "Make it sew faster"
-msgstr "Faites-le broder plus vite"
+msgstr "Réduisez le temps de broderie"
 
 #: src/studio/agent.rs
 msgid "Try a warmer color palette"
@@ -5266,7 +5266,7 @@ msgstr[1] "{n} étapes"
 
 #: src/studio/agent.rs
 msgid "No longer kept"
-msgstr "Plus conservée"
+msgstr "Leçon indisponible"
 
 #: src/studio/agent.rs src/studio/browse.rs src/studio/library.rs src/studio/trace_ui.rs
 msgid "Open"
@@ -5290,7 +5290,7 @@ msgstr "Plus tard"
 
 #: src/studio/agent.rs
 msgid "This model doesn't take effort {effort}: back to its default."
-msgstr "Ce modèle n’accepte pas l’effort {effort} : retour à sa valeur par défaut."
+msgstr "Ce modèle n’accepte pas le niveau d’effort {effort}. Le niveau par défaut est rétabli."
 
 #: src/studio/agent.rs
 msgid "Wrapping up"
@@ -5302,7 +5302,7 @@ msgstr "Travail en cours"
 
 #: src/studio/agent.rs
 msgid "Out of time: stopped after {n} minutes. Its changes are kept, but the last one may be unfinished. Ask it to carry on, or undo them."
-msgstr "Temps écoulé : arrêté après {n} minutes. Ses modifications sont conservées, mais la dernière est peut-être inachevée. Demandez-lui de continuer, ou annulez-les."
+msgstr "Temps écoulé : l’agent s’est arrêté après {n} minutes. Ses modifications sont conservées, mais la dernière est peut-être incomplète. Demandez-lui de continuer ou d’annuler."
 
 #: src/studio/agent.rs
 msgid "Stopped."
@@ -5338,7 +5338,7 @@ msgstr "{agent} s’est arrêté (code de sortie {code})."
 
 #: src/studio/agent.rs
 msgid "{agent} can't pick up the earlier session (it's no longer there). Send your message again to go on in a new one; it won't remember what was said before."
-msgstr "{agent} ne peut pas reprendre la session précédente (elle n’existe plus). Renvoyez votre message pour continuer dans une nouvelle ; il ne se souviendra pas de ce qui a été dit."
+msgstr "{agent} ne peut pas reprendre la session précédente, qui n’existe plus. Renvoyez votre message pour en ouvrir une nouvelle : les échanges précédents seront oubliés."
 
 #: src/studio/agent.rs
 msgid "Stopped: {why}"
@@ -5362,11 +5362,11 @@ msgstr "Choisissez un autre modèle dans Réglages › Agent ou mettez à jour C
 
 #: src/studio/agent.rs
 msgid "Codex is still finishing an earlier run of this chat, so it can't carry on yet. Wait a moment and send again, or start a new chat with /new."
-msgstr "Codex termine encore une exécution précédente de cette discussion, il ne peut donc pas encore continuer. Patientez un instant et renvoyez, ou lancez une nouvelle discussion avec /new."
+msgstr "Codex n’a pas fini de traiter votre demande précédente. Patientez un instant et renvoyez votre message, ou ouvrez une nouvelle discussion avec /new."
 
 #: src/studio/agent.rs
 msgid "The turn failed."
-msgstr "Le tour a échoué."
+msgstr "L’agent n’a pas pu terminer sa réponse."
 
 #: src/studio/agent.rs
 msgid "{n} turn · {secs} s"
@@ -5376,7 +5376,7 @@ msgstr[1] "{n} tours · {secs} s"
 
 #: src/studio/agent.rs
 msgid "Antigravity isn't signed in. Sign in to it with your Google account, then send again."
-msgstr "Antigravity n’est pas connecté. Connectez-vous avec votre compte Google, puis renvoyez."
+msgstr "Antigravity n’est pas connecté. Connectez-vous avec votre compte Google, puis renvoyez votre message."
 
 #: src/studio/agent.rs
 msgid "Drawing"
@@ -5533,7 +5533,7 @@ msgstr "Comparaison"
 
 #: src/studio/agent.rs
 msgid "Waiting for the stitches, then asking the agent…"
-msgstr "En attente des points, puis demande à l’agent…"
+msgstr "Calcul des points, puis envoi de la demande à l’agent…"
 
 #: src/studio/agent.rs src/studio/dock.rs
 msgid "Turn Off AI Features"
@@ -5607,11 +5607,11 @@ msgstr "Le mode apprentissage est désactivé."
 
 #: src/studio/agent.rs
 msgid "{agent} is working on {name}: it works on one document at a time. Send this when it's done, or type /stop to stop it."
-msgstr "{agent} travaille sur {name} : il travaille sur un document à la fois. Envoyez ceci quand il aura fini, ou tapez /stop pour l’arrêter."
+msgstr "{agent} travaille déjà sur {name}, et ne peut traiter qu’un document à la fois. Envoyez votre message quand il aura fini, ou tapez /stop pour l’arrêter."
 
 #: src/studio/agent.rs
 msgid "couldn't start on port {port} ({error}): another copy of ZigZag may be using it. Quit that one, or pick another port in Settings and reopen ZigZag"
-msgstr "impossible de démarrer sur le port {port} ({error}) : une autre copie de ZigZag l’utilise peut-être. Quittez-la, ou choisissez un autre port dans les Réglages et rouvrez ZigZag"
+msgstr "impossible de démarrer sur le port {port} ({error}) : ZigZag est peut-être déjà ouvert ailleurs. Fermez l’autre fenêtre, ou choisissez un autre port dans les Réglages et rouvrez ZigZag"
 
 #: src/studio/agent.rs
 msgid "couldn't start ({error})"
@@ -5627,7 +5627,7 @@ msgstr "À partir d’ici, c’est le professeur qui répond. Les étapes de la 
 
 #: src/studio/agent.rs
 msgid "The work agent answers from here."
-msgstr "À partir d'ici, c'est l'agent de travail qui répond."
+msgstr "L’agent prend le relais du professeur et travaille sur votre dessin."
 
 #: src/studio/agent.rs
 msgid "Remove Queued Message"
@@ -5643,7 +5643,7 @@ msgstr "Envoyer le message en attente maintenant"
 
 #: src/studio/agent.rs
 msgid "Send now: stops what it's doing"
-msgstr "Envoyer maintenant : arrête ce qu’il fait"
+msgstr "Envoyer maintenant, en arrêtant la tâche en cours"
 
 #: src/studio/agent.rs
 msgid "{n} more"
@@ -5679,7 +5679,7 @@ msgstr "Afficher {steps} : {what}"
 
 #: src/studio/agent.rs
 msgid "New to AI assistants?"
-msgstr "Nouveau avec les assistants IA ?"
+msgstr "Vous découvrez les assistants IA ?"
 
 #: src/studio/agent.rs
 msgid "Read the guide to get started"
@@ -5711,7 +5711,7 @@ msgstr "Vérifier à nouveau"
 
 #: src/studio/agent.rs
 msgid "Look for them again, after installing one"
-msgstr "Les rechercher à nouveau, après en avoir installé un"
+msgstr "À utiliser après avoir installé un assistant"
 
 #: src/studio/agent.rs
 msgid "Install"
@@ -5747,7 +5747,7 @@ msgstr "Vérification du code…"
 
 #: src/studio/agent.rs
 msgid "Waiting for you in your browser…"
-msgstr "En attente dans votre navigateur…"
+msgstr "Terminez la connexion dans votre navigateur…"
 
 #: src/studio/agent.rs
 msgid "Sign in to {agent}"
@@ -11759,7 +11759,7 @@ msgstr "ZigZag s’ouvre sur cette machine"
 
 #: src/studio/settings.rs
 msgid "Make it the default: ZigZag opens on it"
-msgstr "Par défaut : ZigZag s’ouvrira sur celle-ci"
+msgstr "ZigZag s’ouvrira avec cette machine par défaut"
 
 #: src/studio/settings.rs
 msgid "Set as Default"
@@ -11823,7 +11823,7 @@ msgstr "{agent} : {tool}, {ago}"
 
 #: src/studio/settings.rs
 msgid "Revoke ends an agent's access at once; it can ask to be let in again. Signing out everywhere ends them all."
-msgstr "Révoquer met fin à l’accès d’un agent aussitôt ; il peut redemander l’accès. Se déconnecter partout les arrête tous."
+msgstr "Révoquer coupe tout de suite l’accès d’un agent, qui pourra le redemander. Se déconnecter partout coupe l’accès de tous les agents."
 
 #: src/studio/settings.rs
 msgid "Back and forth"
@@ -11855,7 +11855,7 @@ msgstr "Retirer la machine"
 
 #: src/studio/settings.rs
 msgid "Take this machine off your machines. Designs set up for it keep their hoop."
-msgstr "Retirer cette machine de vos machines. Les dessins préparés pour elle gardent leur cadre."
+msgstr "Cette machine ne sera plus dans votre liste. Les dessins déjà préparés pour elle gardent leur cadre."
 
 #: src/studio/settings.rs
 msgid "Add Machine…"
@@ -11895,7 +11895,7 @@ msgstr "Format de fichier"
 
 #: src/studio/settings.rs
 msgid "The file this machine reads: Export offers it first"
-msgstr "Le fichier que lit cette machine : Exporter le propose en premier"
+msgstr "Format lu par cette machine, proposé en premier à l’export"
 
 #: src/studio/settings.rs
 msgid "By file"
@@ -11963,11 +11963,11 @@ msgstr "Tailles"
 
 #: src/studio/settings.rs
 msgid "new documents start in this one"
-msgstr "les nouveaux documents commencent dans celui-ci"
+msgstr "les nouveaux documents s’ouvrent avec celui-ci"
 
 #: src/studio/settings.rs
 msgid "The hoop a new document starts in"
-msgstr "Le cadre dans lequel commence un nouveau document"
+msgstr "Cadre utilisé pour les nouveaux documents"
 
 #: src/studio/settings.rs
 msgid "Remove Hoop"
@@ -11975,7 +11975,7 @@ msgstr "Retirer le cadre"
 
 #: src/studio/settings.rs
 msgid "New documents start in the chosen hoop."
-msgstr "Les nouveaux documents commencent dans le cadre choisi."
+msgstr "Les nouveaux documents s’ouvrent avec le cadre choisi."
 
 #: src/studio/settings.rs
 msgid "New hoop width"
@@ -12003,11 +12003,11 @@ msgstr "La langue des menus et des panneaux"
 
 #: src/studio/settings.rs
 msgid "Translations are new: some panels are still in English. Agents, and the files ZigZag makes, use English."
-msgstr "Les traductions sont nouvelles : certains panneaux sont encore en anglais. Les agents, et les fichiers créés par ZigZag, utilisent l’anglais."
+msgstr "La traduction est récente : certains panneaux sont encore en anglais. Les agents et les fichiers créés par ZigZag utilisent l’anglais."
 
 #: src/studio/settings.rs
 msgid "Translations are new: some panels are still in English. The files ZigZag makes use English."
-msgstr "Les traductions sont nouvelles : certains panneaux sont encore en anglais. Les fichiers créés par ZigZag utilisent l’anglais."
+msgstr "La traduction est récente : certains panneaux sont encore en anglais. Les fichiers créés par ZigZag utilisent l’anglais."
 
 #: src/studio/settings.rs
 msgid "Measurements"
@@ -12145,7 +12145,7 @@ msgstr "Rechercher des mises à jour à l’ouverture"
 
 #: src/studio/settings.rs
 msgid "Asks GitHub for ZigZag's latest release, when it opens and once a day. Nothing about you or your designs is sent."
-msgstr "Demande à GitHub la dernière version de ZigZag, à l’ouverture et une fois par jour. Rien sur vous ni sur vos dessins n’est envoyé."
+msgstr "Vérifie sur GitHub s’il existe une nouvelle version, à l’ouverture de ZigZag puis une fois par jour. Aucune information sur vous ou vos dessins n’est envoyée."
 
 #: src/studio/settings.rs
 msgid "Download updates so they're ready"
@@ -12307,7 +12307,7 @@ msgstr "Notifications"
 
 #: src/studio/settings.rs
 msgid "When an agent finishes while ZigZag is in the background."
-msgstr "Lorsqu'un agent termine pendant que ZigZag est en arrière-plan."
+msgstr "Quand un agent a terminé et que ZigZag est en arrière-plan."
 
 #: src/studio/settings.rs
 msgid "Prompts"
