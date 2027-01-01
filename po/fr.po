@@ -4411,7 +4411,7 @@ msgstr "Ce problème ne peut pas être corrigé automatiquement."
 
 #: src/editor/tools/fix.rs src/studio/issue_spot.rs
 msgid "Nothing Fix Issues can fix by itself."
-msgstr "Rien que « Corriger les problèmes » puisse corriger seul."
+msgstr "Aucun problème ne peut être corrigé automatiquement."
 
 #: src/editor/tools/fix.rs src/studio/issue_spot.rs
 msgid "Fixed {n} issue."
@@ -6443,7 +6443,7 @@ msgstr "Fil réaliste"
 
 #: src/studio/chrome.rs
 msgid "Only when stitches are drawn on the GPU (Settings › General)."
-msgstr "Seulement quand les points sont dessinés avec le GPU (Réglages › Général)."
+msgstr "Disponible seulement si les points sont dessinés par le GPU (Réglages › Général)."
 
 #: src/studio/chrome.rs src/studio/dock.rs
 msgid "Needle points"
@@ -6459,7 +6459,7 @@ msgstr "Zone de broderie"
 
 #: src/studio/chrome.rs
 msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
-msgstr "Là où la machine peut broder avec ce cadre et, à l’intérieur, la place à laisser pour le pied presseur."
+msgstr "Affiche la zone brodable avec ce cadre et la marge pour le pied presseur."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -6589,7 +6589,7 @@ msgstr "Point précédent"
 
 #: src/studio/chrome.rs
 msgid "A stitch back, or ten with Shift: hold to keep going (Left arrow)"
-msgstr "Un point en arrière, ou dix avec Maj : maintenir pour continuer (flèche gauche)"
+msgstr "Recule d’un point, ou de dix avec Maj : maintenir pour continuer (flèche gauche)"
 
 #: src/studio/chrome.rs
 msgid "Next Stitch"
@@ -6597,7 +6597,7 @@ msgstr "Point suivant"
 
 #: src/studio/chrome.rs
 msgid "A stitch on, or ten with Shift: hold to keep going (Right arrow)"
-msgstr "Un point en avant, ou dix avec Maj : maintenir pour continuer (flèche droite)"
+msgstr "Avance d’un point, ou de dix avec Maj : maintenir pour continuer (flèche droite)"
 
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
@@ -6617,7 +6617,7 @@ msgstr "Mise à jour des points…"
 
 #: src/studio/chrome.rs
 msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "Estimation à {spm} points/min. Planifié en {ms} ms."
+msgstr "Durée estimée à {spm} points/min. Points calculés en {ms} ms."
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -6643,7 +6643,7 @@ msgstr "Tout corriger automatiquement"
 
 #: src/studio/chrome.rs
 msgid "Make every issue's first fix, the one in blue. One undo step; a fix that doesn't help is taken back"
-msgstr "Applique la première correction de chaque problème, celle en bleu. Une seule annulation ; une correction sans effet est annulée"
+msgstr "Applique à chaque problème la correction proposée en bleu. Celles qui n’améliorent rien sont retirées. Une seule annulation suffit pour tout défaire"
 
 #: src/studio/chrome.rs
 msgid "Ignore All"
@@ -6659,7 +6659,7 @@ msgstr "Afficher les ignorés ({n})"
 
 #: src/studio/chrome.rs src/studio/dock.rs
 msgid "List the issues ignored in this design too, greyed, each with Restore"
-msgstr "Lister aussi les problèmes ignorés dans ce dessin, en gris, chacun avec Rétablir"
+msgstr "Affiche en gris les problèmes ignorés dans ce dessin, avec un bouton pour les rétablir"
 
 #: src/studio/chrome.rs
 msgid "Restore {n} Issue"
@@ -9321,7 +9321,7 @@ msgstr "Cadre plus grand"
 
 #: src/studio/issue_spot.rs
 msgid "Fill Holes"
-msgstr "Boucher les trous"
+msgstr "Combler les trous"
 
 #: src/studio/issue_spot.rs
 msgid "{n}% Bigger"
@@ -9341,7 +9341,7 @@ msgstr "Relier"
 
 #: src/studio/issue_spot.rs
 msgid "Remove Pieces"
-msgstr "Retirer les bouts"
+msgstr "Retirer les morceaux"
 
 #: src/studio/issue_spot.rs
 msgid "Shrink to Fit"
@@ -9353,7 +9353,7 @@ msgstr "Le dessin a été modifié pendant la correction de ses problèmes : les
 
 #: src/studio/issue_spot.rs
 msgid "drag or delete the picked points"
-msgstr "faites glisser ou supprimez les points choisis"
+msgstr "déplacez ou supprimez les points sélectionnés"
 
 #: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
@@ -13430,7 +13430,7 @@ msgstr "Recréer les points de cet objet à partir de sa forme et de ses réglag
 
 #: src/studio/support.rs
 msgid "Your message is on its way to ZigZag's support."
-msgstr "Votre message est en route vers l’assistance de ZigZag."
+msgstr "Votre message a été envoyé à l’assistance de ZigZag."
 
 #: src/studio/support.rs
 msgid "Thanks for writing"
@@ -13438,11 +13438,11 @@ msgstr "Merci de nous avoir écrit"
 
 #: src/studio/support.rs
 msgid "Your message is on its way."
-msgstr "Votre message est en route."
+msgstr "Votre message a été envoyé."
 
 #: src/studio/support.rs
 msgid "Your message is on its way. We'll reply by email."
-msgstr "Votre message est en route. Nous vous répondrons par e-mail."
+msgstr "Votre message a été envoyé. Nous vous répondrons par e-mail."
 
 #: src/studio/support.rs
 msgid "Contact Support"
@@ -13450,7 +13450,7 @@ msgstr "Contacter l’assistance"
 
 #: src/studio/support.rs
 msgid "A message to the people who make ZigZag. Which version you have, and on what, goes with it."
-msgstr "Un message aux personnes qui font ZigZag. Votre version, et l’appareil utilisé, sont joints."
+msgstr "Écrivez à l’équipe de ZigZag. La version du logiciel et des informations sur votre appareil seront jointes au message."
 
 #: src/studio/support.rs
 msgctxt "message"
@@ -14709,7 +14709,7 @@ msgstr "La mise à jour n’est pas signée par le développeur de ZigZag, elle 
 
 #: src/studio/update.rs src/studio/update/windows.rs
 msgid "This release doesn't have a download ZigZag can install by itself."
-msgstr "Cette version n’a pas de téléchargement que ZigZag peut installer seul."
+msgstr "ZigZag ne peut pas installer cette version automatiquement."
 
 #: src/studio/update.rs src/studio/update/windows.rs
 msgid "Couldn't copy the update into place ({error})."
@@ -14733,7 +14733,7 @@ msgstr "ZigZag n’a pas pu se rouvrir après la mise à jour. Exécutez l’anc
 
 #: src/studio/update.rs
 msgid "{why} Download it from GitHub instead."
-msgstr "{why} Téléchargez-la plutôt depuis GitHub."
+msgstr "{why} Téléchargez la mise à jour depuis GitHub."
 
 #: src/studio/update.rs
 msgid "couldn't run {program}: {error}"
@@ -14845,7 +14845,7 @@ msgstr "Le téléchargement n’est pas ZigZag {version}, il n’a donc pas ét�
 
 #: src/studio/update.rs
 msgid "The update that was ready isn't there any more."
-msgstr "La mise à jour qui était prête n’est plus là."
+msgstr "La mise à jour téléchargée est introuvable."
 
 #: src/studio/update.rs
 msgid "Couldn't put the update in place ({error}). Nothing was changed."
@@ -14901,7 +14901,7 @@ msgstr "Passer à {version}"
 
 #: src/studio/update.rs
 msgid "Downloads it and checks it's ZigZag's. Nothing changes until you relaunch."
-msgstr "La télécharge et vérifie qu’elle vient de ZigZag. Rien ne change avant la relance."
+msgstr "Télécharge et vérifie la mise à jour. Elle sera installée quand vous relancerez ZigZag."
 
 #: src/studio/update.rs
 msgid "Opens the release on GitHub in your browser"
@@ -14933,7 +14933,7 @@ msgstr "Relancer pour mettre à jour"
 
 #: src/studio/update.rs
 msgid "Puts the update in place and reopens ZigZag. Your open documents come back."
-msgstr "Met la mise à jour en place et rouvre ZigZag. Vos documents ouverts reviennent."
+msgstr "Installe la mise à jour et rouvre ZigZag avec vos documents."
 
 #: src/studio/update.rs
 msgid "Quit to Finish Updating"
@@ -14949,7 +14949,7 @@ msgstr "Échec de la mise à jour"
 
 #: src/studio/update.rs
 msgid "Says what went wrong, and tries again"
-msgstr "Dit ce qui n’a pas marché et réessaie"
+msgstr "Affiche la cause de l’échec et permet de réessayer"
 
 #: src/studio/update.rs
 msgid "Update menu"
@@ -15009,7 +15009,7 @@ msgstr "Ouvre les versions de ZigZag sur GitHub dans votre navigateur"
 
 #: src/studio/update.rs
 msgid "Puts the version you had before back in place of this one and opens it. Your open documents come back."
-msgstr "Remet la version que vous aviez avant à la place de celle-ci et l’ouvre. Vos documents ouverts reviennent."
+msgstr "Remplace la version actuelle par la précédente, puis rouvre ZigZag avec vos documents."
 
 #: src/studio/update.rs
 msgid "Looking for updates…"
@@ -15017,7 +15017,7 @@ msgstr "Recherche de mises à jour…"
 
 #: src/studio/update.rs
 msgid "Asking GitHub for ZigZag's latest release."
-msgstr "Demande à GitHub de la dernière version de ZigZag."
+msgstr "ZigZag cherche sa dernière version sur GitHub."
 
 #: src/studio/update.rs
 msgid "ZigZag is up to date"
@@ -15057,11 +15057,11 @@ msgstr "Installer et relancer"
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back."
-msgstr "Le télécharge, le vérifie, le met à la place de celui-ci et l’ouvre. Vos documents ouverts reviennent."
+msgstr "Télécharge la nouvelle version, la vérifie, l’installe et rouvre ZigZag avec vos documents."
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."
-msgstr "Le télécharge, vérifie qu’il est signé par le développeur de ZigZag, le met à la place de celui-ci et l’ouvre. Vos documents ouverts reviennent."
+msgstr "Télécharge la nouvelle version, vérifie sa signature, l’installe et rouvre ZigZag avec vos documents."
 
 #: src/studio/update.rs
 msgid "Later"
@@ -15089,7 +15089,7 @@ msgstr "Réouverture de ZigZag…"
 
 #: src/studio/update.rs
 msgid "ZigZag {version} is in place"
-msgstr "ZigZag {version} est en place"
+msgstr "ZigZag {version} est installé"
 
 #: src/studio/update.rs
 msgid "ZigZag couldn't reopen itself. Quit it and open it again to finish: your open documents come back."
@@ -15137,11 +15137,11 @@ msgstr "Rangs entre deux lignes ouvertes."
 
 #: src/studio/widgets.rs
 msgid "Contour fill: rows that follow the outline inward or go round in circles, as rings or a spiral. Good for organic shapes. (C)"
-msgstr "Remplissage contour : rangs qui suivent le contour vers l’intérieur ou tournent en cercles, en anneaux ou en spirale. Idéal pour les formes organiques. (C)"
+msgstr "Remplissage contour : des rangs qui suivent le contour vers l’intérieur, ou qui tournent en anneaux ou en spirale. Idéal pour les formes arrondies. (C)"
 
 #: src/studio/widgets.rs
 msgid "Blanket (E-stitch) edge: a line with prongs into the shape. Classic appliqué and patch edge. (B)"
-msgstr "Bord en point de feston (point E) : une ligne avec des dents vers l’intérieur de la forme. Le bord classique des appliqués et des écussons. (B)"
+msgstr "Point de feston (point E) : une ligne qui suit le bord, avec de petits traits vers l’intérieur. Souvent utilisé autour des appliqués et des écussons. (B)"
 
 #: src/studio/widgets.rs
 msgid "Blanket (E-stitch): a line with prongs to one side. (B)"
@@ -15153,19 +15153,19 @@ msgstr "Couching : de la laine posée le long de la ligne et maintenue par de pe
 
 #: src/studio/widgets.rs
 msgid "Appliqué: sews a placement line, stops for you to lay fabric, tacks it down, stops for you to trim, then covers the edge with satin."
-msgstr "Appliqué : brode une ligne de placement, s’arrête pour que vous posiez le tissu, le fixe, s’arrête pour que vous le découpiez, puis recouvre le bord de satin."
+msgstr "Appliqué : la machine brode l’emplacement du tissu, puis s’arrête : posez le tissu. Elle le coud, puis s’arrête : découpez ce qui dépasse. Elle recouvre enfin le bord de satin."
 
 #: src/studio/widgets.rs
 msgid "Manual: every point of the path is a needle point, exactly as drawn. Used for imported machine files and hand digitizing. (M)"
-msgstr "Manuel : chaque point du tracé est un point d’aiguille, exactement comme dessiné. Utilisé pour les fichiers machine importés et la numérisation à la main. (M)"
+msgstr "Manuel : l’aiguille pique exactement sur chaque point du tracé. Utilisé pour les fichiers machine importés et les points placés à la main. (M)"
 
 #: src/studio/widgets.rs
 msgid "Meander: one wandering line through the shape, quilting style. Light and soft; good on thin fabric and for large areas."
-msgstr "Méandre : une seule ligne sinueuse à travers la forme, façon matelassage. Léger et doux ; bien sur les tissus fins et pour les grandes surfaces."
+msgstr "Méandre : une seule ligne sinueuse qui remplit la forme, façon matelassage. Léger et souple, il convient aux tissus fins et aux grandes surfaces."
 
 #: src/studio/widgets.rs
 msgid "Cross-stitch: a grid of X's, like hand cross-stitch. Flat and blocky."
-msgstr "Point de croix : une grille de X, comme le point de croix à la main. Plat et pixelisé."
+msgstr "Point de croix : une grille de croix, comme à la main. Rendu plat, en petits carrés."
 
 #: src/studio/widgets.rs
 msgid "Tartan: woven stripes in several threads. Set the stripes below; each thread sews as its own color."
@@ -15173,7 +15173,7 @@ msgstr "Tartan : des bandes tissées en plusieurs fils. Réglez les bandes ci-de
 
 #: src/studio/widgets.rs
 msgid "Texture marks a solid fill. Motif repeats the drawing in running stitches."
-msgstr "Texture marque le remplissage uni. Motif répète le dessin au point droit."
+msgstr "Texture : le motif apparaît en relief dans un remplissage uni. Motif : il est répété au point droit."
 
 #: src/studio/widgets.rs
 msgid "Photo: a picture sewn by its light and dark, in one thread. Resize it or change a setting and it's sewn again."
