@@ -4577,11 +4577,11 @@ msgstr "Point converti."
 
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
-msgstr "C’est déjà un angle : faites glisser depuis lui pour sortir des poignées."
+msgstr "C’est déjà un angle : faites glisser depuis ce point pour en faire une courbe."
 
 #: src/editor/tools/path_edit.rs
 msgid "Took the handle in."
-msgstr "Poignée rentrée."
+msgstr "Poignée supprimée."
 
 #: src/editor/tools/path_edit.rs src/studio/app.rs
 msgid "This object has no points to edit."
@@ -5881,7 +5881,7 @@ msgstr[1] "{file} ouvert ({n} objets)."
 
 #: src/studio/app.rs
 msgid "Opened {file}. It was bigger than the hoop, so it's scaled to {percent}%. Undo puts it back to full size."
-msgstr "{file} ouvert. Il était plus grand que le cadre, il a donc été réduit à {percent} %. Annuler le remet à sa taille réelle."
+msgstr "{file} ouvert. Trop grand pour le cadre, il a été réduit à {percent} %. Annulez pour retrouver sa taille réelle."
 
 #: src/studio/app.rs src/studio/session.rs src/studio/trace_ui.rs
 msgid "Couldn't open {file}: {error}"
@@ -5889,7 +5889,7 @@ msgstr "Impossible d’ouvrir {file} : {error}"
 
 #: src/studio/app.rs
 msgid "Couldn't update the stitches ({error}); showing the last plan."
-msgstr "Impossible de mettre à jour les points ({error}) ; affichage du dernier plan."
+msgstr "Impossible de mettre à jour les points ({error}). Les points affichés sont les précédents."
 
 #: src/studio/app.rs
 msgid "Showing lengths in {unit}."
@@ -5917,7 +5917,7 @@ msgstr "Impossible de créer la fiche : {error}"
 
 #: src/studio/app.rs
 msgid "Made manual stitches: no longer sewn again from the picture."
-msgstr "Convertie en points manuels : elle n’est plus rebrodée à partir de l’image."
+msgstr "Conversion en points manuels terminée : les points ne seront plus recalculés à partir de l’image."
 
 #: src/studio/app.rs
 msgid "Couldn't make the photo manual stitches: {why}."
@@ -5937,7 +5937,7 @@ msgstr[1] "{n} objets sélectionnés : {kind}."
 
 #: src/studio/app.rs
 msgid "Reversed: it sews from the other end now."
-msgstr "Inversé : il se brode maintenant depuis l’autre extrémité."
+msgstr "Sens inversé : la broderie commence maintenant par l’autre extrémité."
 
 #: src/studio/app.rs
 msgid "Couldn't reverse: {error}"
@@ -5971,7 +5971,7 @@ msgstr "Impossible de grouper : {error}"
 
 #: src/studio/app.rs
 msgid "nothing selected is in a group"
-msgstr "rien de ce qui est sélectionné n’est dans un groupe"
+msgstr "aucun objet sélectionné n’est dans un groupe"
 
 #: src/studio/app.rs
 msgid "Took {n} layer out of its group."
@@ -5991,11 +5991,11 @@ msgstr[1] "{file} importé ({n} objets)."
 
 #: src/studio/app.rs
 msgid "Placed {file}. It was bigger than the hoop, so it's scaled to {percent}%. Undo puts it back to full size."
-msgstr "{file} importé. Il était plus grand que le cadre, il a donc été réduit à {percent} %. Annuler le remet à sa taille réelle."
+msgstr "{file} importé. Trop grand pour le cadre, il a été réduit à {percent} %. Annulez pour retrouver sa taille réelle."
 
 #: src/studio/app.rs
 msgid "Placed the vector artwork. Open the SVG to keep its reference images."
-msgstr "Le dessin vectoriel a été placé. Ouvrez le SVG pour conserver ses images de référence."
+msgstr "Le dessin a été importé sans ses images de référence. Pour les garder, passez par Ouvrir au lieu d’Importer."
 
 #: src/studio/app.rs
 msgid "Couldn't place {file}: {error}"
@@ -6039,11 +6039,11 @@ msgstr "Quitter ce groupe (Échap)"
 
 #: src/studio/app.rs
 msgid "Click a path's outline to add a point · Option deletes points instead"
-msgstr "Cliquez sur le contour d’un tracé pour ajouter un point · Option supprime des points à la place"
+msgstr "Cliquez sur le contour d’un tracé pour ajouter un point · Avec Option, cliquez sur un point pour le supprimer"
 
 #: src/studio/app.rs
 msgid "Click a point to delete it · Option adds points instead"
-msgstr "Cliquez sur un point pour le supprimer · Option ajoute des points à la place"
+msgstr "Cliquez sur un point pour le supprimer · Avec Option, cliquez sur le contour pour en ajouter un"
 
 #: src/studio/app.rs
 msgid "Click a shape to edit its points"
@@ -6051,7 +6051,7 @@ msgstr "Cliquez sur une forme pour modifier ses points"
 
 #: src/studio/app.rs
 msgid "Click a smooth point for a corner · drag from a point for smooth handles · drag a handle to move it alone, click its end to take it in · drag a curve to bend it"
-msgstr "Cliquez sur un point lisse pour un angle · faites glisser depuis un point pour des poignées lisses · faites glisser une poignée pour la déplacer seule, cliquez sur son extrémité pour la rentrer · faites glisser une courbe pour la plier"
+msgstr "Cliquez sur un point lisse pour en faire un angle · Faites glisser depuis un angle pour en faire une courbe · Faites glisser une poignée pour la déplacer seule, cliquez sur son extrémité pour la supprimer · Faites glisser une courbe pour la déformer"
 
 #: src/studio/app.rs
 msgid "Lettering is edited with its text settings, not point by point."
@@ -10352,7 +10352,7 @@ msgstr "Réglages machine…"
 
 #: src/studio/machines.rs src/studio/wlan.rs
 msgid "Your machines: add one, change one, or take one off"
-msgstr "Vos machines : ajoutez-en une, modifiez-en une, ou retirez-en une"
+msgstr "Vos machines : en ajouter, en modifier ou en retirer"
 
 #: src/studio/machines.rs
 msgid "My Machines"
@@ -10408,7 +10408,7 @@ msgstr "Impossible de démarrer sur le port {port} : {error}"
 
 #: src/studio/mcp_chip.rs
 msgid "Another copy of the studio may be using the port. Quit it, or start this one with --mcp-port and another number."
-msgstr "Une autre copie du studio utilise peut-être le port. Quittez-la, ou lancez celle-ci avec --mcp-port et un autre numéro."
+msgstr "ZigZag est peut-être déjà ouvert et utilise ce port. Quittez l’autre fenêtre, ou relancez celle-ci avec --mcp-port et un autre numéro."
 
 #: src/studio/mcp_chip.rs
 msgid "The MCP server is off."
@@ -10416,11 +10416,11 @@ msgstr "Le serveur MCP est désactivé."
 
 #: src/studio/mcp_chip.rs
 msgid "The studio was started with --no-mcp. Start it without that to let agents work on the canvas."
-msgstr "Le studio a été lancé avec --no-mcp. Lancez-le sans cette option pour permettre aux agents de travailler sur le plan de travail."
+msgstr "ZigZag a été lancé avec --no-mcp. Relancez-le sans cette option pour que les agents puissent modifier vos dessins."
 
 #: src/studio/mcp_chip.rs
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
-msgstr "Les agents peuvent encore travailler sans interface, sur un document que personne ne voit : zigzag-studio --mcp-stdio."
+msgstr "Les agents peuvent quand même travailler sans fenêtre, sur un document qui ne s’affiche pas : zigzag-studio --mcp-stdio."
 
 #: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
@@ -10428,7 +10428,7 @@ msgstr "Adresse"
 
 #: src/studio/mcp_chip.rs
 msgid "Streamable HTTP, on this Mac only. Agents edit the tab in front; every call is one undo step."
-msgstr "HTTP streamable, sur ce Mac uniquement. Les agents modifient l’onglet au premier plan ; chaque appel est une étape d’annulation."
+msgstr "HTTP streamable, sur ce Mac uniquement. Les agents modifient l’onglet affiché ; chaque action peut être annulée séparément."
 
 #: src/studio/mcp_chip.rs
 msgid "Claude Desktop and other stdio clients"
@@ -10444,7 +10444,7 @@ msgstr "dernier contact {ago}"
 
 #: src/studio/mcp_chip.rs
 msgid "No agent has connected since the studio opened."
-msgstr "Aucun agent ne s’est connecté depuis l’ouverture du studio."
+msgstr "Aucun agent ne s’est connecté depuis l’ouverture de ZigZag."
 
 #: src/studio/mcp_chip.rs
 msgid "Connected (initialize) {ago}. Protocol {protocol}."
@@ -10476,7 +10476,7 @@ msgstr "{ms} ms"
 
 #: src/studio/mcp_chip.rs
 msgid "Every tool call agents have made: when, which tool, what it was asked and what it answered. Kept on this computer."
-msgstr "Chaque appel d’outil effectué par les agents : quand, quel outil, ce qui lui a été demandé et ce qu’il a répondu. Conservé sur cet ordinateur."
+msgstr "Liste tout ce que les agents ont fait : l’heure, l’outil utilisé, la demande et la réponse. Ce journal reste sur cet ordinateur."
 
 #: src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Nothing has been logged yet."
@@ -10484,7 +10484,7 @@ msgstr "Rien n’a encore été enregistré."
 
 #: src/studio/mcp_chip.rs
 msgid "The log is turned off, in Settings › Agent."
-msgstr "Le journal est désactivé, dans Réglages › Agent."
+msgstr "Le journal est désactivé. Pour l’activer, allez dans Réglages › Agent."
 
 #: src/studio/mcp_chip.rs
 msgid "Tools ({n})"
@@ -15345,7 +15345,7 @@ msgstr "À jour"
 
 #: src/studio/wlan/connect/firmware.rs
 msgid "The stick restarted with its previous firmware."
-msgstr "La clé a redémarré avec son ancien micrologiciel."
+msgstr "La clé a redémarré avec son ancien firmware."
 
 #: src/studio/wlan/connect/firmware.rs
 msgid "The stick did not confirm the update in time."
@@ -15385,7 +15385,7 @@ msgstr "Aucune clé n’a répondu à l’adresse {address}"
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "Check the address on the stick's screen."
-msgstr "Vérifiez l’adresse sur son écran."
+msgstr "Vérifiez l’adresse affichée sur l’écran de la clé."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "Found a stick, but couldn't connect"
@@ -15393,7 +15393,7 @@ msgstr "Clé trouvée, mais connexion impossible"
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "A VPN or firewall may be in the way."
-msgstr "Un VPN ou un pare-feu la bloque peut-être."
+msgstr "Un VPN ou un pare-feu bloque peut-être la connexion."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "No stick found yet"
@@ -15409,7 +15409,7 @@ msgstr "{name} a besoin d’un nouveau code"
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "Hold BOOT for two seconds, then enter the new digits."
-msgstr "Maintenez BOOT enfoncé deux secondes, puis saisissez les nouveaux chiffres."
+msgstr "Maintenez le bouton BOOT de la clé enfoncé deux secondes, puis saisissez les nouveaux chiffres."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -15473,7 +15473,7 @@ msgstr "Aide à la configuration"
 
 #: src/studio/wlan/connect/setup.rs
 msgid "Plug in the stick and join ZigZag-Setup on your phone. If setup doesn’t open, visit 192.168.4.1 on your phone."
-msgstr "Branchez la clé et rejoignez ZigZag-Setup sur votre téléphone. Si la configuration ne s’ouvre pas, accédez à 192.168.4.1 sur le téléphone."
+msgstr "Branchez la clé, puis connectez votre téléphone au réseau Wi-Fi ZigZag-Setup. Si la page de configuration ne s’ouvre pas, allez à l’adresse 192.168.4.1 sur le téléphone."
 
 #: src/studio/wlan/connect/setup.rs
 msgid "Is the stick already on Wi-Fi? Continue to the next step."
@@ -15533,7 +15533,7 @@ msgstr "Écran face à vous et connecteur USB vers le bas, maintenez BOOT, le bo
 
 #: src/studio/wlan/connect/setup.rs
 msgid "With the screen facing you and the USB plug pointing down, hold BOOT, the button on the left, for two seconds and let go. Then enter the eight digits it shows. It's added to your account too, to send from anywhere."
-msgstr "Écran face à vous et connecteur USB vers le bas, maintenez BOOT, le bouton de gauche, enfoncé pendant deux secondes, puis relâchez-le. Saisissez ensuite les huit chiffres affichés par la clé. Elle est aussi ajoutée à votre compte, pour envoyer de n’importe où."
+msgstr "Écran face à vous et connecteur USB vers le bas, maintenez BOOT, le bouton de gauche, enfoncé pendant deux secondes, puis relâchez-le. Saisissez ensuite les huit chiffres affichés par la clé. La clé sera ajoutée à votre compte, pour lui envoyer des dessins de n’importe où."
 
 #: src/studio/wlan/connect/setup.rs
 msgid "Pair device"
@@ -15557,7 +15557,7 @@ msgstr "En ligne"
 
 #: src/studio/wlan/connect/setup.rs
 msgid "Paired"
-msgstr "Associé"
+msgstr "Associée"
 
 #: src/studio/wlan/connect/setup.rs
 msgid "Change machine…"
@@ -15621,7 +15621,7 @@ msgstr "Réponse inattendue de ZigZag Connect."
 
 #: src/studio/wlan/connect.rs
 msgid "Sign in to pair with this code, or use the eight digits the stick shows."
-msgstr "Connectez-vous pour associer avec ce code, ou utilisez les huit chiffres affichés par la clé."
+msgstr "Pour associer la clé avec ce code, connectez-vous à votre compte. Sinon, saisissez les huit chiffres affichés par la clé."
 
 #: src/studio/wlan/connect.rs
 msgid "What is ZigZag Connect?"
@@ -15693,7 +15693,7 @@ msgstr "Non liée"
 
 #: src/studio/wlan/connect.rs
 msgid "Reachable through your account when it isn't on this network"
-msgstr "Accessible via votre compte quand elle n'est pas sur ce réseau"
+msgstr "Accessible par votre compte, même quand elle n’est pas sur ce réseau"
 
 #: src/studio/wlan/connect.rs
 msgid "Reachable on this network only"
@@ -15717,11 +15717,11 @@ msgstr "Instructions"
 
 #: src/studio/wlan.rs
 msgid "Pick the drive to send to first."
-msgstr "Choisissez d’abord le disque vers lequel envoyer."
+msgstr "Choisissez le disque de destination avant d’envoyer le dessin."
 
 #: src/studio/wlan.rs
 msgid "Pick the machine to send to first."
-msgstr "Choisissez d’abord la machine vers laquelle envoyer."
+msgstr "Choisissez la machine de destination avant d’envoyer le dessin."
 
 #: src/studio/wlan.rs
 msgid "This machine's file isn't known: set it in Settings › Machines."
@@ -15821,7 +15821,7 @@ msgstr "Toujours introuvable ? Dans ZigZag, ouvrez Réglages › Machines, puis 
 
 #: src/studio/wlan.rs
 msgid "Plug the machine into this computer with its USB cable (the machine's port for a computer), and turn it on: it shows up as a drive."
-msgstr "Branchez la machine à cet ordinateur avec son câble USB (le port de la machine prévu pour un ordinateur), et allumez-la : elle apparaît comme un disque."
+msgstr "Branchez la machine avec son câble USB, sur son port prévu pour un ordinateur, puis allumez-la. Elle apparaît comme un disque."
 
 #: src/studio/wlan.rs
 msgid "For a USB stick, use File › Export instead."
@@ -15873,7 +15873,7 @@ msgstr "Ajouter la machine"
 
 #: src/studio/wlan.rs
 msgid "Asking {host}…"
-msgstr "Interrogation de {host}…"
+msgstr "Interrogation de l’adresse {host}…"
 
 #: src/studio/wlan.rs
 msgid "A machine not found by itself, added by the address it shows in its Settings, under Wireless LAN › Others."
@@ -15897,7 +15897,7 @@ msgstr "{host} · sur ce réseau"
 
 #: src/studio/wlan.rs
 msgid "Take it off the list, whether or not it's found"
-msgstr "La retirer de la liste, qu’elle soit trouvée ou non"
+msgstr "Retire la machine de la liste, même si elle est connectée"
 
 #: src/studio/wlan.rs
 msgid "Remove {name}"
@@ -15915,11 +15915,11 @@ msgstr "Envoyé à {machine}"
 
 #: src/studio/wlan.rs
 msgid "On the machine (by its USB cable) as {file}"
-msgstr "Sur la machine (par son câble USB) sous le nom {file}"
+msgstr "Envoyé par câble USB, sous le nom {file}"
 
 #: src/studio/wlan.rs
 msgid "In its Wi-Fi pocket as {file}, sent as {sent}"
-msgstr "Dans sa poche Wi-Fi sous le nom {file}, envoyé en {sent}"
+msgstr "{sent} envoyé en Wi-Fi, sous le nom {file}"
 
 #: src/studio/wlan.rs
 msgid "On the machine, open the designs from the computer and pick it."
@@ -15927,7 +15927,7 @@ msgstr "Sur la machine, ouvrez les dessins de l’ordinateur et choisissez-le."
 
 #: src/studio/wlan.rs
 msgid "Thread the first color, hoop, and sew."
-msgstr "Enfilez la première couleur, mettez le tissu au cadre, et brodez."
+msgstr "Enfilez la première couleur, placez le tissu dans le cadre et lancez la broderie."
 
 #: src/studio/wlan.rs
 msgid "Eject before unplugging the cable."
@@ -15943,7 +15943,7 @@ msgstr "Sur la machine : touche poche › poche Wi-Fi › le dessin › Régler.
 
 #: src/studio/wlan.rs
 msgid "The Wi-Fi pocket empties when the machine sleeps or turns off: save the design to its memory to keep it."
-msgstr "La poche Wi-Fi se vide quand la machine se met en veille ou s’éteint : enregistrez le dessin dans sa mémoire pour le garder."
+msgstr "Les dessins reçus en Wi-Fi s’effacent quand la machine s’éteint ou se met en veille. Pour garder le dessin, enregistrez-le dans la mémoire de la machine."
 
 #: src/studio/wlan.rs
 msgid "Ejected: you can unplug the cable."
