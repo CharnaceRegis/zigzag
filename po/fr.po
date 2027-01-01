@@ -2589,7 +2589,7 @@ msgstr "Écart le plus étroit"
 
 #: src/limits.rs
 msgid "Holes and gaps in a fill narrower than this close up when sewn."
-msgstr "Les trous et écarts d’un remplissage plus étroits que cela se referment à la broderie."
+msgstr "Dans un remplissage, les trous et les écarts plus étroits que cette limite se comblent à la broderie."
 
 #: src/limits.rs
 msgid "Longest jump"
@@ -7566,11 +7566,11 @@ msgstr "Convertir les fils…"
 
 #: src/studio/dock.rs
 msgid "Every thread in the design to its nearest in another maker's chart, each swap shown first"
-msgstr "Chaque fil du motif vers le plus proche dans le nuancier d'une autre marque, chaque échange montré avant"
+msgstr "Remplace chaque fil du dessin par le plus proche dans le nuancier d’une autre marque, en montrant d’abord chaque changement"
 
 #: src/studio/dock.rs
 msgid "New threads for the design, one by one or from a preset"
-msgstr "De nouveaux fils pour le motif, un par un ou depuis un préréglage"
+msgstr "Choisir de nouveaux fils pour le dessin, un par un ou depuis un préréglage"
 
 #: src/studio/dock.rs
 msgid "Restore Original Colors"
@@ -7970,7 +7970,7 @@ msgstr "Ajuster la limite"
 
 #: src/studio/dock.rs
 msgid "{name}: {value}. Change where the checks draw the line, in Settings › Checks"
-msgstr "{name} : {value}. Changer où les vérifications fixent la limite, dans Réglages › Vérifications"
+msgstr "{name} : {value}. Modifier cette limite dans Réglages › Vérifications"
 
 #: src/studio/dock.rs
 msgid "About Issue"
@@ -8178,7 +8178,7 @@ msgstr "Densité"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
-msgstr "Distance entre les zigzags (ajustée automatiquement selon la largeur, sauf si définie)"
+msgstr "Distance entre les zigzags (ajustée automatiquement selon la largeur, sauf si vous la réglez)"
 
 #: src/studio/dock.rs
 msgid "Extra width per side; satins pull in narrower than drawn"
@@ -8780,7 +8780,7 @@ msgstr "Les rangs contournent les angles rentrants en courbe, comme en haut d’
 
 #: src/studio/dock.rs
 msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "Les rangs gardent les angles rentrants vifs. Une spirale peut s’y diviser, un cœur en deux."
+msgstr "Les rangs gardent les angles rentrants bien nets. La forme peut s’y séparer : un cœur, par exemple, en deux moitiés."
 
 #: src/studio/dock.rs
 msgid "Holes"
@@ -8887,7 +8887,7 @@ msgstr "Rangs droits à l’angle de remplissage, sans ligne"
 
 #: src/studio/dock.rs
 msgid "Lay the line down the middle of the shape: its rows run the way the shape does, round its bends"
-msgstr "Pose la ligne au milieu de la forme : ses rangs vont comme la forme, jusque dans ses courbes"
+msgstr "Place la ligne au milieu de la forme : les rangs suivent la forme, y compris dans ses courbes"
 
 #: src/studio/dock.rs
 msgid "Rows in arcs: the line laid as an arc of a circle from side to side"
@@ -9221,7 +9221,7 @@ msgstr "Téléchargement de la police {font}…"
 
 #: src/studio/fonts.rs
 msgid "{font} has no {list}: it's left blank, or as the font's empty box."
-msgstr "{font} n’a pas de {list} : laissé vide, ou affiché avec la case vide de la police."
+msgstr "Il manque {list} dans la police {font} : l’emplacement reste vide ou affiche un carré."
 
 #: src/studio/fonts.rs
 msgid "{font} isn't on this computer"
@@ -9859,11 +9859,11 @@ msgstr "Plage"
 
 #: src/studio/lettering.rs
 msgid "Where along the path the text's room starts"
-msgstr "Où commence la place du texte le long du tracé"
+msgstr "Position sur le tracé où le texte peut commencer"
 
 #: src/studio/lettering.rs
 msgid "Where along the path the text's room ends: letters that don't fit aren't sewn"
-msgstr "Où finit la place du texte le long du tracé : les lettres qui ne tiennent pas ne sont pas brodées"
+msgstr "Position sur le tracé où le texte doit s’arrêter : les lettres qui dépassent ne sont pas brodées"
 
 #: src/studio/lettering.rs
 msgid "Where along the path the text starts"
@@ -10124,11 +10124,11 @@ msgstr "Ce dessin a été modifié sur un autre ordinateur"
 
 #: src/studio/library.rs
 msgid "It was saved somewhere else since this computer had it, and the copy here has changes of its own. Keep yours to put it in the cloud over theirs (theirs stays among its earlier versions on zigzag.diy), or open theirs (yours is kept beside it, as a copy)."
-msgstr "Il a été enregistré ailleurs depuis que cet ordinateur l’avait, et la copie ici a ses propres modifications. Gardez le vôtre pour le mettre dans le cloud à la place de l’autre (l’autre reste parmi ses versions précédentes sur zigzag.diy), ou ouvrez l’autre (le vôtre est conservé à côté, en copie)."
+msgstr "Ce dessin a été modifié sur cet ordinateur et sur un autre. « Garder le mien » met votre version dans le cloud ; l’autre reste dans les versions précédentes sur zigzag.diy. « Ouvrir l’autre » ouvre la version du cloud ; la vôtre est conservée en copie."
 
 #: src/studio/library.rs
 msgid "Since you opened it here, it was saved somewhere else. Keep yours to put it in the cloud over theirs (theirs stays among its earlier versions on zigzag.diy), or open theirs (yours is kept beside it, as a copy)."
-msgstr "Depuis que vous l’avez ouvert ici, il a été enregistré ailleurs. Gardez le vôtre pour le mettre dans le cloud à la place de l’autre (l’autre reste parmi ses versions précédentes sur zigzag.diy), ou ouvrez l’autre (le vôtre est conservé à côté, en copie)."
+msgstr "Ce dessin a été enregistré ailleurs depuis que vous l’avez ouvert. « Garder le mien » met votre version dans le cloud ; l’autre reste dans les versions précédentes sur zigzag.diy. « Ouvrir l’autre » ouvre la version du cloud ; la vôtre est conservée en copie."
 
 #: src/studio/library.rs
 msgid "Keep Mine"
@@ -10340,7 +10340,7 @@ msgstr "Ce dessin a été préparé pour une machine que cet ordinateur ne conna
 
 #: src/studio/machines.rs
 msgid "The machine you're making designs for: its hoops, the file it reads and what it asks of the stitches. Every design open is set up for it."
-msgstr "La machine pour laquelle vous créez des dessins : ses cadres, le fichier qu’elle lit et ce qu’elle demande aux points. Chaque dessin ouvert est préparé pour elle."
+msgstr "La machine pour laquelle vous créez vos dessins : elle détermine les cadres, le type de fichier et les limites des points. Tous les dessins ouverts sont réglés pour elle."
 
 #: src/studio/machines.rs
 msgid "Any machine"
@@ -10998,7 +10998,7 @@ msgstr "Exporter des noms"
 
 #: src/studio/personalise.rs
 msgid "One machine file for each name, set in the design's text in its font, size and stitches. Paste the names, one a line, or open a CSV (an Etsy orders export works: its personalisation column is used)."
-msgstr "Un fichier machine pour chaque nom, posé dans le texte du motif avec sa police, sa taille et ses points. Collez les noms, un par ligne, ou ouvrez un CSV (un export de commandes Etsy convient : sa colonne de personnalisation est utilisée)."
+msgstr "Crée un fichier machine par nom. Chaque nom remplace le texte du dessin et garde sa police, sa taille et ses points. Collez les noms, un par ligne, ou ouvrez un fichier CSV (un export de commandes Etsy convient : ZigZag y lit la colonne de personnalisation)."
 
 #: src/studio/personalise.rs
 msgid "Names"
@@ -13156,7 +13156,7 @@ msgstr "Chaque calque reste un calque."
 
 #: src/studio/simplify.rs
 msgid "Layers in one thread that touch and are sewn the same way (fill with fill, satin with satin) become one shape. A satin on a fill stays."
-msgstr "Les calques d’un même fil qui se touchent et sont brodés de la même façon (remplissage avec remplissage, satin avec satin) deviennent une seule forme. Un satin sur un remplissage reste."
+msgstr "Les calques d’un même fil qui se touchent et sont brodés de la même façon (remplissage avec remplissage, satin avec satin) deviennent une seule forme. Un satin posé sur un remplissage reste à part."
 
 #: src/studio/simplify.rs
 msgid "Layers in one thread that touch become one shape, whatever they're sewn as: the fewest stitches, and detail in the same thread goes."
@@ -14051,7 +14051,7 @@ msgstr "Scinder"
 
 #: src/studio/teach.rs
 msgid "Split the canvas: the teacher shows each step on a copy of your design, and your own stays yours to try it on"
-msgstr "Scinder la vue : le professeur montre chaque étape sur une copie de votre dessin, et le vôtre reste à vous pour l’essayer"
+msgstr "Scinder la vue : le professeur montre chaque étape sur une copie de votre dessin, et vous vous exercez sur le vôtre"
 
 #: src/studio/teach.rs
 msgid "Sent: the teacher reads it when it's done with what it's doing."
@@ -14387,7 +14387,7 @@ msgstr "Ordonner pour broder"
 
 #: src/studio/trace_ui/controls.rs
 msgid "Areas first, then outlines, then the border, each thread in one go and its pieces one object: fewer thread changes and trims. Off: every traced piece its own object, in the order traced: the most detail, and more changes and trims."
-msgstr "D'abord les surfaces, puis les contours, puis la bordure ; chaque fil en une fois et ses morceaux en un objet : moins de changements de fil et de coupes. Désactivé : chaque morceau tracé est un objet à part, dans l'ordre du tracé : le plus de détails, avec plus de changements et de coupes."
+msgstr "D’abord les surfaces, puis les contours, puis la bordure. Chaque fil est brodé en une fois et ses morceaux forment un seul objet : moins de changements de fil et de coupes. Si la case est décochée, chaque morceau tracé est un objet à part, dans l’ordre du tracé, avec plus de détails mais aussi plus de changements et de coupes."
 
 #: src/studio/trace_ui/controls.rs
 msgid "No separate background found. The whole picture is kept."
@@ -14515,7 +14515,7 @@ msgstr "Flou"
 
 #: src/studio/trace_ui/lines.rs
 msgid "How much the picture is blurred first: less finds finer lines. (Pixels in a picture 600 pixels across.)"
-msgstr "À quel point l'image est d'abord floutée : moins trouve des lignes plus fines. (Pixels dans une image de 600 pixels de large.)"
+msgstr "Flou appliqué à l’image avant de chercher les lignes : une valeur basse trouve des lignes plus fines. (En pixels, pour une image de 600 pixels de côté.)"
 
 #: src/studio/trace_ui/lines.rs
 msgid "Blur ratio"
@@ -14523,19 +14523,19 @@ msgstr "Rapport de flou"
 
 #: src/studio/trace_ui/lines.rs
 msgid "How many times as much the second blur is: more makes wider lines."
-msgstr "Combien de fois plus fort est le second flou : plus donne des lignes plus larges."
+msgstr "Force du second flou par rapport au premier : une valeur haute donne des lignes plus larges."
 
 #: src/studio/trace_ui/lines.rs
 msgid "How much darker an edge's side must be to be drawn: less draws fainter edges."
-msgstr "À quel point le côté d'un bord doit être plus sombre pour être dessiné : moins dessine des bords plus faibles."
+msgstr "Différence entre clair et sombre nécessaire pour dessiner un bord : une valeur basse dessine aussi les bords peu marqués."
 
 #: src/studio/trace_ui/lines.rs
 msgid "How dark a part must come out to be drawn: less fills in more."
-msgstr "À quel point une partie doit être sombre pour être dessinée : moins remplit davantage."
+msgstr "Niveau de noir nécessaire pour dessiner une zone : une valeur basse remplit davantage de zones."
 
 #: src/studio/trace_ui/lines.rs
 msgid "How strong an edge must be to start a line: less draws fainter edges."
-msgstr "À quel point un bord doit être fort pour commencer une ligne : moins dessine des bords plus faibles."
+msgstr "Contraste nécessaire pour qu’un bord commence une ligne : une valeur basse dessine aussi les bords peu marqués."
 
 #: src/studio/trace_ui/lines.rs
 msgid "Sharpness"
@@ -14543,7 +14543,7 @@ msgstr "Netteté"
 
 #: src/studio/trace_ui/lines.rs
 msgid "How much the edges are sharpened: more makes bolder lines."
-msgstr "À quel point les bords sont accentués : plus donne des lignes plus marquées."
+msgstr "Accentuation des bords : une valeur haute donne des lignes plus marquées."
 
 #: src/studio/trace_ui/lines.rs
 msgid "Weak edges"
@@ -14551,7 +14551,7 @@ msgstr "Bords faibles"
 
 #: src/studio/trace_ui/lines.rs
 msgid "How strong, as a share of Threshold, an edge must be to carry on a line: less joins up more."
-msgstr "À quel point un bord doit être fort, en part du Seuil, pour prolonger une ligne : moins en relie davantage."
+msgstr "Contraste nécessaire pour qu’un bord prolonge une ligne, en pourcentage du Seuil : une valeur basse relie plus de bords."
 
 #: src/studio/trace_ui/lines.rs
 msgid "Sketch - (DoG)"
@@ -14753,15 +14753,15 @@ msgstr "La réponse de GitHub sur la dernière version est illisible."
 
 #: src/studio/update.rs
 msgid "The latest release on GitHub isn't one ZigZag can update to."
-msgstr "La dernière version sur GitHub n’en est pas une vers laquelle ZigZag peut se mettre à jour."
+msgstr "ZigZag ne peut pas se mettre à jour vers la dernière version publiée sur GitHub."
 
 #: src/studio/update.rs
 msgid "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed."
-msgstr "La mise à jour n’a pas réussi son propre contrôle sur cet ordinateur, elle n’a donc pas été installée ({error}). Rien n’a été modifié."
+msgstr "La mise à jour n’a pas été installée, car elle a échoué au test de démarrage sur cet ordinateur ({error}). Rien n’a été modifié."
 
 #: src/studio/update.rs
 msgid "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed."
-msgstr "La mise à jour n’a pas réussi son propre contrôle sur ce Mac, elle n’a donc pas été installée ({error}). Rien n’a été modifié."
+msgstr "La mise à jour n’a pas été installée, car elle a échoué au test de démarrage sur ce Mac ({error}). Rien n’a été modifié."
 
 #: src/studio/update.rs
 msgid "This release needs macOS {need} or later, and this Mac has {have}, so it wasn't installed. Nothing was changed."
@@ -14785,7 +14785,7 @@ msgstr "La version conservée sur ce Mac n’a pas pu être vérifiée, elle n�
 
 #: src/studio/update.rs
 msgid "ZigZag couldn't move itself aside ({error}), so it can't replace itself."
-msgstr "ZigZag n’a pas pu se mettre de côté ({error}), il ne peut donc pas se remplacer."
+msgstr "ZigZag n’a pas pu déplacer sa version actuelle ({error}), il ne peut donc pas la remplacer."
 
 #: src/studio/update.rs
 msgid "Couldn't put the earlier version in place ({error}). Nothing was changed."
@@ -14877,7 +14877,7 @@ msgstr "La mise à jour est installée, mais ZigZag n’a pas pu se rouvrir ({er
 
 #: src/studio/update.rs
 msgid "So ZigZag {version} was put back, and nothing of yours was changed. The update won't be offered again by itself; {menu} › Check for Updates still has it."
-msgstr "ZigZag {version} a donc été remis en place, et rien de ce qui est à vous n’a été modifié. La mise à jour ne sera plus proposée d’elle-même ; elle reste disponible dans {menu} › Rechercher des mises à jour."
+msgstr "ZigZag {version} a donc été remis en place, et aucun de vos fichiers n’a été modifié. La mise à jour ne sera plus proposée automatiquement ; elle reste disponible dans {menu} › Rechercher des mises à jour."
 
 #: src/studio/update.rs
 msgid "This copy of ZigZag was built from source, so it doesn't look for updates. Build it again from newer source, or download ZigZag's own release."
