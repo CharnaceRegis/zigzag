@@ -1165,11 +1165,11 @@ msgstr "Appuyez sur le bouton Accepter de la machine."
 
 #: src/machine/protocol.rs
 msgid "Thread wiper"
-msgstr "Coupe-fil"
+msgstr "Tire-fil"
 
 #: src/machine/protocol.rs
 msgid "The thread wiper reported a problem."
-msgstr "Le coupe-fil a signalé un problème."
+msgstr "Le tire-fil a signalé un problème."
 
 #: src/machine/protocol.rs
 msgid "Wrong frame"
@@ -5583,7 +5583,7 @@ msgstr "Joindre une image (ou en déposer une n’importe où sur ce panneau, ou
 
 #: src/studio/agent.rs
 msgid "Teaching mode shows each step in this design. Ask to practice on a copy to keep the original unchanged."
-msgstr "Le mode apprentissage montre chaque étape sur ce motif. Demandez à vous exercer sur une copie pour préserver l’original."
+msgstr "Le mode apprentissage montre chaque étape sur ce dessin. Demandez à vous exercer sur une copie pour préserver l’original."
 
 #: src/studio/agent.rs
 msgid "Annotate: click the canvas to pin a comment for the agent, or drag a box round an area (N)"
@@ -5595,7 +5595,7 @@ msgstr "Image"
 
 #: src/studio/agent.rs
 msgid "Teaching mode is on. Lesson steps edit this design. Ask to practice on a copy to keep the original unchanged."
-msgstr "Le mode apprentissage est activé. Les étapes de la leçon modifient ce motif. Demandez à vous exercer sur une copie pour préserver l’original."
+msgstr "Le mode apprentissage est activé. Les étapes de la leçon modifient ce dessin. Demandez à vous exercer sur une copie pour préserver l’original."
 
 #: src/studio/agent.rs
 msgid "Teaching mode is off."
@@ -5619,7 +5619,7 @@ msgstr "est désactivé (dans les Réglages, ou lancé avec --no-mcp)"
 
 #: src/studio/agent.rs
 msgid "The teacher answers from here. Lesson steps edit this design unless you use Split to practice on a copy."
-msgstr "À partir d’ici, c’est le professeur qui répond. Les étapes de la leçon modifient ce motif, sauf si vous utilisez « Scinder » pour vous exercer sur une copie."
+msgstr "À partir d’ici, c’est le professeur qui répond. Les étapes de la leçon modifient ce dessin, sauf si vous utilisez « Scinder » pour vous exercer sur une copie."
 
 #: src/studio/agent.rs
 msgid "The work agent answers from here."
@@ -6099,7 +6099,7 @@ msgstr "{agent} travaille ici, depuis la discussion dans « {document} »."
 
 #: src/studio/app.rs
 msgid "This artwork is still linked to its picture. Convert it to stitches to select and edit each part."
-msgstr "Ce motif est encore lié à son image. Convertissez-le en points pour sélectionner et modifier chaque partie."
+msgstr "Ce dessin est encore lié à son image. Convertissez-le en points pour sélectionner et modifier chaque partie."
 
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
@@ -6197,7 +6197,7 @@ msgstr "Actualiser"
 
 #: src/studio/browse.rs
 msgid "Designs you open or save show here."
-msgstr "Les motifs que vous ouvrez ou enregistrez s’affichent ici."
+msgstr "Les dessins que vous ouvrez ou enregistrez s’affichent ici."
 
 #: src/studio/browse.rs src/studio/library.rs src/studio/wlan/connect/files.rs
 msgid "{n} selected"
@@ -6717,7 +6717,7 @@ msgstr "Tissu de l’aperçu"
 
 #: src/studio/cloth_view.rs
 msgid "The fabric to preview on, in that color (saved with the design; doesn't change the stitches)"
-msgstr "Le tissu de l’aperçu, dans cette couleur (enregistré avec le motif ; ne change pas les points)"
+msgstr "Le tissu de l’aperçu, dans cette couleur (enregistré avec le dessin ; ne change pas les points)"
 
 #: src/studio/color_stops.rs
 msgid "Color stops"
@@ -6818,7 +6818,7 @@ msgstr "Chaque lettre est une forme à part"
 
 #: src/studio/convert_review.rs
 msgid "Rows of stitches"
-msgstr "Rangées de points"
+msgstr "Rangs de points"
 
 #: src/studio/convert_review.rs
 msgid "Stitches swing from side to side"
@@ -8278,7 +8278,7 @@ msgstr "Les dents pointent vers l’extérieur de la forme"
 
 #: src/studio/dock.rs
 msgid "Run passes"
-msgstr "Passes ligne"
+msgstr "Passages ligne"
 
 #: src/studio/dock.rs
 msgid "How many times each stitch is sewn before the next, the Vs' too"
@@ -8290,7 +8290,7 @@ msgstr "Combien de fois chaque point le long de la ligne est cousu avant le suiv
 
 #: src/studio/dock.rs
 msgid "Stroke passes"
-msgstr "Passes dents"
+msgstr "Passages dents"
 
 #: src/studio/dock.rs
 msgid "How many times each prong is sewn, in and back"
@@ -8310,7 +8310,7 @@ msgstr "Fixe une ligne de fil autour du contour de la forme"
 
 #: src/studio/dock.rs
 msgid "Fills the shape with rows of yarn"
-msgstr "Remplit la forme de rangées de fil"
+msgstr "Remplit la forme de rangs de fil"
 
 #: src/studio/dock.rs
 msgid "Spiral"
@@ -8322,7 +8322,7 @@ msgstr "Le fil tourne en rond en suivant le contour"
 
 #: src/studio/dock.rs
 msgid "The yarn goes back and forth in straight rows"
-msgstr "Le fil va et vient en rangées droites"
+msgstr "Le fil va et vient en rangs droits"
 
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
@@ -8338,7 +8338,7 @@ msgstr "Commence au centre et s’enroule vers l’extérieur"
 
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
-msgstr "Le coin où commence la première rangée, selon l’angle des rangées"
+msgstr "Le coin où commence le premier rang, selon l’angle des rangs"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -8374,7 +8374,7 @@ msgstr "Finit au centre, après avoir tourné vers l’intérieur"
 
 #: src/studio/dock.rs
 msgid "Ends at the far side of the shape from the first row"
-msgstr "Finit du côté opposé à la première rangée"
+msgstr "Finit du côté opposé au premier rang"
 
 #: src/studio/dock.rs
 msgid "Opposite"
@@ -8386,7 +8386,7 @@ msgstr "Au départ"
 
 #: src/studio/dock.rs
 msgid "Ends beside where it began, by sewing some rows on the way in and the rest on the way back"
-msgstr "Finit à côté du départ : certaines rangées à l’aller, les autres au retour"
+msgstr "Finit à côté du départ : certains rangs à l’aller, les autres au retour"
 
 #: src/studio/dock.rs
 msgid "Distance between the triangles that hold the yarn down"
@@ -8426,7 +8426,7 @@ msgstr "Largeur du satin de recouvrement"
 
 #: src/studio/dock.rs
 msgid "Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"
-msgstr "Où le recouvrement se place sur le bord coupé : sous 50 plus à l'extérieur, au-dessus de 50 plus à l'intérieur. Il couvre toujours le bord franc et le bâti"
+msgstr "Où le recouvrement se place sur le bord coupé : sous 50 plus à l’extérieur, au-dessus de 50 plus à l’intérieur. Il couvre toujours le bord franc et la fixation"
 
 #: src/studio/dock.rs
 msgid "Under the cover"
@@ -8470,7 +8470,7 @@ msgstr "À quelle distance la ligne sinueuse s’approche d’elle-même"
 
 #: src/studio/dock.rs
 msgid "Rows"
-msgstr "Rangées"
+msgstr "Rangs"
 
 #: src/studio/dock.rs
 msgid "Includes both edges."
@@ -8963,7 +8963,7 @@ msgstr "Estomper"
 
 #: src/studio/dock.rs
 msgid "Vary how far the row ends reach inside or outside the shape"
-msgstr "Réglez la portée des extrémités des rangées à l’intérieur ou à l’extérieur de la forme"
+msgstr "Réglez la portée des extrémités des rangs à l’intérieur ou à l’extérieur de la forme"
 
 #: src/studio/dock.rs
 msgid "Edges"
@@ -9523,7 +9523,7 @@ msgstr "Contour détaché. Utilisez les ciseaux pour le couper."
 
 #: src/studio/layout.rs
 msgid "Adjust the rows in Stitch."
-msgstr "Réglez les rangées dans Point."
+msgstr "Réglez les rangs dans Point."
 
 #: src/studio/layout.rs
 msgid "Outlined {n} line into shapes."
@@ -10068,7 +10068,7 @@ msgstr "Dessins dans le cloud"
 
 #: src/studio/library.rs
 msgid "What the designs are sorted by"
-msgstr "Critère de tri des motifs"
+msgstr "Critère de tri des dessins"
 
 #: src/studio/library.rs
 msgid "Keep your designs in the cloud"
@@ -10852,7 +10852,7 @@ msgstr "Choisissez un SVG plus simple avec des lignes ou des formes visibles."
 
 #: src/studio/patterns.rs
 msgid "Changes every use of this pattern in the design."
-msgstr "Modifie le motif partout dans le projet."
+msgstr "Modifie le motif partout dans le dessin."
 
 #: src/studio/patterns.rs
 msgid "Edits a copy. The original stays in the gallery."
@@ -10892,11 +10892,11 @@ msgstr "Motif enregistré. Sélectionnez une forme puis Remplissage à motif."
 
 #: src/studio/patterns.rs
 msgid "Draw one repeat of the pattern, then save it to your design."
-msgstr "Dessinez une répétition du motif, puis enregistrez-la dans votre projet."
+msgstr "Dessinez une répétition du motif, puis enregistrez-la dans votre dessin."
 
 #: src/studio/patterns.rs
 msgid "Edit one repeat of the pattern, then save it to your design."
-msgstr "Modifiez une répétition du motif, puis enregistrez-la dans votre projet."
+msgstr "Modifiez une répétition du motif, puis enregistrez-la dans votre dessin."
 
 #: src/studio/patterns.rs
 msgid "Save Pattern"
@@ -10904,11 +10904,11 @@ msgstr "Enregistrer le motif"
 
 #: src/studio/patterns.rs
 msgid "Save the pattern and go back to the design"
-msgstr "Enregistrer le motif et revenir au projet"
+msgstr "Enregistrer le motif et revenir au dessin"
 
 #: src/studio/patterns.rs
 msgid "Go back to the design without saving the pattern"
-msgstr "Revenir au projet sans enregistrer le motif"
+msgstr "Revenir au dessin sans enregistrer le motif"
 
 #: src/studio/patterns.rs
 msgid "Draw the pattern first, then save it."
@@ -10990,7 +10990,7 @@ msgstr "La police n’a pas {letters}"
 
 #: src/studio/personalise.rs
 msgid "Export Names needs a text in the design to put the names in."
-msgstr "Exporter des noms demande un texte dans le motif où mettre les noms."
+msgstr "Exporter des noms demande un texte dans le dessin où mettre les noms."
 
 #: src/studio/personalise.rs
 msgid "Export Names"
@@ -11272,7 +11272,7 @@ msgstr "Points brodés"
 
 #: src/studio/rehearse/live.rs
 msgid "The machine already has a design. Nothing was sent."
-msgstr "La machine contient déjà un motif. Rien n’a été envoyé."
+msgstr "La machine contient déjà un dessin. Rien n’a été envoyé."
 
 #: src/studio/rehearse/live.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/transfer.rs
 msgid "The machine is not ready."
@@ -11280,7 +11280,7 @@ msgstr "La machine n’est pas prête."
 
 #: src/studio/rehearse/live.rs
 msgid "Send this experimental ZHS file to the machine? Check the design before sewing."
-msgstr "Envoyer ce fichier ZHS expérimental à la machine ? Vérifiez le motif avant de broder."
+msgstr "Envoyer ce fichier ZHS expérimental à la machine ? Vérifiez le dessin avant de broder."
 
 #: src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect/setup.rs
 msgid "Back"
@@ -12922,7 +12922,7 @@ msgstr "Les autres peuvent le broder, pas le modifier."
 
 #: src/studio/share.rs
 msgid "For a customer. They see it, its size and threads, and approve it or ask for changes. Only with the link."
-msgstr "Pour un client. Il voit le motif, sa taille et ses fils, puis l’approuve ou demande des modifications. Uniquement avec le lien."
+msgstr "Pour un client. Il voit le dessin, sa taille et ses fils, puis l’approuve ou demande des modifications. Uniquement avec le lien."
 
 #: src/studio/share.rs
 msgid "What its page says about the order. The link stays the same."
@@ -12986,7 +12986,7 @@ msgstr "Voir un exemple"
 
 #: src/studio/share.rs
 msgid "A shared design's page on zigzag.diy"
-msgstr "La page d’un motif partagé sur zigzag.diy"
+msgstr "La page d’un dessin partagé sur zigzag.diy"
 
 #: src/studio/share.rs
 msgid "Shared without an account, so it can be changed only from this computer. Sign in in Settings › Account to change it anywhere."
@@ -13256,7 +13256,7 @@ msgstr "Exporter des tailles"
 
 #: src/studio/sizes.rs
 msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
-msgstr "Le motif ajusté à chaque cadre coché, le tout dans un .zip. Ses points sont recalculés pour chaque taille, pas étirés."
+msgstr "Le dessin ajusté à chaque cadre coché, le tout dans un .zip. Ses points sont recalculés pour chaque taille, pas étirés."
 
 #: src/studio/sizes.rs
 msgid "All Formats"
@@ -14183,7 +14183,7 @@ msgstr "Exporter la zone de test"
 
 #: src/studio/test_region.rs
 msgid "Drag a rectangle to test part of the design. The original stays unchanged."
-msgstr "Tracez un rectangle pour tester une partie du motif. L’original reste intact."
+msgstr "Tracez un rectangle pour tester une partie du dessin. L’original reste intact."
 
 #: src/studio/test_region.rs
 msgid "Select an area with stitches."
@@ -14195,7 +14195,7 @@ msgstr "Choisissez une zone plus petite qui tient dans le cadre."
 
 #: src/studio/test_region.rs
 msgid "Centered in the hoop. Cutting across rows can add trims."
-msgstr "Centrée dans le cadre. Couper des rangées peut ajouter des coupes de fil."
+msgstr "Centrée dans le cadre. Couper des rangs peut ajouter des coupes de fil."
 
 #: src/studio/theme.rs
 msgctxt "panel"
@@ -14324,7 +14324,7 @@ msgstr "Aucun fil pour l’instant."
 
 #: src/studio/threads.rs
 msgid "The file gave no thread colors: these stand in for them. The design's color chart has the real ones."
-msgstr "Le fichier ne donne aucune couleur de fil : celles-ci en tiennent lieu. Le tableau des couleurs du motif donne les vraies."
+msgstr "Le fichier ne donne aucune couleur de fil : celles-ci en tiennent lieu. Le tableau des couleurs du dessin donne les vraies."
 
 #: src/studio/threads.rs
 msgid "Change this thread everywhere it's used"
@@ -15133,7 +15133,7 @@ msgstr "Ne pas broder cet objet. (X)"
 
 #: src/studio/widgets.rs
 msgid "Rows between two open lines."
-msgstr "Rangées entre deux lignes ouvertes."
+msgstr "Rangs entre deux lignes ouvertes."
 
 #: src/studio/widgets.rs
 msgid "Contour fill: rows that follow the outline inward or go round in circles, as rings or a spiral. Good for organic shapes. (C)"
@@ -15177,7 +15177,7 @@ msgstr "Texture marque le remplissage uni. Motif répète le dessin au point dro
 
 #: src/studio/widgets.rs
 msgid "Photo: a picture sewn by its light and dark, in one thread. Resize it or change a setting and it's sewn again."
-msgstr "Photo : une image brodée selon ses clairs et ses sombres, d’un seul fil. Redimensionnez-la ou modifiez un réglage, et elle est rebrodée."
+msgstr "Photo : une image brodée d’un seul fil, selon ses zones claires et sombres. Si vous la redimensionnez ou modifiez un réglage, ses points sont recalculés."
 
 #: src/studio/widgets.rs
 msgid "{name} covers an area, so it needs a filled shape. This object is a line."
@@ -15441,11 +15441,11 @@ msgstr "Clé USB ZigZag Connect affichant un coquelicot"
 
 #: src/studio/wlan/connect/setup.rs
 msgid "Send designs over Wi-Fi"
-msgstr "Envoyer des motifs en Wi-Fi"
+msgstr "Envoyer des dessins en Wi-Fi"
 
 #: src/studio/wlan/connect/setup.rs
 msgid "ZigZag Connect is a Wi-Fi USB stick that stays plugged into your embroidery machine. Designs you send from ZigZag appear in the machine’s USB menu."
-msgstr "ZigZag Connect est une clé USB Wi-Fi qui reste branchée à votre brodeuse. Les motifs envoyés depuis ZigZag apparaissent dans le menu USB de la machine."
+msgstr "ZigZag Connect est une clé USB Wi-Fi qui reste branchée à votre brodeuse. Les dessins envoyés depuis ZigZag apparaissent dans le menu USB de la machine."
 
 #: src/studio/wlan/connect/setup.rs
 msgid "Learn more about ZigZag Connect"
@@ -15569,15 +15569,15 @@ msgstr "Associer un autre appareil…"
 
 #: src/studio/wlan/connect/setup.rs
 msgid "A design sent now is saved to the stick when it's next online."
-msgstr "Un motif envoyé maintenant sera enregistré sur la clé dès qu'elle sera de nouveau en ligne."
+msgstr "Un dessin envoyé maintenant sera enregistré sur la clé dès qu’elle sera de nouveau en ligne."
 
 #: src/studio/wlan/connect/transfer.rs
 msgid "Waiting for the stick. The design is saved to it when it's next online."
-msgstr "En attente de la clé. Le motif y sera enregistré dès qu'elle sera de nouveau en ligne."
+msgstr "En attente de la clé. Le dessin y sera enregistré dès qu’elle sera de nouveau en ligne."
 
 #: src/studio/wlan/connect/transfer.rs
 msgid "Bring the stick online to send the EXP design and its thread colors together."
-msgstr "Connectez la clé au réseau pour envoyer le motif EXP avec ses couleurs de fil."
+msgstr "Connectez la clé au réseau pour envoyer le dessin EXP avec ses couleurs de fil."
 
 #: src/studio/wlan.rs src/studio/wlan/connect/transfer.rs
 msgid "Delivery unconfirmed. Check the stick before sending again."
@@ -15665,7 +15665,7 @@ msgstr "Oublier…"
 
 #: src/studio/wlan/connect.rs
 msgid "Forget this stick? Sending to it again takes pairing again."
-msgstr "Oublier cette clé ? Il faudra la jumeler à nouveau pour lui envoyer des motifs."
+msgstr "Oublier cette clé ? Il faudra la jumeler à nouveau pour lui envoyer des dessins."
 
 #: src/studio/wlan/connect.rs
 msgid "Forget"
@@ -15725,11 +15725,11 @@ msgstr "Choisissez d’abord la machine vers laquelle envoyer."
 
 #: src/studio/wlan.rs
 msgid "This machine's file isn't known: set it in Settings › Machines."
-msgstr "Le fichier de cette machine n’est pas connu : définissez-le dans Réglages › Machines."
+msgstr "ZigZag ne sait pas quel type de fichier lit cette machine : indiquez-le dans Réglages › Machines."
 
 #: src/studio/wlan.rs
 msgid "This document's machine isn't one ZigZag sends to over Wi-Fi or by USB (choose one in the Document panel, or set the file it reads in Settings › Machines)."
-msgstr "La machine de ce document n’est pas une machine à laquelle ZigZag envoie en Wi-Fi ou par USB (choisissez-en une dans le panneau Document, ou définissez le fichier qu’elle lit dans Réglages › Machines)."
+msgstr "ZigZag ne peut pas envoyer de dessin en Wi-Fi ou par USB à la machine de ce document. Choisissez-en une autre dans le panneau Document, ou indiquez le type de fichier qu’elle lit dans Réglages › Machines."
 
 #: src/studio/wlan.rs
 msgid "Pick where to send it first."
@@ -15861,7 +15861,7 @@ msgstr "Recherche sur ce réseau · {k} adresses sur {of}"
 
 #: src/studio/wlan.rs
 msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
-msgstr "Chaque adresse du réseau de cet ordinateur a été interrogée pour savoir si c’est une machine qui accepte des motifs. Un réseau cherché à l’instant répond aussitôt."
+msgstr "ZigZag a cherché, sur le réseau auquel cet ordinateur est connecté, les machines qui acceptent des dessins. Si vous relancez la recherche tout de suite, le résultat est immédiat."
 
 #: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
@@ -16040,11 +16040,11 @@ msgstr "Connecter {name}"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen (calibrated)"
-msgstr "Zoom : 100 % est la taille réelle du motif sur cet écran (calibré)"
+msgstr "Zoom : 100 % est la taille réelle du dessin sur cet écran (calibré)"
 
 #: src/studio/zoom.rs
 msgid "Zoom: 100% is your design's real size on this screen"
-msgstr "Zoom : 100 % est la taille réelle du motif sur cet écran"
+msgstr "Zoom : 100 % est la taille réelle du dessin sur cet écran"
 
 #: src/studio/zoom.rs
 msgid "Zoom: this display doesn't say how large it is, so 100% is about the real size"
