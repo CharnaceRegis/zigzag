@@ -2723,7 +2723,7 @@ msgstr "Un peu étroit pour un remplissage : {size} mm de large. Le satin donner
 
 #: src/issue_text.rs
 msgid "Heavy line: {n} threads in the same needle holes. They can cut the cloth or break the thread. Choose a lighter Style."
-msgstr "Ligne lourde : {n} fils dans les mêmes trous d’aiguille. Ils peuvent couper le tissu ou casser le fil. Choisissez un Style plus léger."
+msgstr "Ligne trop chargée : {n} fils dans les mêmes trous d’aiguille. Le tissu peut se couper ou le fil casser. Choisissez un style plus léger."
 
 #: src/issue_text.rs
 msgid "Gap under {limit} mm: thread will close it up."
@@ -6233,11 +6233,11 @@ msgstr "Toute la ligne est cousue trois fois : aller, retour, puis aller"
 
 #: src/studio/bean.rs
 msgid "For a drawing with branches: out along every line and back, in one go, with no trims"
-msgstr "Pour un dessin avec des branches : aller et retour sur chaque ligne, d’un seul trait, sans coupes"
+msgstr "Pour un dessin avec des branches : chaque ligne est cousue en aller-retour, sans couper le fil"
 
 #: src/studio/bean.rs
 msgid "Each stitch is sewn 3 times before the next: forward, back, forward"
-msgstr "Chaque point est cousu 3 fois avant le suivant : avant, arrière, avant"
+msgstr "Chaque point est cousu 3 fois avant de passer au suivant : en avant, en arrière, en avant"
 
 #: src/studio/bean.rs
 msgid "Every third stitch is sewn 5 times, for a bead on the line"
@@ -6245,11 +6245,11 @@ msgstr "Un point sur trois est cousu 5 fois, comme une perle sur la ligne"
 
 #: src/studio/bean.rs
 msgid "Three bold stitches, then a single one, over and over"
-msgstr "Trois points épais, puis un simple, et ainsi de suite"
+msgstr "Trois points épais, puis un point simple, en boucle"
 
 #: src/studio/bean.rs
 msgid "Choose how many times each stitch is sewn, in a pattern that repeats along the line"
-msgstr "Choisissez combien de fois chaque point est cousu, dans un motif répété le long de la ligne"
+msgstr "Choisissez combien de fois coudre chaque point. Ce motif se répète le long de la ligne"
 
 #: src/studio/bean.rs
 msgid "Whole line"
@@ -6265,11 +6265,11 @@ msgstr "Joignez des lignes séparées avec {command}"
 
 #: src/studio/bean.rs
 msgid "Type 1, 3, 5, 7 or 9 for each stitch, up to {n} of them"
-msgstr "Saisissez 1, 3, 5, 7 ou 9 pour chaque point, {n} nombres au plus"
+msgstr "Pour chaque point, saisissez 1, 3, 5, 7 ou 9 ({n} points au maximum)"
 
 #: src/studio/bean.rs
 msgid "How many times each stitch is sewn, one number for each: 1 1 3 sews two stitches once and the next 3 times, over and over along the line"
-msgstr "Combien de fois chaque point est cousu, un nombre par point : 1 1 3 coud deux points une fois et le suivant 3 fois, et ainsi de suite le long de la ligne"
+msgstr "Un nombre par point : 1 1 3 coud deux points une fois, puis le suivant 3 fois, et recommence"
 
 #: src/studio/bean.rs
 msgid "Sewn once"
@@ -7259,7 +7259,7 @@ msgstr[1] "{effect} : {n} tracés."
 
 #: src/studio/dock/satin.rs
 msgid "Draw it in to {width} where it's wider, so one stitch goes right across it"
-msgstr "La réduit à {width} là où elle est plus large, pour qu’un seul point la traverse"
+msgstr "Réduit la forme à {width} là où elle est plus large, pour qu’un seul point la traverse"
 
 #: src/studio/dock.rs src/studio/dock/satin.rs src/studio/shape_library.rs src/studio/template_ui.rs
 msgid "Shape"
@@ -7288,7 +7288,7 @@ msgstr "Superposés"
 
 #: src/studio/dock/satin.rs
 msgid "This text is set to overlapping strokes, which are no longer offered: they leave more seams and piled satin than columns. Strokes puts it back."
-msgstr "Ce texte est réglé sur des traits superposés, qui ne sont plus proposés : ils laissent plus de raccords et de satin empilé que les colonnes. Traits le rétablit."
+msgstr "Ce texte utilise des traits superposés, une option qui n’est plus proposée : elle laisse plus de raccords et d’épaisseurs de satin que les colonnes. Choisissez Traits pour la remettre."
 
 #: src/studio/dock.rs src/studio/dock/satin.rs src/studio/dock/underlay.rs src/studio/trace_ui/controls.rs
 msgid "Auto"
@@ -7306,11 +7306,11 @@ msgstr "Coupé"
 
 #: src/studio/dock/satin.rs
 msgid "Mitred: each stroke of a letter is its own column, and where two meet at a corner both end on the line between them. Cut: the shape is cut into columns where its strokes part, corners squared, one stroke running on and the other ending against it. Auto: mitred, unless a corner is too sharp for a mitre to sew cleanly (the point of a V) or a join can't be read clearly, when it's cut. Cut is the default."
-msgstr "Onglet : chaque trait d’une lettre est sa propre colonne, et là où deux se rejoignent en angle, les deux se terminent sur la ligne qui les sépare. Coupé : la forme est découpée en colonnes là où ses traits se séparent, angles d’équerre, un trait continuant et l’autre se terminant contre lui. Auto : en onglet, sauf si un angle est trop aigu pour qu’un onglet se brode proprement (la pointe d’un V) ou si une jonction ne peut pas être lue clairement, auquel cas il est coupé. Coupé est la valeur par défaut."
+msgstr "Onglet : chaque trait d’une lettre forme une colonne, et deux colonnes se rejoignent en diagonale dans les angles. Coupé : un trait continue et l’autre s’arrête contre lui, à angle droit. Auto : en onglet, sauf si l’angle est trop aigu (la pointe d’un V) ou si la jonction n’est pas nette ; dans ce cas, coupé. Coupé est le réglage par défaut."
 
 #: src/studio/dock/satin.rs
 msgid "Where the satin sits on the edge: 0 all outside, 50 centered, 100 all inside. On an open line, 100 is left of the way it was drawn"
-msgstr "Où le satin se place sur le bord : 0 tout à l'extérieur, 50 centré, 100 tout à l'intérieur. Sur une ligne ouverte, 100 est à gauche du sens dans lequel elle a été tracée"
+msgstr "Position du satin par rapport au bord : 0 à l’extérieur, 50 centré, 100 à l’intérieur. Sur une ligne ouverte, 100 place le satin à gauche, dans le sens du tracé"
 
 #: src/studio/dock/satin.rs
 msgid "S-stitch"
@@ -7330,7 +7330,7 @@ msgstr "Coiffé"
 
 #: src/studio/dock/satin.rs
 msgid "How the satin turns a sharp corner. Auto: the stitches fan round it. Hand sewn: one column runs on past it and the next starts against it. Mitred: the columns meet on a diagonal. Capped: a cap covers the corner."
-msgstr "Comment le satin tourne dans un angle vif. Auto : les points se déploient en éventail autour. À la main : une colonne continue au-delà et la suivante commence contre elle. Onglet : les colonnes se rejoignent en diagonale. Coiffé : un capuchon couvre l'angle."
+msgstr "Façon de broder le satin dans un angle vif. Auto : les points tournent en éventail. À la main : une colonne dépasse l’angle et la suivante commence contre elle. Onglet : les colonnes se rejoignent en diagonale. Coiffé : quelques points recouvrent l’angle."
 
 #: src/studio/dock/satin.rs
 msgid "Curves"
@@ -7362,7 +7362,7 @@ msgstr "Inclinaison"
 
 #: src/studio/dock/satin.rs
 msgid "How far the stitches lean from square across the column. A few degrees stops them sinking between a knit's rows; more shows a slant, like a leaf's veins."
-msgstr "De combien les points s’écartent de la perpendiculaire à la colonne. Quelques degrés les empêchent de s’enfoncer entre les rangs d’une maille ; davantage montre une inclinaison, comme les nervures d’une feuille."
+msgstr "Inclinaison des points dans la colonne. Quelques degrés les empêchent de s’enfoncer dans un tricot ; au-delà, l’inclinaison se voit, comme les nervures d’une feuille."
 
 #: src/studio/dock/satin.rs
 msgid "Auto split"
@@ -7370,7 +7370,7 @@ msgstr "Division auto"
 
 #: src/studio/dock/satin.rs
 msgid "Split stitches longer than this so wide columns don't snag"
-msgstr "Divise les points plus longs que ceci pour que les colonnes larges n’accrochent pas"
+msgstr "Divise les points plus longs que cette valeur, pour éviter que les colonnes larges s’accrochent"
 
 #: src/studio/dock/satin.rs
 msgid "Split length"
@@ -7500,11 +7500,11 @@ msgstr "Automatique"
 
 #: src/studio/dock.rs
 msgid "How far the fabric reaches past the design"
-msgstr "De combien le tissu dépasse du dessin"
+msgstr "Largeur de tissu qui dépasse autour du dessin"
 
 #: src/studio/dock.rs
 msgid "How far it reaches past the objects it's around"
-msgstr "Jusqu'où elle dépasse les objets qu'elle entoure"
+msgstr "Distance entre les objets et le bord de la forme"
 
 #: src/studio/dock.rs
 msgid "Appliqué Around"
@@ -7520,7 +7520,7 @@ msgstr "Marge au bord"
 
 #: src/studio/dock.rs
 msgid "How far in from the hoop's edge it stops"
-msgstr "À quelle distance du bord du cadre il s’arrête"
+msgstr "Distance à garder avec le bord du cadre"
 
 #: src/studio/dock.rs
 msgid "Distance"
@@ -7536,11 +7536,11 @@ msgstr "Pleine"
 
 #: src/studio/dock.rs
 msgid "The objects it's around are cut out of it, with a gap round them"
-msgstr "Les objets qu'elle entoure y sont évidés, avec un espace autour"
+msgstr "La forme s’arrête avant les objets : rien n’est brodé dessous"
 
 #: src/studio/dock.rs
 msgid "It's filled under the objects it's around too"
-msgstr "Elle est remplie aussi sous les objets qu'elle entoure"
+msgstr "La forme est brodée partout, même sous les objets"
 
 #: src/studio/dock.rs
 msgid "Gap"
@@ -7548,7 +7548,7 @@ msgstr "Écart"
 
 #: src/studio/dock.rs
 msgid "Room left round the objects it's around"
-msgstr "Espace laissé autour des objets qu'elle entoure"
+msgstr "Espace laissé vide autour des objets"
 
 #: src/studio/dock.rs
 msgid "Pieces"
@@ -7564,15 +7564,15 @@ msgstr "Reliées"
 
 #: src/studio/dock.rs
 msgid "Objects further apart each have a piece of their own"
-msgstr "Les objets plus éloignés ont chacun leur propre partie"
+msgstr "Les objets éloignés ont chacun leur propre forme"
 
 #: src/studio/dock.rs
 msgid "One shape round all of them, with bridges between those further apart"
-msgstr "Une seule forme autour de tous, avec des ponts entre les plus éloignés"
+msgstr "Une seule forme entoure tous les objets, avec des ponts entre ceux qui sont éloignés"
 
 #: src/studio/dock.rs
 msgid "How far its edge runs past the hollows between objects: at 100%, like a rubber band round them"
-msgstr "Jusqu’où le bord enjambe les creux entre les objets : à 100 %, comme un élastique autour d’eux"
+msgstr "Façon dont le bord passe au-dessus des creux entre les objets. À 100 %, il est tendu comme un élastique"
 
 #: src/studio/dock.rs
 msgid "Setup"
@@ -7642,7 +7642,7 @@ msgstr "Masquage auto"
 
 #: src/studio/dock.rs
 msgid "Put the panel away when you click the canvas or pick another tool. The Agent button brings it back, with a dot when there's a reply."
-msgstr "Range le panneau quand vous cliquez sur le plan de travail ou choisissez un autre outil. Le bouton Agent le fait revenir, avec un point quand il y a une réponse."
+msgstr "Le panneau se masque quand vous cliquez sur le plan de travail ou changez d’outil. Pour le rouvrir, cliquez sur le bouton Agent : un point y signale une réponse."
 
 #: src/studio/dock.rs
 msgid "Notify When Done"
@@ -7658,7 +7658,7 @@ msgstr "Affiche les calques dans l’ordre où ils sont brodés, le premier en h
 
 #: src/studio/dock.rs
 msgid "Fewer thread changes, without breaking layering"
-msgstr "Moins de changements de fil, sans casser la superposition"
+msgstr "Moins de changements de fil, sans modifier ce qui passe dessus ou dessous"
 
 #: src/studio/dock.rs
 msgid "Collapse All"
@@ -7666,7 +7666,7 @@ msgstr "Tout réduire"
 
 #: src/studio/dock.rs
 msgid "The color blocks alone"
-msgstr "Les blocs de couleur seuls"
+msgstr "N’afficher que les blocs de couleur"
 
 #: src/studio/dock.rs
 msgid "Expand All"
@@ -7706,7 +7706,7 @@ msgstr "Couleurs d’origine"
 
 #: src/studio/dock.rs
 msgid "Put every object back in the thread its file gave it"
-msgstr "Remettre chaque objet dans le fil que lui donnait son fichier"
+msgstr "Redonner à chaque objet la couleur de fil du fichier d’origine"
 
 #: src/studio/dock.rs
 msgid "Show Palette"
@@ -7774,7 +7774,7 @@ msgstr "Toujours afficher les actions de broderie"
 
 #: src/studio/dock.rs
 msgid "Show planned actions on every row. When off, hover over or select a row to see them. Actions you set stay visible."
-msgstr "Affiche les actions prévues sur chaque ligne. Si cette option est désactivée, survolez ou sélectionnez une ligne pour les voir. Les actions que vous définissez restent visibles."
+msgstr "Les actions prévues sont visibles sur chaque ligne. Sans cette option, survolez ou sélectionnez une ligne pour les voir. Celles que vous avez choisies restent visibles."
 
 #: src/studio/dock.rs
 msgid "{panel} panel height"
@@ -7798,7 +7798,7 @@ msgstr "{thread} · arrêt"
 
 #: src/studio/dock.rs
 msgid "Already sewn in the order selected."
-msgstr "Déjà brodé dans l’ordre sélectionné."
+msgstr "Les calques sont déjà dans cet ordre."
 
 #: src/studio/dock.rs
 msgid "Hide All"
@@ -7830,7 +7830,7 @@ msgstr "Broder les calques sélectionnés l’un après l’autre, dans l’ordr
 
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
-msgstr "Les calques d’un même fil sont de nouveau brodés par le chemin le plus court."
+msgstr "Ordre réinitialisé : les calques d’un même fil sont brodés par le chemin le plus court."
 
 #: src/studio/dock.rs
 msgid "Unlink {object} from Background"
@@ -7996,7 +7996,7 @@ msgstr "Fond"
 
 #: src/studio/dock.rs
 msgid "Linked, but the objects it was around are gone: it stays as it is."
-msgstr "Liée, mais les objets qu'elle entourait ont disparu : elle reste telle quelle."
+msgstr "Les objets entourés par cette forme ont été supprimés : elle reste telle quelle."
 
 #: src/studio/dock.rs
 msgid "Goes around {objects}"
@@ -9281,7 +9281,7 @@ msgstr "La police {font} n’est pas sur cet ordinateur : une police de remplace
 
 #: src/studio/font_explorer.rs
 msgid "Missing glyphs"
-msgstr "Glyphes manquants"
+msgstr "Caractères manquants"
 
 #: src/studio/font_explorer.rs src/studio/trace_ui.rs
 msgid "Drag to pan"
@@ -13380,7 +13380,7 @@ msgstr "{name} existe déjà : exportez à nouveau et choisissez-le pour le remp
 
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"
-msgstr "Ce que {agent} utilise de lui-même"
+msgstr "Le réglage habituel de {agent}"
 
 #: src/studio/slash.rs
 msgid "Chosen by name"
@@ -13392,11 +13392,11 @@ msgstr "Il n’y a pas de commande /{name}. Tapez / pour les voir."
 
 #: src/studio/slash.rs
 msgid "{agent} is on {model}. Type /model and a name to change it."
-msgstr "{agent} utilise {model}. Tapez /model et un nom pour le changer."
+msgstr "{agent} utilise {model}. Pour changer de modèle, tapez /model suivi d’un nom."
 
 #: src/studio/slash.rs
 msgid "{agent} is on its default model. Type /model and a name to change it."
-msgstr "{agent} utilise son modèle par défaut. Tapez /model et un nom pour le changer."
+msgstr "{agent} utilise son modèle par défaut. Pour changer de modèle, tapez /model suivi d’un nom."
 
 #: src/studio/slash.rs
 msgid "{agent} will use {model} from the next message."
@@ -13408,11 +13408,11 @@ msgstr "{agent} utilisera son modèle par défaut à partir du message suivant."
 
 #: src/studio/slash.rs
 msgid "Effort is {effort}. Type /effort and a level to change it."
-msgstr "L’effort est {effort}. Tapez /effort et un niveau pour le changer."
+msgstr "Niveau d’effort : {effort}. Pour le changer, tapez /effort suivi d’un niveau."
 
 #: src/studio/slash.rs
 msgid "Effort is its default. Type /effort and a level to change it."
-msgstr "L’effort est celui par défaut. Tapez /effort et un niveau pour le changer."
+msgstr "Niveau d’effort : par défaut. Pour le changer, tapez /effort suivi d’un niveau."
 
 #: src/studio/slash.rs
 msgid "Effort is back to the default."
@@ -13437,16 +13437,16 @@ msgstr "Tapez /agent codex, /agent claude ou /agent antigravity."
 #: src/studio/slash.rs
 msgid "{n} earlier chat about this design: type /history and pick one, or use the clock above."
 msgid_plural "{n} earlier chats about this design: type /history and pick one, or use the clock above."
-msgstr[0] "{n} discussion précédente sur ce dessin : tapez /history et choisissez-en une, ou utilisez l’horloge ci-dessus."
-msgstr[1] "{n} discussions précédentes sur ce dessin : tapez /history et choisissez-en une, ou utilisez l’horloge ci-dessus."
+msgstr[0] "{n} discussion précédente sur ce dessin : tapez /history et choisissez-la, ou cliquez sur l’horloge en haut."
+msgstr[1] "{n} discussions précédentes sur ce dessin : tapez /history et choisissez-en une, ou cliquez sur l’horloge en haut."
 
 #: src/studio/slash.rs
 msgid "There's no such chat about this design."
-msgstr "Il n’y a pas de discussion de ce type sur ce dessin."
+msgstr "Cette discussion est introuvable pour ce dessin."
 
 #: src/studio/slash.rs
 msgid "Stopped {agent} working on {name}."
-msgstr "{agent} a cessé de travailler sur {name}."
+msgstr "{agent} est arrêté : le travail sur {name} est interrompu."
 
 #: src/studio/slash.rs
 msgid "The agent isn't working on anything."
