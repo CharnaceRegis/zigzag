@@ -2638,20 +2638,20 @@ msgstr[1] "{n} points trop longs : plus de {limit} mm (le plus long {worst} mm, 
 #: src/issue_text.rs
 msgid "{n} piece hard to trim: under {few} stitches or {limit} mm between cuts (shortest {worst} mm, at {x}, {y} mm). Join with Connect, or make longer."
 msgid_plural "{n} pieces hard to trim: under {few} stitches or {limit} mm between cuts (shortest {worst} mm, at {x}, {y} mm). Join with Connect, or make longer."
-msgstr[0] "{n} bout de fil difficile à couper : moins de {few} points ou de {limit} mm entre deux coupes (le plus court {worst} mm, à {x}, {y} mm). Joignez-le avec Relier, ou allongez-le."
-msgstr[1] "{n} bouts de fil difficiles à couper : moins de {few} points ou de {limit} mm entre deux coupes (le plus court {worst} mm, à {x}, {y} mm). Joignez-les avec Relier, ou allongez-les."
+msgstr[0] "{n} bout de fil trop court, difficile à couper : moins de {few} points ou de {limit} mm entre deux coupes (le plus court {worst} mm, à {x}, {y} mm). Rattachez-le au reste avec Relier, ou allongez-le."
+msgstr[1] "{n} bouts de fil trop courts, difficiles à couper : moins de {few} points ou de {limit} mm entre deux coupes (le plus court {worst} mm, à {x}, {y} mm). Rattachez-les au reste avec Relier, ou allongez-les."
 
 #: src/issue_text.rs
 msgid "Tiny stitches one after another in {n} place: {many}+ in a row under {limit} mm (down to {worst} mm, at {x}, {y} mm). The thread frays and breaks. Raise Min stitch to {limit} mm, or make this bigger."
 msgid_plural "Tiny stitches one after another in {n} places: {many}+ in a row under {limit} mm (down to {worst} mm, at {x}, {y} mm). The thread frays and breaks. Raise Min stitch to {limit} mm, or make this bigger."
-msgstr[0] "Minuscules points à la suite à {n} endroit : {many} ou plus d’affilée sous {limit} mm (jusqu’à {worst} mm, à {x}, {y} mm). Le fil s’effiloche et casse. Augmentez Point min. à {limit} mm, ou agrandissez l’objet."
-msgstr[1] "Minuscules points à la suite à {n} endroits : {many} ou plus d’affilée sous {limit} mm (jusqu’à {worst} mm, à {x}, {y} mm). Le fil s’effiloche et casse. Augmentez Point min. à {limit} mm, ou agrandissez l’objet."
+msgstr[0] "Points minuscules à {n} endroit : {many} ou plus à la suite, de moins de {limit} mm (jusqu’à {worst} mm, à {x}, {y} mm). Le fil risque de s’effilocher et de casser. Réglez Point min. sur {limit} mm, ou agrandissez l’objet."
+msgstr[1] "Points minuscules à {n} endroits : {many} ou plus à la suite, de moins de {limit} mm (jusqu’à {worst} mm, à {x}, {y} mm). Le fil risque de s’effilocher et de casser. Réglez Point min. sur {limit} mm, ou agrandissez l’objet."
 
 #: src/issue_text.rs
 msgid "Needle holes bunched in {n} spot: {many}+ within {limit} mm (up to {worst}, at {x}, {y} mm). They can cut the cloth. Spread them with short stitches or a wider tip."
 msgid_plural "Needle holes bunched in {n} spots: {many}+ within {limit} mm (up to {worst}, at {x}, {y} mm). They can cut the cloth. Spread them with short stitches or a wider tip."
-msgstr[0] "Trous d’aiguille groupés à {n} endroit : {many} ou plus en {limit} mm (jusqu’à {worst}, à {x}, {y} mm). Ils peuvent couper le tissu. Répartissez-les avec des points courts ou une pointe plus large."
-msgstr[1] "Trous d’aiguille groupés à {n} endroits : {many} ou plus en {limit} mm (jusqu’à {worst}, à {x}, {y} mm). Ils peuvent couper le tissu. Répartissez-les avec des points courts ou une pointe plus large."
+msgstr[0] "Trous d’aiguille trop serrés à {n} endroit : {many} ou plus sur {limit} mm (jusqu’à {worst}, à {x}, {y} mm). Ils peuvent couper le tissu. Activez Points courts, ou élargissez la pointe de la forme."
+msgstr[1] "Trous d’aiguille trop serrés à {n} endroits : {many} ou plus sur {limit} mm (jusqu’à {worst}, à {x}, {y} mm). Ils peuvent couper le tissu. Activez Points courts, ou élargissez la pointe de la forme."
 
 #: src/issue_text.rs
 msgid "Thread piles up over {area} mm²: up to {worst} mm of thread per mm² (at {x}, {y} mm). Stiff, and hard on needles. Open the spacing or cut back overlaps (View › Density Map)."
@@ -2660,8 +2660,8 @@ msgstr "Le fil s’accumule sur {area} mm² : jusqu’à {worst} mm de fil par m
 #: src/issue_text.rs
 msgid "Long jumps left uncut: {n} jump over {limit} mm (longest {worst} mm, at {x}, {y} mm). Let them be trimmed, or sew closer."
 msgid_plural "Long jumps left uncut: {n} jumps over {limit} mm (longest {worst} mm, at {x}, {y} mm). Let them be trimmed, or sew closer."
-msgstr[0] "Longs sauts non coupés : {n} saut de plus de {limit} mm (le plus long {worst} mm, à {x}, {y} mm). Faites-le couper, ou brodez plus près."
-msgstr[1] "Longs sauts non coupés : {n} sauts de plus de {limit} mm (le plus long {worst} mm, à {x}, {y} mm). Faites-les couper, ou brodez plus près."
+msgstr[0] "Longs sauts non coupés : {n} saut de plus de {limit} mm (le plus long : {worst} mm, à {x}, {y} mm). Faites couper le fil, ou rapprochez les formes."
+msgstr[1] "Longs sauts non coupés : {n} sauts de plus de {limit} mm (le plus long : {worst} mm, à {x}, {y} mm). Faites couper le fil, ou rapprochez les formes."
 
 #: src/issue_text.rs
 msgid "Thread shows on top: it crosses {n} sewn stitch between parts of this object."
@@ -2671,43 +2671,43 @@ msgstr[1] "Le fil se voit par-dessus : il passe sur {n} points brodés entre des
 
 #: src/issue_text.rs
 msgid "Drawn thread route shows: {seen} of its {all} mm stands out. Redraw it over a like color, or clear it to cut."
-msgstr "Le trajet de fil dessiné se voit : {seen} mm sur {all} ressortent. Redessinez-le sur une couleur proche, ou effacez-le pour que le fil soit coupé."
+msgstr "Le trajet du fil que vous avez dessiné reste visible sur {seen} mm (longueur totale : {all} mm). Faites-le passer sur une zone brodée de couleur proche, ou effacez-le pour que le fil soit coupé."
 
 #: src/issue_text.rs
 msgid "Drawn thread route shows: {seen} of its {all} mm stands out, {bare} mm of it on bare cloth. Redraw it over a like color, or clear it to cut."
-msgstr "Le trajet de fil dessiné se voit : {seen} mm sur {all} ressortent, dont {bare} mm sur du tissu nu. Redessinez-le sur une couleur proche, ou effacez-le pour que le fil soit coupé."
+msgstr "Le trajet du fil que vous avez dessiné reste visible sur {seen} mm (longueur totale : {all} mm), dont {bare} mm sur du tissu nu. Faites-le passer sur une zone brodée de couleur proche, ou effacez-le pour que le fil soit coupé."
 
 #: src/issue_text.rs
 msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm."
-msgstr "Le dessin fait {w} × {h} mm ; le cadre brode {hoop_w} × {hoop_h} mm."
+msgstr "Le dessin est trop grand pour le cadre : il fait {w} × {h} mm, et le cadre ne peut broder que {hoop_w} × {hoop_h} mm."
 
 #: src/issue_text.rs
 msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a quarter turn, it fits."
-msgstr "Le dessin fait {w} × {h} mm ; le cadre brode {hoop_w} × {hoop_h} mm. Tourné d’un quart de tour, il tient."
+msgstr "Le dessin fait {w} × {h} mm, et le cadre ne peut broder que {hoop_w} × {hoop_h} mm. Faites pivoter le dessin de 90° pour qu’il rentre dans le cadre."
 
 #: src/issue_text.rs
 msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
-msgstr "Hors du champ de broderie là où il est : déplacé au centre, il convient."
+msgstr "Le dessin dépasse du champ de broderie. Centrez-le pour qu’il rentre dans le cadre."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
-msgstr "Près du bord du cadre : à {room} mm ; laissez {limit} mm pour le pied presseur : réduisez le dessin, ou utilisez un cadre plus grand."
+msgstr "Le dessin est à {room} mm du bord du cadre. Laissez {limit} mm pour le pied presseur : réduisez le dessin, ou utilisez un cadre plus grand."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
-msgstr "Près du bord du cadre : à {room} mm ; laissez {limit} mm pour le pied presseur : tournez le dessin d’un quart de tour, ce qui laisse cette place."
+msgstr "Le dessin est à {room} mm du bord du cadre. Laissez {limit} mm pour le pied presseur : faites pivoter le dessin de 90° pour avoir cette marge."
 
 #: src/issue_text.rs
 msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
-msgstr "Une partie du motif est hors du champ de broderie : un cadre rond, ou aux coins arrondis, laisse ses coins non brodés."
+msgstr "Une partie du dessin dépasse du champ de broderie : un cadre rond, ou aux coins arrondis, ne peut pas broder dans les coins."
 
 #: src/issue_text.rs
 msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
-msgstr "Une partie du motif est hors du champ de broderie : un cadre rond, ou aux coins arrondis, laisse ses coins non brodés. Tourné d'un quart de tour, il convient."
+msgstr "Une partie du dessin dépasse du champ de broderie : un cadre rond, ou aux coins arrondis, ne peut pas broder dans les coins. Faites pivoter le dessin de 90° pour qu’il rentre dans le cadre."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
-msgstr "Recouvert par des objets au-dessus ; il ne sera pas brodé."
+msgstr "Caché sous d’autres objets : il ne sera pas brodé."
 
 #: src/issue_text.rs
 msgid "Too small to fill: {size} mm across. Make it bigger, or use Run."
@@ -2715,59 +2715,59 @@ msgstr "Trop petit pour un remplissage : {size} mm de large. Agrandissez-le, ou 
 
 #: src/issue_text.rs
 msgid "Looks like small lettering (under {limit} mm tall): fill won't read. Use Satin, or make it taller."
-msgstr "On dirait du petit lettrage (moins de {limit} mm de haut) : illisible en remplissage. Utilisez Satin, ou agrandissez-le."
+msgstr "On dirait de petites lettres (moins de {limit} mm de haut) : elles seront illisibles en remplissage. Utilisez Satin, ou agrandissez-les."
 
 #: src/issue_text.rs
 msgid "Narrow for a fill: {size} mm wide. Satin looks cleaner."
-msgstr "Étroit pour un remplissage : {size} mm de large. Un satin est plus net."
+msgstr "Un peu étroit pour un remplissage : {size} mm de large. Le satin donnera un résultat plus net."
 
 #: src/issue_text.rs
 msgid "Gap under {limit} mm: thread will close it up."
-msgstr "Écart de moins de {limit} mm : le fil le refermera."
+msgstr "Espace de moins de {limit} mm : le fil va le combler."
 
 #: src/issue_text.rs
 msgid "Sewn in rows that turn with it: up to {max} mm wide, so rows are split into stitches under {limit} mm."
-msgstr "Brodé en rangs qui tournent avec la forme : jusqu’à {max} mm de large, les rangs sont donc divisés en points de moins de {limit} mm."
+msgstr "Brodé en rangs qui suivent la courbe de la forme. Elle fait jusqu’à {max} mm de large : les rangs sont donc divisés en points de moins de {limit} mm."
 
 #: src/issue_text.rs
 msgid "Long stitches split: up to {max} mm wide, split past {split} mm."
-msgstr "Ce satin atteint {max} mm de large : les points de plus de {split} mm sont divisés en plusieurs."
+msgstr "Ce satin fait jusqu’à {max} mm de large : les points de plus de {split} mm sont divisés."
 
 #: src/issue_text.rs
 msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. Turn on auto split, or use Fill."
-msgstr "Points trop longs : ce satin fait jusqu’à {max} mm de large ; au-delà de {limit} mm, ils s’accrochent. Activez Division auto, ou utilisez Remplissage."
+msgstr "Points trop longs : ce satin fait jusqu’à {max} mm de large. Au-delà de {limit} mm, les points risquent de s’accrocher. Activez Division auto, ou utilisez Remplissage."
 
 #: src/issue_text.rs
 msgid "Stitches too long: this satin is up to {max} mm wide; over {limit} mm they snag. They're split only past {split} mm: split them sooner, or use Fill."
-msgstr "Points trop longs : ce satin fait jusqu’à {max} mm de large ; au-delà de {limit} mm, ils s’accrochent. Ils ne sont divisés qu’au-delà de {split} mm : divisez-les plus tôt, ou utilisez Remplissage."
+msgstr "Points trop longs : ce satin fait jusqu’à {max} mm de large. Au-delà de {limit} mm, les points risquent de s’accrocher. Ils ne sont divisés qu’à partir de {split} mm : réduisez Longueur de division, ou utilisez Remplissage."
 
 #: src/issue_text.rs
 msgid "Satin only {mean} mm wide on average: too thin to look smooth. Use Run."
-msgstr "Satin de seulement {mean} mm de large en moyenne : trop fin pour paraître lisse. Utilisez Point droit."
+msgstr "Satin trop fin : {mean} mm de large en moyenne. Il ne sera pas lisse. Utilisez Point droit."
 
 #: src/issue_text.rs
 msgid "{share}% of this satin is under {limit} mm (thin strokes, points): ragged there. Make it larger, or sew the thin parts as Run."
-msgstr "{share} % de ce satin fait moins de {limit} mm (traits fins, pointes) : bords irréguliers à ces endroits. Agrandissez-le, ou brodez les parties fines en Point droit."
+msgstr "{share} % de ce satin fait moins de {limit} mm de large (traits fins, pointes) : les bords y seront irréguliers. Agrandissez-le, ou brodez les parties fines en Point droit."
 
 #: src/issue_text.rs
 msgid "{share}% of this satin is under {limit} mm (thin strokes, points): ragged there. Make the letters taller, or use a heavier font."
-msgstr "{share} % de ce satin fait moins de {limit} mm (traits fins, pointes) : bords irréguliers à ces endroits. Agrandissez les lettres, ou utilisez une police plus grasse."
+msgstr "{share} % de ce satin fait moins de {limit} mm de large (traits fins, pointes) : les bords y seront irréguliers. Agrandissez les lettres, ou choisissez une police plus grasse."
 
 #: src/issue_text.rs
 msgid "Sewn as a fill, not satin: part of this shape has more than one hole, too many for one satin column."
-msgstr "Brodé en remplissage, pas en satin : une partie de cette forme a plus d’un trou, trop pour une seule colonne de satin."
+msgstr "Brodé en remplissage, pas en satin : une partie de cette forme a plusieurs trous, et le satin n’en accepte qu’un."
 
 #: src/issue_text.rs
 msgid "Sewn as a fill, not satin: part of this shape branches or bends too much for satin; split it into simple strokes, or use Fill."
-msgstr "Brodé en remplissage, pas en satin : une partie de cette forme se ramifie ou se courbe trop pour un satin ; découpez-la en traits simples, ou utilisez Remplissage."
+msgstr "Brodé en remplissage, pas en satin : une partie de cette forme a trop de branches ou de courbes pour un satin. Découpez-la en formes simples, ou choisissez Remplissage."
 
 #: src/issue_text.rs
 msgid "Sewn as a fill, not satin: part of this shape is {size} mm wide; satin stitches over {limit} mm snag. Narrow it, or use Fill."
-msgstr "Brodé en remplissage, pas en satin : une partie de cette forme fait {size} mm de large ; les points de satin de plus de {limit} mm s’accrochent. Rétrécissez-la, ou utilisez Remplissage."
+msgstr "Brodé en remplissage, pas en satin : une partie de cette forme fait {size} mm de large. Au-delà de {limit} mm, les points de satin risquent de s’accrocher. Rétrécissez-la, ou choisissez Remplissage."
 
 #: src/issue_text.rs
 msgid "Sewn as a fill, not satin: part of this shape has a gap across the automatic column."
-msgstr "Brodé en remplissage, pas en satin : une partie de cette forme a un écart en travers de la colonne automatique."
+msgstr "Brodé en remplissage, pas en satin : cette forme contient un vide que les points de satin devraient traverser."
 
 #: src/issue_text.rs
 msgid "Sewn as a fill, not satin: {why}"
@@ -2779,27 +2779,27 @@ msgstr "Impossible de calculer les points de cet objet ({error}) ; il est laiss�
 
 #: src/issue_text.rs
 msgid "Choose a swatch in Pattern Fill. Until then the shape uses a plain fill."
-msgstr "Choisissez un échantillon dans Remplissage à motif. En attendant, la forme a un remplissage uni."
+msgstr "Aucun motif choisi : la forme est brodée en remplissage uni. Choisissez un échantillon dans Remplissage à motif."
 
 #: src/issue_text.rs
 msgid "Pattern skipped. Increase repeat spacing or simplify the swatch."
-msgstr "Motif ignoré. Augmentez l’espacement des répétitions ou simplifiez l’échantillon."
+msgstr "Motif non brodé. Augmentez Pas du motif, ou simplifiez l’échantillon."
 
 #: src/issue_text.rs
 msgid "The motif has no lines, or no size."
-msgstr "Le motif n’a pas de lignes, ou pas de taille."
+msgstr "Le motif est vide : il ne contient aucune ligne, ou sa taille est nulle."
 
 #: src/issue_text.rs
 msgid "The tile is too small: at {w} × {h} mm, the motif is lost in the stitches (it needs 1.5 mm)."
-msgstr "Le pavé est trop petit : à {w} × {h} mm, le motif se perd dans les points (il faut 1.5 mm)."
+msgstr "Le motif est trop petit : à {w} × {h} mm, il se perd dans les points. Il faut au moins 1,5 mm."
 
 #: src/issue_text.rs
 msgid "{share}% of the motif runs along the fill's rows, and won't show: turn the fill's angle, or the motif."
-msgstr "{share} % du motif suit les rangs du remplissage et ne se verra pas : changez l’angle du remplissage, ou tournez le motif."
+msgstr "{share} % du motif est dans le même sens que les rangs du remplissage et ne se verra pas. Changez l’angle du remplissage, ou faites pivoter le motif."
 
 #: src/issue_text.rs
 msgid "The motif ends {gap} mm from where the next copy starts (its start, one tile to the right): a straight stitch joins them."
-msgstr "Le motif finit à {gap} mm du début de la copie suivante (son propre début, un pavé plus à droite) : un point droit les relie."
+msgstr "Les copies du motif ne se touchent pas : il y a {gap} mm entre la fin de l’une et le début de la suivante. Un trait de fil droit les relie."
 
 #: src/issue_text.rs
 msgid "Part of this shape is too small to fill with yarn, and isn't sewn. Choose Outline, or make it bigger."
@@ -2807,7 +2807,7 @@ msgstr "Une partie de cette forme est trop petite pour être remplie de laine et
 
 #: src/issue_text.rs
 msgid "This photo's picture isn't in the design, so it's filled instead: bring the picture back in with Trace Image."
-msgstr "L’image de cette photo n’est pas dans le dessin, la photo est donc brodée en remplissage : remettez l’image avec Vectoriser l’image."
+msgstr "Le fichier du dessin ne contient plus l’image de cette photo : la forme est donc brodée en remplissage. Pour la remettre, utilisez Vectoriser l’image."
 
 #: src/issue_text.rs
 msgid "This photo isn't sewn: {why}."
@@ -2839,7 +2839,7 @@ msgstr "cela fait plus de {most} points : brodez-la plus petite, ou avec des ran
 
 #: src/issue_text.rs
 msgid "its picture isn't one kept in the design"
-msgstr "son image n’est pas de celles gardées dans le dessin"
+msgstr "son image n’est pas enregistrée dans le dessin"
 
 #: src/issue_text.rs
 msgid "its picture can't be read ({error})"
@@ -2851,11 +2851,11 @@ msgstr "Certains guides de satin ne sont pas utilisés : {why}"
 
 #: src/issue_text.rs
 msgid "Region {region}: {why}"
-msgstr "Région {region} : {why}"
+msgstr "Partie {region} : {why}"
 
 #: src/issue_text.rs
 msgid "Satin controls need repositioning (invalid data or changed outline topology)."
-msgstr "Les guides de satin sont à replacer (données non valides ou structure du contour modifiée)."
+msgstr "Replacez les guides de satin : ils ne correspondent plus à la forme."
 
 #: src/issue_text.rs
 msgid "Guided satin needs closed outlines."
@@ -2867,7 +2867,7 @@ msgstr "Un satin guidé demande des contours simples, sans croisements."
 
 #: src/issue_text.rs
 msgid "Add a virtual division across the hole to open it for satin."
-msgstr "Ajoutez une division virtuelle en travers du trou pour l’ouvrir au satin."
+msgstr "Le satin ne peut pas contourner ce trou. Ajoutez une division virtuelle qui le traverse."
 
 #: src/issue_text.rs
 msgid "Divisions must form connected regions."
@@ -2875,11 +2875,11 @@ msgstr "Les divisions doivent former des régions reliées entre elles."
 
 #: src/issue_text.rs
 msgid "Divisions must form a connected sequence."
-msgstr "Les divisions doivent former une suite continue."
+msgstr "Les divisions doivent découper la forme en parties qui se suivent, l’une après l’autre."
 
 #: src/issue_text.rs
 msgid "Division {id} has an invalid bead."
-msgstr "La division {id} a une poignée non valide."
+msgstr "Une extrémité de la division {id} est mal placée : replacez-la sur le contour."
 
 #: src/issue_text.rs
 msgid "Division {id} crosses or touches another division."
@@ -2887,15 +2887,15 @@ msgstr "La division {id} croise ou touche une autre division."
 
 #: src/issue_text.rs
 msgid "Division {id} must cross exactly one region."
-msgstr "La division {id} doit traverser exactement une région."
+msgstr "La division {id} doit traverser une seule partie de la forme, d’un bord à l’autre."
 
 #: src/issue_text.rs
 msgid "Division {id} only cuts off a sliver. Drag one end to the other side."
-msgstr "La division {id} ne coupe qu'un mince éclat. Faites glisser une extrémité de l'autre côté."
+msgstr "La division {id} ne détache qu’une bande très fine. Faites glisser une de ses extrémités vers le bord opposé."
 
 #: src/issue_text.rs
 msgid "Direction {id} has an invalid bead."
-msgstr "La direction {id} a une poignée non valide."
+msgstr "Une extrémité de la direction {id} est mal placée : replacez-la sur le contour."
 
 #: src/issue_text.rs
 msgid "Direction {id} must cross the shape."
@@ -2907,11 +2907,11 @@ msgstr "La direction {id} croise ou touche une autre direction."
 
 #: src/issue_text.rs
 msgid "direction {id}: first bead must be on the same side as the other first beads."
-msgstr "direction {id} : la première poignée doit être du même côté que les autres premières poignées."
+msgstr "la direction {id} part du mauvais bord : toutes les directions doivent partir du même bord."
 
 #: src/issue_text.rs
 msgid "direction {id}: second bead must be on the opposite side; swap its ends if needed."
-msgstr "direction {id} : la deuxième poignée doit être du côté opposé ; inversez ses extrémités si besoin."
+msgstr "la direction {id} doit finir sur le bord opposé. Inversez ses extrémités si besoin."
 
 #: src/issue_text.rs
 msgid "add a stitch direction before generating satin."
@@ -2919,11 +2919,11 @@ msgstr "ajoutez une direction des points avant de générer le satin."
 
 #: src/issue_text.rs
 msgid "direction endpoints must follow opposite sides"
-msgstr "les extrémités des directions doivent suivre des côtés opposés"
+msgstr "toutes les directions doivent aller du même bord vers le bord opposé"
 
 #: src/issue_text.rs
 msgid "direction lines must advance along both sides."
-msgstr "les lignes de direction doivent progresser le long des deux côtés."
+msgstr "les directions doivent se suivre dans le même ordre sur les deux bords."
 
 #: src/issue_text.rs
 msgid "place direction lines inside the column, away from its end caps."
@@ -2931,15 +2931,15 @@ msgstr "placez les lignes de direction dans la colonne, loin de ses extrémités
 
 #: src/issue_text.rs
 msgid "ambiguous end caps; divide the outline into simpler regions."
-msgstr "extrémités de colonne ambiguës ; divisez le contour en régions plus simples."
+msgstr "ZigZag ne trouve pas où la colonne de satin commence et finit. Divisez la forme en parties plus simples."
 
 #: src/issue_text.rs
 msgid "rows cross a gap. Add a virtual division at the base of the notch and direct each side."
-msgstr "des rangs traversent un écart. Ajoutez une division virtuelle à la base de l’encoche et donnez une direction à chaque côté."
+msgstr "des points passent au-dessus d’un vide. Ajoutez une division virtuelle au fond de l’encoche, puis une direction de chaque côté."
 
 #: src/issue_text.rs
 msgid "directions would sew outside this region; add a virtual division or adjust the lines."
-msgstr "ces directions broderaient hors de cette région ; ajoutez une division virtuelle ou ajustez les lignes."
+msgstr "avec ces directions, des points sortiraient de cette partie de la forme. Ajoutez une division virtuelle, ou déplacez les lignes."
 
 #: src/issue_text.rs
 msgid "Satin rows cross this gap"
@@ -2957,7 +2957,7 @@ msgstr[1] "Passe sur {n} points"
 
 #: src/issue_text.rs
 msgid "{seen} mm of route stands out"
-msgstr "{seen} mm de trajet ressortent"
+msgstr "Fil visible sur {seen} mm"
 
 #: src/issue_text.rs
 msgid "{n} stitch, {length} mm between cuts"
@@ -3490,7 +3490,7 @@ msgstr "Cuir et vinyle"
 
 #: src/params.rs
 msgid "Every needle hole stays, and too many in a line cut it. Open fill and satin, long stitches, light underlay, little pull compensation."
-msgstr "Chaque trou d’aiguille reste, et trop de trous alignés le coupent. Remplissage et satin ouverts, points longs, sous-couche légère, peu de compensation de traction."
+msgstr "Les trous d’aiguille restent visibles, et trop de trous alignés découpent la matière. Remplissage et satin peu serrés, points longs, sous-couche légère, peu de compensation de traction."
 
 #: src/cloth.rs
 msgctxt "cloth"
@@ -4065,7 +4065,7 @@ msgstr "Pression"
 
 #: src/editor/tools/brush.rs
 msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
-msgstr "Dessinez une forme à main levée : elle est lissée et remplie, et fermée si vous ne la fermez pas · maintenez à la fin pour reconnaître une forme · Alt pour une ligne droite"
+msgstr "Dessinez une forme à main levée : elle est lissée, remplie et fermée automatiquement · maintenez à la fin pour reconnaître une forme · Alt pour une ligne droite"
 
 #: src/editor/tools/brush.rs
 msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
@@ -4291,7 +4291,7 @@ msgstr "Cliquez sur un bord de la colonne, puis sur l’autre : chaque paire est
 
 #: src/editor/tools/column.rs
 msgid "Click the other edge: the stitch here lies from point to point · Shift: square across, or 45° steps"
-msgstr "Cliquez sur l’autre bord : ici, le point va d’un point à l’autre · Maj : bien en face, ou par pas de 45°"
+msgstr "Cliquez sur l’autre bord : le fil ira du premier clic au second · Maj : bien en face, ou par pas de 45°"
 
 #: src/editor/tools/column.rs
 msgid "Click the next pair, further along (click: a corner, right-click: a curve, Shift: 45° steps) · drag a point to move it · Backspace takes the last one back · Enter ends the column"
@@ -4335,7 +4335,7 @@ msgstr[1] "Tracé prolongé ({n} points)."
 
 #: src/editor/tools/curvature.rs
 msgid "Click to go on from this end (Alt-click: a corner, Shift: 45° steps) · click the other end to close · Enter lets go of it"
-msgstr "Cliquez pour continuer depuis cette extrémité (Alt-clic : un angle, Maj : par pas de 45°) · cliquez sur l’autre extrémité pour fermer · Entrée la relâche"
+msgstr "Cliquez pour continuer depuis cette extrémité (Alt-clic : un angle, Maj : par pas de 45°) · cliquez sur l’autre extrémité pour fermer · Entrée pour terminer sans fermer"
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
@@ -5322,7 +5322,7 @@ msgstr "n’est pas lancé"
 
 #: src/studio/agent.rs
 msgid "That prompt is too long to give Antigravity on Windows. Shorten it, or use another agent."
-msgstr "Cette invite est trop longue pour Antigravity sous Windows. Raccourcissez-la, ou utilisez un autre agent."
+msgstr "Ce message est trop long pour Antigravity sous Windows. Raccourcissez-le, ou utilisez un autre agent."
 
 #: src/studio/agent.rs src/studio/agent_setup.rs
 msgid "Couldn't start {agent}: {error}"
@@ -6114,20 +6114,20 @@ msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un ar
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
-msgstr[0] "{n} étape brodée ensemble : toutes les lignes de placement, un arrêt, puis tous les recouvrements. Le fil et les réglages de chaque étape sont les siens."
-msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un arrêt, puis tous les recouvrements. Le fil et les réglages de chaque étape sont les siens."
+msgstr[0] "{n} étape brodée ensemble : toutes les lignes de placement, un arrêt, puis tous les recouvrements. Chaque étape garde son fil et ses réglages."
+msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un arrêt, puis tous les recouvrements. Chaque étape garde son fil et ses réglages."
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
-msgstr[0] "{n} étape brodée ensemble : toutes les lignes de placement, un arrêt, puis chaque bâti suivi d’un arrêt, puis tous les recouvrements. Posez chaque pièce de tissu à son arrêt."
-msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un arrêt, puis chaque bâti suivi d’un arrêt, puis tous les recouvrements. Posez chaque pièce de tissu à son arrêt."
+msgstr[0] "{n} étape brodée ensemble : toutes les lignes de placement, un arrêt, puis chaque fixation suivie d’un arrêt, puis tous les recouvrements. Posez chaque pièce de tissu à son arrêt."
+msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un arrêt, puis chaque fixation suivie d’un arrêt, puis tous les recouvrements. Posez chaque pièce de tissu à son arrêt."
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, every tack-down, a stop, then every cover. Each step's thread and settings are its own."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, every tack-down, a stop, then every cover. Each step's thread and settings are its own."
-msgstr[0] "{n} étape brodée ensemble : toutes les lignes de placement, un arrêt, tous les bâtis, un arrêt, puis tous les recouvrements. Le fil et les réglages de chaque étape sont les siens."
-msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un arrêt, tous les bâtis, un arrêt, puis tous les recouvrements. Le fil et les réglages de chaque étape sont les siens."
+msgstr[0] "{n} étape brodée ensemble : toutes les lignes de placement, un arrêt, toutes les fixations, un arrêt, puis tous les recouvrements. Chaque étape garde son fil et ses réglages."
+msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un arrêt, toutes les fixations, un arrêt, puis tous les recouvrements. Chaque étape garde son fil et ses réglages."
 
 #: src/studio/applique_steps.rs
 msgid "Broke the appliqué into its steps, sewn as before."
