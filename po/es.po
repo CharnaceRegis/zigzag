@@ -779,6 +779,10 @@ msgstr "Conexiones editables"
 msgid "Contextual Task Bar"
 msgstr "Barra de tareas contextual"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Rotate Hoop"
+msgstr "Rotar bastidor"
+
 #: src/studio/commands.rs
 msgid "Play Stitch-Out"
 msgstr "Reproducir bordado"
@@ -8737,7 +8741,7 @@ msgstr "Haz clic en el contorno del objeto donde debe empezar a bordarse. Esc ca
 msgid "Click on the object's outline where it should finish. Esc cancels."
 msgstr "Haz clic en el contorno del objeto donde debe terminar. Esc cancela."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/settings.rs
 msgctxt "hoop"
 msgid "Custom"
 msgstr "Personalizado"
@@ -11976,6 +11980,10 @@ msgstr "Quitar bastidor"
 #: src/studio/settings.rs
 msgid "New documents start in the chosen hoop."
 msgstr "Los documentos nuevos empiezan en el bastidor elegido."
+
+#: src/studio/settings.rs
+msgid "Choose a hoop…"
+msgstr "Elegir bastidor…"
 
 #: src/studio/settings.rs
 msgid "New hoop width"

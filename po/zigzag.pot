@@ -776,6 +776,10 @@ msgstr ""
 msgid "Contextual Task Bar"
 msgstr ""
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Rotate Hoop"
+msgstr ""
+
 #: src/studio/commands.rs
 msgid "Play Stitch-Out"
 msgstr ""
@@ -8734,7 +8738,7 @@ msgstr ""
 msgid "Click on the object's outline where it should finish. Esc cancels."
 msgstr ""
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/settings.rs
 msgctxt "hoop"
 msgid "Custom"
 msgstr ""
@@ -11971,6 +11975,10 @@ msgstr ""
 
 #: src/studio/settings.rs
 msgid "New documents start in the chosen hoop."
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Choose a hoop…"
 msgstr ""
 
 #: src/studio/settings.rs

@@ -779,6 +779,10 @@ msgstr "可编辑连接"
 msgid "Contextual Task Bar"
 msgstr "上下文任务栏"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Rotate Hoop"
+msgstr "旋转绣框"
+
 #: src/studio/commands.rs
 msgid "Play Stitch-Out"
 msgstr "播放刺绣过程"
@@ -8646,7 +8650,7 @@ msgstr "点按对象轮廓上开始刺绣的位置。按 Esc 取消。"
 msgid "Click on the object's outline where it should finish. Esc cancels."
 msgstr "点按对象轮廓上结束的位置。按 Esc 取消。"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/settings.rs
 msgctxt "hoop"
 msgid "Custom"
 msgstr "自定"
@@ -11840,6 +11844,10 @@ msgstr "移除绣框"
 #: src/studio/settings.rs
 msgid "New documents start in the chosen hoop."
 msgstr "新文稿使用所选的绣框。"
+
+#: src/studio/settings.rs
+msgid "Choose a hoop…"
+msgstr "选择绣框…"
 
 #: src/studio/settings.rs
 msgid "New hoop width"

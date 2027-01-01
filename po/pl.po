@@ -779,6 +779,10 @@ msgstr "Edytowalne połączenia"
 msgid "Contextual Task Bar"
 msgstr "Kontekstowy pasek zadań"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Rotate Hoop"
+msgstr "Obróć tamborek"
+
 #: src/studio/commands.rs
 msgid "Play Stitch-Out"
 msgstr "Odtwórz haftowanie"
@@ -8828,7 +8832,7 @@ msgstr "Kliknij na konturze obiektu, gdzie ma się zacząć haftować. Esc anulu
 msgid "Click on the object's outline where it should finish. Esc cancels."
 msgstr "Kliknij na konturze obiektu, gdzie ma się skończyć. Esc anuluje."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/settings.rs
 msgctxt "hoop"
 msgid "Custom"
 msgstr "Własny"
@@ -12112,6 +12116,10 @@ msgstr "Usuń tamborek"
 #: src/studio/settings.rs
 msgid "New documents start in the chosen hoop."
 msgstr "Nowe dokumenty zaczynają w wybranym tamborku."
+
+#: src/studio/settings.rs
+msgid "Choose a hoop…"
+msgstr "Wybierz tamborek…"
 
 #: src/studio/settings.rs
 msgid "New hoop width"

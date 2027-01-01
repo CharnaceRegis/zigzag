@@ -779,6 +779,10 @@ msgstr "कनेक्शन एडिट करें"
 msgid "Contextual Task Bar"
 msgstr "कॉन्टेक्स्ट टास्क बार"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Rotate Hoop"
+msgstr "हूप घुमाएँ"
+
 #: src/studio/commands.rs
 msgid "Play Stitch-Out"
 msgstr "स्टिच-आउट चलाएँ"
@@ -8737,7 +8741,7 @@ msgstr "ऑब्जेक्ट की आउटलाइन पर वहा�
 msgid "Click on the object's outline where it should finish. Esc cancels."
 msgstr "ऑब्जेक्ट की आउटलाइन पर वहाँ क्लिक करें जहाँ सिलाई खत्म हो। रद्द करने के लिए Esc।"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/settings.rs
 msgctxt "hoop"
 msgid "Custom"
 msgstr "कस्टम"
@@ -11976,6 +11980,10 @@ msgstr "हूप हटाएँ"
 #: src/studio/settings.rs
 msgid "New documents start in the chosen hoop."
 msgstr "नए डॉक्यूमेंट चुने हुए हूप में शुरू होते हैं।"
+
+#: src/studio/settings.rs
+msgid "Choose a hoop…"
+msgstr "हूप चुनें…"
 
 #: src/studio/settings.rs
 msgid "New hoop width"

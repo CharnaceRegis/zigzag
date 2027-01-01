@@ -779,6 +779,10 @@ msgstr "Verbindingen bewerkbaar"
 msgid "Contextual Task Bar"
 msgstr "Contextuele taakbalk"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Rotate Hoop"
+msgstr "Roteer raam"
+
 #: src/studio/commands.rs
 msgid "Play Stitch-Out"
 msgstr "Speel borduren af"
@@ -8737,7 +8741,7 @@ msgstr "Klik op de omtrek van het object waar het moet beginnen met borduren. Es
 msgid "Click on the object's outline where it should finish. Esc cancels."
 msgstr "Klik op de omtrek van het object waar het moet eindigen. Esc annuleert."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/settings.rs
 msgctxt "hoop"
 msgid "Custom"
 msgstr "Aangepast"
@@ -11976,6 +11980,10 @@ msgstr "Verwijder raam"
 #: src/studio/settings.rs
 msgid "New documents start in the chosen hoop."
 msgstr "Nieuwe documenten beginnen in het gekozen raam."
+
+#: src/studio/settings.rs
+msgid "Choose a hoop…"
+msgstr "Kies een raam…"
 
 #: src/studio/settings.rs
 msgid "New hoop width"
