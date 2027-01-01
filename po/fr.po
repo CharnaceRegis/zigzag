@@ -73,7 +73,7 @@ msgstr "Exporter"
 
 #: src/studio/commands.rs
 msgid "Your Machine…"
-msgstr "Ta machine…"
+msgstr "Votre machine…"
 
 #: src/formats/mod.rs src/studio/commands.rs
 msgid "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
@@ -637,11 +637,11 @@ msgstr "Trajet du fil"
 
 #: src/studio/commands.rs
 msgid "Route Thread Along Path"
-msgstr "Faire suivre le tracé au fil"
+msgstr "Faire passer le fil le long du tracé"
 
 #: src/studio/commands.rs
 msgid "Edit Thread Route as Path"
-msgstr "Modifier le trajet du fil comme tracé"
+msgstr "Modifier le trajet du fil comme un tracé"
 
 #: src/studio/commands.rs
 msgid "Clear Thread Route"
@@ -5200,7 +5200,7 @@ msgstr "Ajout des polices…"
 
 #: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
-msgstr "l'export s'est arrêté avant la fin"
+msgstr "l’opération s’est arrêtée avant la fin"
 
 #: src/studio/agent.rs
 msgid "in Terminal"
@@ -7039,7 +7039,7 @@ msgstr "Copies"
 
 #: src/studio/distort.rs
 msgid "Each copy is transformed again from the last; they sew as one object"
-msgstr "Chaque copie est transformée à partir de la précédente ; elles se brodent comme un seul objet"
+msgstr "Chaque copie applique de nouveau ces réglages à la copie précédente. L’ensemble est brodé comme un seul objet."
 
 #: src/studio/distort.rs src/studio/layout.rs
 msgid "Reference point"
@@ -7059,7 +7059,7 @@ msgstr "Aléatoire"
 
 #: src/studio/distort.rs
 msgid "Each object by a random share of these settings"
-msgstr "Chaque objet selon une part aléatoire de ces valeurs"
+msgstr "Varie l’effet au hasard d’un objet à l’autre, sans dépasser les valeurs choisies"
 
 #: src/studio/distort.rs
 msgid "Anchor points"
@@ -7075,7 +7075,7 @@ msgstr "Points de contrôle « sortants »"
 
 #: src/studio/distort.rs
 msgid "A positive angle twists clockwise: most in the middle, not at all at the corners"
-msgstr "Un angle positif tord dans le sens horaire : au maximum au centre, pas du tout aux angles"
+msgstr "Un angle positif fait tourner le centre dans le sens horaire. Plus on s’éloigne du centre, moins la forme tourne ; les coins ne bougent pas."
 
 #: src/studio/distort.rs
 msgid "Ridges"
@@ -7083,11 +7083,11 @@ msgstr "Crêtes"
 
 #: src/studio/distort.rs
 msgid "How many on each segment of the path"
-msgstr "Combien sur chaque segment du tracé"
+msgstr "Nombre de crêtes sur chaque segment du tracé"
 
 #: src/studio/distort.rs
 msgid "Distort & Transform works on shapes: turn text into outlines first (Type › Create Outlines)."
-msgstr "Distorsion et transformation s’applique aux formes : vectorisez d’abord le texte (Texte › Vectoriser)."
+msgstr "Distorsion et transformation ne fonctionne que sur des formes. Pour déformer un texte, vectorisez-le d’abord (Texte › Vectoriser)."
 
 #: src/studio/distort.rs
 msgid "Nothing selected has an effect to remove."
@@ -7107,7 +7107,7 @@ msgstr "Déformer ensemble"
 
 #: src/studio/distort.rs
 msgid "As one shape, by the bounds of the whole selection, rather than each by its own"
-msgstr "Comme une seule forme, selon les limites de toute la sélection, plutôt que chacun selon les siennes"
+msgstr "Déforme toute la sélection comme une seule forme. Si la case est décochée, chaque objet est déformé séparément."
 
 #: src/studio/distort.rs
 msgid "{n} point."
@@ -9245,7 +9245,7 @@ msgstr "Impossible de redessiner le lettrage : {error}"
 
 #: src/studio/fonts.rs
 msgid "Downloaded {fonts}."
-msgstr "{fonts} téléchargé."
+msgstr "Téléchargement terminé : {fonts}."
 
 #: src/studio/fonts.rs
 msgid "Couldn't download the font {font}: a stand-in is shown."
@@ -9257,7 +9257,7 @@ msgstr "Impossible de télécharger {font}"
 
 #: src/studio/fonts.rs
 msgid "This lettering is set in {font}, which ZigZag couldn't download ({why}). It's shown, and would sew, in a stand-in font until {font} is here."
-msgstr "Ce lettrage est en {font}, que ZigZag n’a pas pu télécharger ({why}). Il est affiché, et serait brodé, dans une police de remplacement jusqu’à ce que {font} soit disponible."
+msgstr "Ce texte utilise la police {font}, que ZigZag n’a pas pu télécharger ({why}). En attendant qu’elle soit disponible, il sera affiché et brodé avec une police de remplacement."
 
 #: src/studio/fonts.rs src/studio/sew.rs src/studio/trace_ui/models.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/firmware.rs
 msgid "Try Again"
@@ -9417,11 +9417,11 @@ msgstr "Modification du groupe « {group} »."
 
 #: src/studio/layout.rs
 msgid "Scaled the selection to {percent}% ({size}) to fit the {hoop} hoop."
-msgstr "Sélection mise à {percent} % ({size}) pour tenir dans le cadre {hoop}."
+msgstr "Sélection redimensionnée à {percent} % ({size}) pour rentrer dans le cadre {hoop}."
 
 #: src/studio/layout.rs
 msgid "Scaled the design to {percent}% ({size}) to fit the {hoop} hoop."
-msgstr "Dessin mis à {percent} % ({size}) pour tenir dans le cadre {hoop}."
+msgstr "Dessin redimensionné à {percent} % ({size}) pour rentrer dans le cadre {hoop}."
 
 #: src/studio/layout.rs
 msgid "{operation}: {objects} into one shape."
@@ -9446,8 +9446,8 @@ msgstr "Impossible de décaler : {error}"
 #: src/studio/layout.rs
 msgid "Released into {n} object, grouped. Each one has its own stitch settings now."
 msgid_plural "Released into {n} objects, grouped. Each one has its own stitch settings now."
-msgstr[0] "Séparé en {n} objet, groupé. Chacun a maintenant ses propres réglages de point."
-msgstr[1] "Séparé en {n} objets, groupés. Chacun a maintenant ses propres réglages de point."
+msgstr[0] "Objet séparé en {n} objet, placé dans un groupe. Il a maintenant ses propres réglages de point."
+msgstr[1] "Objet séparé en {n} objets, réunis dans un groupe. Chacun a maintenant ses propres réglages de point."
 
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
@@ -9490,8 +9490,8 @@ msgstr "Impossible de créer la forme remplie : {error}"
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."
 msgid_plural "Narrowed {n} strokes to what satin sews: a stitch right across them now."
-msgstr[0] "{n} trait réduit à la largeur du satin : un point le traverse maintenant."
-msgstr[1] "{n} traits réduits à la largeur du satin : un point les traverse maintenant."
+msgstr[0] "{n} trait réduit à une largeur adaptée au satin : chaque point va maintenant d’un bord à l’autre."
+msgstr[1] "{n} traits réduits à une largeur adaptée au satin : chaque point va maintenant d’un bord à l’autre."
 
 #: src/studio/layout.rs
 msgid "Couldn't narrow: {error}"
@@ -9631,7 +9631,7 @@ msgstr "Distance de décalage"
 
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
-msgstr "Une nouvelle forme autour de chaque objet sélectionné (à l’intérieur, si négatif), brodée juste avant lui."
+msgstr "Ajoute sous chaque objet sélectionné une forme qui suit son contour. Distance positive : forme plus grande que l’objet. Distance négative : forme plus petite."
 
 #: src/studio/layout.rs
 msgid "Shape added around the selection."
@@ -9659,7 +9659,7 @@ msgstr "Impossible de l’utiliser comme forme autour : {error}"
 
 #: src/studio/layout.rs src/studio/linked_row.rs
 msgid "Unlinked: it no longer follows its objects."
-msgstr "Déliée : elle ne suit plus ses objets."
+msgstr "Forme déliée : elle ne suit plus les objets qu’elle entoure."
 
 #: src/studio/layout.rs
 msgid "Couldn't unlink the shape: {error}"
@@ -9723,7 +9723,7 @@ msgstr "Téléchargée depuis zigzag.diy quand vous la choisissez"
 
 #: src/studio/lettering.rs
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
-msgstr "Ses lettres ont été numérisées à {size} de haut : aussi loin de cette taille, leurs points s'étirent ou se tassent."
+msgstr "Les lettres de cette police sont prévues pour {size} de haut. La taille choisie en est trop éloignée : les points seront trop étirés ou trop serrés."
 
 #: src/studio/lettering.rs
 msgid "Your text"
@@ -9771,11 +9771,11 @@ msgstr "Saut"
 
 #: src/studio/lettering.rs
 msgid "Letters this near are joined by a jump, uncut: a loose thread to snip"
-msgstr "Les lettres aussi proches sont reliées par un saut, sans coupe : un fil libre à couper"
+msgstr "Relie les lettres proches par un saut, sans couper le fil : il faudra le couper à la main"
 
 #: src/studio/lettering.rs
 msgid "Letters this near are joined by running stitches, uncut"
-msgstr "Les lettres aussi proches sont reliées par des points droits, sans coupe"
+msgstr "Relie les lettres proches par des points droits, sans couper le fil"
 
 #: src/studio/lettering.rs
 msgid "How far apart letters may be and still be joined"
@@ -9867,7 +9867,7 @@ msgstr "Position sur le tracé où le texte doit s’arrêter : les lettres qui 
 
 #: src/studio/lettering.rs
 msgid "Where along the path the text starts"
-msgstr "Où le texte commence le long du tracé"
+msgstr "Position sur le tracé où le texte commence"
 
 #: src/studio/lettering.rs
 msgctxt "text on a path"
@@ -9894,7 +9894,7 @@ msgstr "Impossible de convertir en texte : {error}"
 
 #: src/studio/lettering.rs
 msgid "Each letter is a shape now. Drag the yellow line to turn its stitches, or draw one across it; pick the next letter in Layers."
-msgstr "Chaque lettre est maintenant une forme. Faites glisser la ligne jaune pour tourner ses points, ou tracez-en une en travers ; choisissez la lettre suivante dans Calques."
+msgstr "Chaque lettre est maintenant une forme. Pour orienter ses points, faites glisser la ligne jaune ou tracez-en une autre sur la lettre. Choisissez la lettre suivante dans Calques."
 
 #: src/studio/lettering.rs
 msgid "Couldn't create outlines: {error}"
@@ -10028,7 +10028,7 @@ msgstr "Cloud : {why}"
 
 #: src/studio/library.rs
 msgid "{file} was saved again while it went up: save it once more to put that in the cloud too."
-msgstr "{file} a été réenregistré pendant l’envoi : enregistrez-le encore une fois pour que cela aille aussi dans le cloud."
+msgstr "{file} a été modifié pendant l’envoi. Enregistrez-le à nouveau pour mettre la dernière version dans le cloud."
 
 #: src/studio/library.rs
 msgid "the stitches couldn't be planned"
@@ -10052,11 +10052,11 @@ msgstr "Ouverture de {name}…"
 
 #: src/studio/library.rs
 msgid "Opened theirs. Yours is kept beside it as {file}."
-msgstr "L’autre est ouvert. Le vôtre est conservé à côté sous le nom {file}."
+msgstr "La version du cloud est ouverte. La vôtre est conservée en copie sous le nom {file}."
 
 #: src/studio/library.rs
 msgid "This copy has changes that haven't gone up yet: save it to put them in the cloud."
-msgstr "Cette copie a des modifications pas encore envoyées : enregistrez-la pour les mettre dans le cloud."
+msgstr "Certaines modifications ne sont pas encore dans le cloud. Enregistrez le dessin pour les envoyer."
 
 #: src/studio/library.rs
 msgid "This Computer"
@@ -10076,7 +10076,7 @@ msgstr "Gardez vos dessins dans le cloud"
 
 #: src/studio/library.rs
 msgid "Free with a zigzag.diy account: {size} for your designs, to open on any computer signed in to it."
-msgstr "Gratuit avec un compte zigzag.diy : {size} pour vos dessins, à ouvrir sur tout ordinateur connecté à ce compte."
+msgstr "Gratuit avec un compte zigzag.diy : {size} pour vos dessins, que vous retrouvez sur tout ordinateur connecté à ce compte."
 
 #: src/studio/library.rs src/studio/settings.rs
 msgid "Sign In…"
@@ -10112,7 +10112,7 @@ msgstr "Supprimer « {name} » du cloud ?"
 
 #: src/studio/library.rs
 msgid "It's taken off zigzag.diy, with its earlier versions and any page it's shared on. A copy open here stays on this computer."
-msgstr "Il est retiré de zigzag.diy, avec ses versions précédentes et toute page où il est partagé. Une copie ouverte ici reste sur cet ordinateur."
+msgstr "Les versions précédentes et les liens de partage de ce dessin seront aussi supprimés. Si vous l’avez déjà ouvert sur cet ordinateur, il y reste enregistré."
 
 #: src/studio/library.rs
 msgid "Delete “{name}” from the cloud…"
@@ -10140,7 +10140,7 @@ msgstr "Ouvrir l’autre"
 
 #: src/studio/library.rs
 msgid "{file} is no longer in front: save it again there to choose."
-msgstr "{file} n’est plus au premier plan : enregistrez-le à nouveau là pour choisir."
+msgstr "{file} n’est plus l’onglet affiché. Revenez-y et enregistrez à nouveau pour choisir la version à garder."
 
 #: src/studio/link.rs
 msgid "That ZigZag link can't be opened: {why}."
@@ -10864,11 +10864,11 @@ msgstr "Retirer de la galerie"
 
 #: src/studio/patterns.rs
 msgid "Keep the stitches on each shape."
-msgstr "Conserver les points sur chaque forme."
+msgstr "Les formes qui utilisent ce motif gardent leurs points."
 
 #: src/studio/patterns.rs
 msgid "Create on Canvas"
-msgstr "Créer sur la toile"
+msgstr "Créer sur le plan de travail"
 
 #: src/studio/patterns.rs
 msgid "Opens this pattern in a tab of its own, with all the drawing tools"
@@ -10884,11 +10884,11 @@ msgstr "Enregistrer et appliquer"
 
 #: src/studio/patterns.rs
 msgid "Edit on Canvas"
-msgstr "Modifier sur la toile"
+msgstr "Modifier sur le plan de travail"
 
 #: src/studio/patterns.rs
 msgid "Pattern saved. Select a shape and choose Pattern Fill."
-msgstr "Motif enregistré. Sélectionnez une forme puis Remplissage à motif."
+msgstr "Motif enregistré. Pour l’utiliser, sélectionnez une forme, puis choisissez Remplissage à motif."
 
 #: src/studio/patterns.rs
 msgid "Draw one repeat of the pattern, then save it to your design."
@@ -11020,7 +11020,7 @@ msgstr "Format"
 
 #: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
-msgstr "Fiche pour chacun"
+msgstr "Une fiche par nom"
 
 #: src/studio/personalise.rs
 msgid "A production worksheet (HTML) beside each file, with the name as its title"
@@ -11046,7 +11046,7 @@ msgstr "Noms (CSV ou texte)"
 
 #: src/studio/personalise.rs src/studio/trace_ui.rs
 msgid "Stitching the preview…"
-msgstr "Broderie de l’aperçu…"
+msgstr "Préparation de l’aperçu…"
 
 #: src/studio/personalise.rs
 msgid "The widest name shows here"
@@ -11186,7 +11186,7 @@ msgstr "Copier la liste"
 
 #: src/studio/recolor_artwork.rs
 msgid "The threads in sewing order, as text: to buy or get out"
-msgstr "Les fils dans l'ordre de broderie, en texte : pour les acheter ou les sortir"
+msgstr "Copie la liste des fils dans l’ordre de broderie, pour les acheter ou les préparer"
 
 #: src/studio/recolor_artwork.rs src/studio/thread_match.rs
 msgid "Copied the list of threads."
@@ -11332,11 +11332,11 @@ msgstr "Fil {k} sur {total}"
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "The needle goes around the outline without sewing, to check where it lands."
-msgstr "L’aiguille fait le tour du contour sans broder, pour vérifier où il tombe."
+msgstr "L’aiguille fait le tour du dessin sans broder, pour vérifier qu’il est bien placé."
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Drag the bar to move the needle, then Resume."
-msgstr "Faites glisser la barre pour déplacer l’aiguille, puis Reprendre."
+msgstr "Faites glisser la barre pour déplacer l’aiguille, puis cliquez sur Reprendre."
 
 #: src/studio/rehearse.rs src/studio/sew.rs
 msgid "Resume"
@@ -11589,15 +11589,15 @@ msgstr[1] "vos {n} documents"
 
 #: src/studio/session.rs
 msgid "The app went down last time while reopening {what}, so it wasn't reopened."
-msgstr "L’app a planté la dernière fois en rouvrant {what}, il n’a donc pas été rouvert."
+msgstr "La dernière fois, ZigZag a planté en rouvrant {what}. Cette fois, il ne l’a pas rouvert."
 
 #: src/studio/session.rs
 msgid "The app went down last time while reopening {what}, so it wasn't reopened. Its unsaved changes are kept in {file}."
-msgstr "L’app a planté la dernière fois en rouvrant {what}, il n’a donc pas été rouvert. Ses modifications non enregistrées sont conservées dans {file}."
+msgstr "La dernière fois, ZigZag a planté en rouvrant {what}. Cette fois, il ne l’a pas rouvert. Les modifications non enregistrées sont conservées dans {file}."
 
 #: src/studio/session.rs
 msgid "The app went down last time while reopening {what}, so they weren't reopened. Their unsaved changes are kept in {folder}."
-msgstr "L’app a planté la dernière fois en rouvrant {what}, ils n’ont donc pas été rouverts. Leurs modifications non enregistrées sont conservées dans {folder}."
+msgstr "La dernière fois, ZigZag a planté en rouvrant {what}. Cette fois, il ne les a pas rouverts. Les modifications non enregistrées sont conservées dans {folder}."
 
 #: src/studio/session.rs
 msgid "Picked up where you left off: {n} document."
@@ -12384,7 +12384,7 @@ msgstr "Test après l’envoi"
 
 #: src/studio/sew.rs
 msgid "Show this when the machine needs you"
-msgstr "Afficher ceci quand la machine a besoin de vous"
+msgstr "Rouvrir cette fenêtre dès qu’il faut intervenir sur la machine"
 
 #: src/studio/sew.rs
 msgid "Skitch How-To Videos"
@@ -12468,7 +12468,7 @@ msgstr "Fermez Artspira : la Skitch ne communique qu’avec une app à la fois."
 
 #: src/studio/sew.rs
 msgid "First time? Hold its Bluetooth button until it beeps, then Try Again."
-msgstr "Première fois ? Maintenez son bouton Bluetooth jusqu’au bip, puis Réessayer."
+msgstr "Première fois ? Maintenez le bouton Bluetooth de la Skitch jusqu’au bip, puis cliquez sur Réessayer."
 
 #: src/studio/sew.rs
 msgid "Couldn't connect"
@@ -12520,11 +12520,11 @@ msgstr "Centré"
 
 #: src/studio/sew.rs
 msgid "Trace the outline first"
-msgstr "Suivre le contour d’abord"
+msgstr "Faire d’abord le tour du dessin"
 
 #: src/studio/sew.rs
 msgid "After sending, the needle goes around the design's outline without sewing, so you can check where it lands"
-msgstr "Après l’envoi, l’aiguille fait le tour du contour du dessin sans broder, pour que vous puissiez vérifier où il tombe"
+msgstr "Après l’envoi, l’aiguille fait le tour du dessin sans broder, pour vérifier qu’il est bien placé"
 
 #: src/studio/sew.rs src/studio/wlan.rs
 msgid "Send Design"
@@ -12556,7 +12556,7 @@ msgstr "Appuyez sur Marche sur la machine"
 
 #: src/studio/sew.rs
 msgid "To go back first, drag the bar or use Needle below."
-msgstr "Pour revenir en arrière d’abord, faites glisser la barre ou utilisez Aiguille ci-dessous."
+msgstr "Pour revenir en arrière avant de repartir, faites glisser la barre ou utilisez Aiguille ci-dessous."
 
 #: src/studio/sew.rs
 msgid "Same thread again"
@@ -12576,7 +12576,7 @@ msgstr "Coupez et retirez l’ancien fil."
 
 #: src/studio/sew.rs
 msgid "Thread this one, needle too."
-msgstr "Enfilez celui-ci, aiguille comprise."
+msgstr "Enfilez le nouveau fil, jusque dans l’aiguille."
 
 #: src/studio/sew.rs
 msgid "Clear the problem on the machine."
@@ -12602,11 +12602,11 @@ msgstr "Suivant : {thread}"
 
 #: src/studio/sew.rs
 msgid "Readies the machine: then press Start on it"
-msgstr "Prépare la machine : appuyez ensuite sur Marche sur celle-ci"
+msgstr "Prépare la machine. Appuyez ensuite sur le bouton Marche/Arrêt de la Skitch"
 
 #: src/studio/sew.rs
 msgid "Pause with the Start/Stop button on the Skitch: it can't be paused over Bluetooth."
-msgstr "Mettez en pause avec le bouton Marche/Arrêt de la Skitch : elle ne peut pas être mise en pause en Bluetooth."
+msgstr "Pour mettre en pause, appuyez sur le bouton Marche/Arrêt de la Skitch : ce n’est pas possible en Bluetooth."
 
 #: src/studio/sew.rs
 msgid "End Job"
@@ -12798,7 +12798,7 @@ msgstr "Impossible d’écrire le dessin : {error}"
 
 #: src/studio/share.rs
 msgid "Its old page was gone, so this is a new one."
-msgstr "Son ancienne page n’existait plus, celle-ci est donc nouvelle."
+msgstr "L’ancienne page de ce dessin n’existe plus. Une nouvelle page a été créée, avec un nouveau lien."
 
 #: src/studio/share.rs
 msgid "Shared, and the link is copied."
@@ -12818,7 +12818,7 @@ msgstr "Supprimé de zigzag.diy."
 
 #: src/studio/share.rs
 msgid "Status updated on its page."
-msgstr "Statut mis à jour sur sa page."
+msgstr "État mis à jour sur la page du dessin."
 
 #: src/studio/share.rs
 msgid "Your customer approved {name}."
@@ -12854,11 +12854,11 @@ msgstr "Obtenir le lien"
 
 #: src/studio/share.rs
 msgid "Put it on zigzag.diy as set above, and copy its address"
-msgstr "Le mettre sur zigzag.diy comme réglé ci-dessus, et copier son adresse"
+msgstr "Publie le dessin sur zigzag.diy avec les réglages ci-dessus, et copie le lien"
 
 #: src/studio/share.rs
 msgid "Shared from {by}. Sign in as them in Settings › Account to change it."
-msgstr "Partagé par {by}. Connectez-vous sous ce compte dans Réglages › Compte pour le modifier."
+msgstr "Partagé par {by}. Pour modifier ce partage, connectez-vous avec ce compte dans Réglages › Compte."
 
 #: src/studio/share.rs src/studio/teach.rs src/studio/wlan/connect/firmware.rs
 msgid "Update"
@@ -12866,7 +12866,7 @@ msgstr "Mettre à jour"
 
 #: src/studio/share.rs
 msgid "Changed since it was shared: put this version up"
-msgstr "Modifié depuis le partage : mettre en ligne cette version"
+msgstr "Le dessin a changé depuis son partage. Cliquez pour mettre en ligne la nouvelle version."
 
 #: src/studio/share.rs
 msgid "New link"
@@ -12926,11 +12926,11 @@ msgstr "Pour un client. Il voit le dessin, sa taille et ses fils, puis l’appro
 
 #: src/studio/share.rs
 msgid "What its page says about the order. The link stays the same."
-msgstr "Ce que sa page dit de la commande. Le lien reste le même."
+msgstr "État de la commande affiché sur la page du dessin. Le lien ne change pas."
 
 #: src/studio/share.rs
 msgid "Not on its page"
-msgstr "Pas sur sa page"
+msgstr "Rien n’est affiché sur la page"
 
 #: src/studio/share.rs
 msgid "Note"
@@ -12938,11 +12938,11 @@ msgstr "Note"
 
 #: src/studio/share.rs
 msgid "A line for your customer"
-msgstr "Une ligne pour votre client"
+msgstr "Un mot pour votre client"
 
 #: src/studio/share.rs
 msgid "Add a line for your customer"
-msgstr "Ajouter une ligne pour votre client"
+msgstr "Ajouter un mot pour votre client"
 
 #: src/studio/share.rs
 msgid "Delete from zigzag.diy…"
@@ -12974,11 +12974,11 @@ msgstr "Pas pour un BAT : il est réservé au client à qui vous l’envoyez."
 
 #: src/studio/share.rs
 msgid "Only people you send it to. Forever, unless you choose a time."
-msgstr "Seulement les personnes à qui vous l’envoyez. Pour toujours, sauf si vous choisissez une durée."
+msgstr "Seules les personnes qui ont le lien voient le dessin. Le lien n’expire pas, sauf si vous choisissez une durée."
 
 #: src/studio/share.rs
 msgid "Its page and links stop working."
-msgstr "Sa page et ses liens cessent de fonctionner."
+msgstr "La page du dessin et ses liens ne fonctionneront plus."
 
 #: src/studio/share.rs
 msgid "See an example"
@@ -13126,21 +13126,21 @@ msgstr "Écarts fondus"
 
 #: src/studio/simplify.rs
 msgid "No gaps where the thread blends in"
-msgstr "Aucun écart où le fil se fond"
+msgstr "Aucun écart où le fil passerait inaperçu"
 
 #: src/studio/simplify.rs
 msgid "{n} more cut saved where the thread blends in"
 msgid_plural "{n} more cuts saved where the thread blends in"
-msgstr[0] "{n} coupe de plus économisée là où le fil se fond"
-msgstr[1] "{n} coupes de plus économisées là où le fil se fond"
+msgstr[0] "{n} coupe de plus évitée, là où le fil passe inaperçu"
+msgstr[1] "{n} coupes de plus évitées, là où le fil passe inaperçu"
 
 #: src/studio/simplify.rs
 msgid "Sew each thread together"
-msgstr "Broder chaque fil d’un coup"
+msgstr "Regrouper les mêmes fils"
 
 #: src/studio/simplify.rs
 msgid "Reorder the layers so each thread sews in as few goes as the layering allows (Group Colors)"
-msgstr "Réorganiser les calques pour que chaque fil se brode en aussi peu de fois que la superposition le permet (Grouper les couleurs)"
+msgstr "Réorganise les calques pour changer de fil le moins souvent possible, en respectant leur superposition (Grouper les couleurs)"
 
 #: src/studio/simplify.rs
 msgid "Similar Layers"
@@ -13152,7 +13152,7 @@ msgstr "Tous ceux qui se touchent"
 
 #: src/studio/simplify.rs
 msgid "Every layer stays a layer."
-msgstr "Chaque calque reste un calque."
+msgstr "Les calques ne sont pas réunis."
 
 #: src/studio/simplify.rs
 msgid "Layers in one thread that touch and are sewn the same way (fill with fill, satin with satin) become one shape. A satin on a fill stays."
@@ -13200,7 +13200,7 @@ msgstr[1] "{n} calques réunis avec leur voisin"
 
 #: src/studio/simplify.rs
 msgid "Simplified: the same to sew as before."
-msgstr "Simplifié : la même broderie qu’avant."
+msgstr "Simplification terminée : rien n’a changé dans la broderie."
 
 #: src/studio/simplify.rs
 msgid "Simplified: {list}."
@@ -13630,7 +13630,7 @@ msgstr "Vos modifications seront perdues si vous ne les enregistrez pas."
 
 #: src/studio/tabs.rs
 msgid "If you don't, nothing is lost: they come back as they are the next time you open ZigZag. Their files stay as they were until you save."
-msgstr "Sinon, rien n’est perdu : ils reviennent tels quels à la prochaine ouverture de ZigZag. Leurs fichiers restent inchangés jusqu’à ce que vous enregistriez."
+msgstr "Si vous ne les enregistrez pas, rien n’est perdu : vous les retrouverez tels quels à la prochaine ouverture de ZigZag. Leurs fichiers ne changeront qu’une fois enregistrés."
 
 #: src/studio/tabs.rs
 msgid "Don't Save"
@@ -13638,7 +13638,7 @@ msgstr "Ne pas enregistrer"
 
 #: src/studio/tabs.rs
 msgid "Replacing it loses those changes. Save As keeps both."
-msgstr "Le remplacer efface ces modifications. Enregistrer sous conserve les deux."
+msgstr "Si vous le remplacez, ces modifications seront perdues. « Enregistrer sous » conserve les deux versions."
 
 #: src/studio/tabs.rs
 msgid "Replace"
@@ -13696,7 +13696,7 @@ msgstr "Largeur du satin, centré sur le bord de la forme"
 
 #: src/studio/taskbar.rs
 msgid "How far the prongs reach into the shape"
-msgstr "Jusqu’où les dents pénètrent dans la forme"
+msgstr "Longueur des dents vers l’intérieur de la forme"
 
 #: src/studio/taskbar.rs
 msgid "Outline width"
@@ -13720,11 +13720,11 @@ msgstr "Contour activé : un point droit autour du bord. Son point, son fil et s
 
 #: src/studio/taskbar.rs
 msgid "Outline row closed. The outline is still there: its button shows its thread."
-msgstr "Ligne du contour fermée. Le contour est toujours là : son bouton montre son fil."
+msgstr "Réglages du contour masqués. Le contour est toujours là : le bouton Contour affiche la couleur de son fil."
 
 #: src/studio/taskbar.rs
 msgid "These all have outlines. Select one to set its outline up, or Object › Path › Remove Outline takes them all off."
-msgstr "Tous ont un contour. Sélectionnez-en un pour régler son contour, ou Objet › Tracé › Supprimer le contour les retire tous."
+msgstr "Tous les objets sélectionnés ont déjà un contour. Pour en régler un, sélectionnez un seul objet. Pour tous les retirer : Objet › Tracé › Supprimer le contour."
 
 #: src/studio/taskbar.rs
 msgid "Task bar options"
@@ -13761,11 +13761,11 @@ msgstr "Contour : une ligne de points autour de la forme, dans son propre fil"
 
 #: src/studio/taskbar.rs
 msgid "Outline: on (click to close its row; the outline stays)"
-msgstr "Contour : activé (cliquez pour fermer sa ligne ; le contour reste)"
+msgstr "Contour : activé (cliquez pour masquer ses réglages, sans supprimer le contour)"
 
 #: src/studio/taskbar.rs
 msgid "Outline: on (click to open its row)"
-msgstr "Contour : activé (cliquez pour ouvrir sa ligne)"
+msgstr "Contour : activé (cliquez pour afficher ses réglages)"
 
 #: src/studio/taskbar.rs
 msgid "Move Task Bar"
@@ -13934,7 +13934,7 @@ msgstr "Enregistrement de la vidéo de la leçon…"
 
 #: src/studio/teach.rs
 msgid "{kind} is its stitch type already. Clicking it again would turn its stitching off."
-msgstr "{kind} est déjà son type de point. Un nouveau clic désactiverait sa broderie."
+msgstr "Le type de point est déjà {kind}. Si on cliquait encore dessus, l’objet ne serait plus brodé."
 
 #: src/studio/teach.rs
 msgctxt "lesson"
@@ -13955,7 +13955,7 @@ msgstr "Enregistrement de la leçon en vidéo"
 
 #: src/studio/teach.rs
 msgid "It plays from the start. Press Esc to stop without saving."
-msgstr "Elle est lue depuis le début. Appuyez sur Échap pour arrêter sans enregistrer."
+msgstr "La leçon est rejouée depuis le début. Appuyez sur Échap pour arrêter sans enregistrer la vidéo."
 
 #: src/studio/teach.rs
 msgid "That step didn't work. {agent} is finding another way to show it…"
@@ -13967,15 +13967,15 @@ msgstr "Le professeur n’a pas pu montrer cette étape."
 
 #: src/studio/teach.rs
 msgid "That part is shown. {agent} is still working…"
-msgstr "Cette partie est montrée. {agent} travaille encore…"
+msgstr "Cette partie est terminée. {agent} prépare la suite…"
 
 #: src/studio/teach.rs
 msgid "That's the whole lesson."
-msgstr "C’est toute la leçon."
+msgstr "La leçon est terminée."
 
 #: src/studio/teach.rs
 msgid "Choose the file in the dialog: the lesson goes on from there."
-msgstr "Choisissez le fichier dans la boîte de dialogue : la leçon reprend à partir de là."
+msgstr "Choisissez le fichier dans la boîte de dialogue. La leçon reprendra ensuite."
 
 #: src/studio/teach.rs
 msgid "Step {n} of {count}"
@@ -13995,7 +13995,7 @@ msgstr "Enregistrer en vidéo"
 
 #: src/studio/teach.rs
 msgid "Save the lesson as a video: it's made in the background, and you can carry on meanwhile"
-msgstr "Enregistrer la leçon en vidéo : elle est créée en arrière-plan, et vous pouvez continuer pendant ce temps"
+msgstr "Enregistre la leçon en vidéo. Vous pouvez continuer à travailler pendant sa création."
 
 #: src/studio/teach.rs
 msgid "Collapse the Lesson Bar"
@@ -14043,7 +14043,7 @@ msgstr "Coupes rapides"
 
 #: src/studio/teach.rs
 msgid "Go straight to each thing done: the pointer's trips across the window are left out of the video"
-msgstr "Va droit à chaque action : les trajets du pointeur dans la fenêtre sont coupés de la vidéo"
+msgstr "Passe directement d’une action à l’autre : la vidéo ne montre pas les déplacements du pointeur"
 
 #: src/studio/teach.rs
 msgid "Split"
@@ -14055,7 +14055,7 @@ msgstr "Scinder la vue : le professeur montre chaque étape sur une copie de vot
 
 #: src/studio/teach.rs
 msgid "Sent: the teacher reads it when it's done with what it's doing."
-msgstr "Envoyé : le professeur le lira quand il aura fini ce qu'il fait."
+msgstr "Message envoyé. Le professeur le lira dès qu’il aura terminé."
 
 #: src/studio/teach.rs
 msgid "Thinking…"
@@ -14087,7 +14087,7 @@ msgstr "Création de la vidéo"
 
 #: src/studio/teach.rs
 msgid "Stop making the video: nothing of it is kept"
-msgstr "Arrêter la création de la vidéo : rien n'en est conservé"
+msgstr "Arrête la création de la vidéo, sans rien enregistrer"
 
 #: src/studio/teach.rs
 msgid "Cancel the video"
@@ -14395,7 +14395,7 @@ msgstr "Aucun fond distinct trouvé. L’image entière est conservée."
 
 #: src/studio/trace_ui/controls.rs
 msgid "One thread in rows across the photo: wide where it's dark, a single line where it's light. Resize it or change these in the Stitch panel, and it's sewn again."
-msgstr "Un seul fil en rangs à travers la photo : large là où elle est sombre, une simple ligne là où elle est claire. Redimensionnez-la ou modifiez ces réglages dans le panneau Point, et elle est rebrodée."
+msgstr "La photo est brodée en rangs, avec un seul fil : rangs larges dans les zones sombres, simple ligne dans les zones claires. Si vous changez sa taille ou ses réglages dans le panneau Point, les points sont recalculés."
 
 #: src/studio/trace_ui/controls.rs
 msgid "Pick from picture"
@@ -14443,7 +14443,7 @@ msgstr "Jusqu’à"
 
 #: src/studio/trace_ui/controls.rs src/studio/trace_ui/cross.rs
 msgid "Ignore specks"
-msgstr "Sans taches"
+msgstr "Taches ignorées"
 
 #: src/studio/trace_ui/controls.rs
 msgid "Adjust image"
@@ -14619,7 +14619,7 @@ msgstr "impossible de dessiner l’aperçu"
 
 #: src/studio/trace_ui.rs
 msgid "Everything in the picture is the fabric's color. Lower the tolerance."
-msgstr "Tout dans l’image est de la couleur du tissu. Réduisez la tolérance."
+msgstr "Toute l’image est de la couleur du tissu. Réduisez la tolérance."
 
 #: src/studio/trace_ui.rs
 msgid "Picture's colors"
@@ -14693,11 +14693,11 @@ msgstr "Impossible d’importer la vectorisation : {error}"
 
 #: src/studio/trace_ui.rs
 msgid "Traced {what}. Save to keep it as SVG."
-msgstr "{what} vectorisé. Enregistrez pour le conserver en SVG."
+msgstr "Vectorisation terminée : {what}. Enregistrez pour la conserver en SVG."
 
 #: src/studio/trace_ui.rs
 msgid "Placed traced {what}."
-msgstr "{what} vectorisé importé."
+msgstr "Vectorisation ajoutée au dessin : {what}."
 
 #: src/studio/update/windows.rs
 msgid "Windows couldn't finish the update. Close other copies of ZigZag and try again."
