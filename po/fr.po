@@ -4287,11 +4287,11 @@ msgstr "Largeur de remplissage qui passe sous le contour, pour que le tissu ne s
 
 #: src/editor/tools/column.rs
 msgid "Click one edge of the column, then the other: each pair is a stitch across it · click for a corner, right-click for a curve"
-msgstr "Cliquez sur un bord de la colonne, puis sur l’autre : chaque paire est un point en travers · clic pour un angle, clic droit pour une courbe"
+msgstr "Cliquez là où passe un bord de la colonne, puis en face, sur l’autre bord, et ainsi de suite · clic pour un angle, clic droit pour une courbe"
 
 #: src/editor/tools/column.rs
 msgid "Click one edge of the column, then the other: each pair is a stitch across it"
-msgstr "Cliquez sur un bord de la colonne, puis sur l’autre : chaque paire est un point en travers"
+msgstr "Cliquez là où passe un bord de la colonne, puis en face, sur l’autre bord, et ainsi de suite"
 
 #: src/editor/tools/column.rs
 msgid "Click the other edge: the stitch here lies from point to point · Shift: square across, or 45° steps"
@@ -4307,7 +4307,7 @@ msgstr "Placez les deux points suivants, un sur chaque bord (Alt-clic : un angle
 
 #: src/editor/tools/column.rs
 msgid "A column needs two pairs of points: nothing drawn."
-msgstr "Une colonne demande deux paires de points : rien n’a été tracé."
+msgstr "Rien n’a été tracé : il faut au moins deux points sur chaque bord de la colonne."
 
 #: src/editor/tools/column.rs
 msgid "Drew a satin column with {n} rung."
@@ -4343,7 +4343,7 @@ msgstr "Cliquez pour continuer depuis cette extrémité (Alt-clic : un angle, Ma
 
 #: src/editor/tools/curvature.rs
 msgid "Drag a point to move it · double-click one to turn it between smooth and corner · click the outline to add a point · Backspace takes the picked one out · click away to draw"
-msgstr "Faites glisser un point pour le déplacer · double-cliquez pour passer de lisse à angle · cliquez sur le contour pour ajouter un point · Retour arrière retire le point choisi · cliquez à côté pour dessiner"
+msgstr "Faites glisser un point pour le déplacer · double-cliquez dessus pour en faire un angle ou une courbe · cliquez sur le contour pour ajouter un point · Retour arrière pour supprimer le point sélectionné · cliquez à côté pour dessiner"
 
 #: src/editor/tools/curvature.rs src/editor/tools/path_edit.rs
 msgid "Made a corner point."
@@ -4375,23 +4375,23 @@ msgstr "Cliquez d’abord sur un objet pour lire son fil et ses réglages."
 
 #: src/editor/tools/eyedropper.rs
 msgid "Read {object}: Alt-click an object to give it this thread and these settings."
-msgstr "{object} lu : Alt-clic sur un objet pour lui donner ce fil et ces réglages."
+msgstr "Fil et réglages de {object} copiés. Alt-clic sur un autre objet pour les lui appliquer."
 
 #: src/editor/tools/eyedropper.rs
 msgid "Nothing to change: it's sewn that way already."
-msgstr "Rien à changer : il est déjà cousu ainsi."
+msgstr "Rien à changer : l’objet a déjà ce fil et ces réglages."
 
 #: src/editor/tools/eyedropper.rs
 msgid "Eyedropper: {n} object given the thread."
 msgid_plural "Eyedropper: {n} objects given the thread."
-msgstr[0] "Pipette : {n} objet a reçu le fil."
-msgstr[1] "Pipette : {n} objets ont reçu le fil."
+msgstr[0] "Pipette : fil appliqué à {n} objet."
+msgstr[1] "Pipette : fil appliqué à {n} objets."
 
 #: src/editor/tools/eyedropper.rs
 msgid "Eyedropper: {n} object given the thread and stitch settings."
 msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
-msgstr[0] "Pipette : {n} objet a reçu le fil et les réglages de point."
-msgstr[1] "Pipette : {n} objets ont reçu le fil et les réglages de point."
+msgstr[0] "Pipette : fil et réglages de point appliqués à {n} objet."
+msgstr[1] "Pipette : fil et réglages de point appliqués à {n} objets."
 
 #: src/editor/tools/fix.rs
 msgid "{what}. It's still an issue: try another fix."
@@ -4475,7 +4475,7 @@ msgstr "Impossible de dupliquer : {error}"
 
 #: src/editor/tools/layout.rs
 msgid "Deleted {object}, with the path it was on."
-msgstr "{object} supprimé, avec le tracé sur lequel il se trouvait."
+msgstr "{object} supprimé, ainsi que le tracé qu’il suivait."
 
 #: src/editor/tools/layout.rs
 msgid "Deleted {object}."
@@ -4531,15 +4531,15 @@ msgstr "{object} dupliqué."
 
 #: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one part of the object and begins the next."
-msgstr "Les extrémités d’une connexion restent là où le fil quitte une partie de l’objet et commence la suivante."
+msgstr "Les extrémités d’une connexion ne se déplacent pas : elles marquent la fin d’une partie de l’objet et le début de la suivante."
 
 #: src/editor/tools/path_edit.rs
 msgid "A connection's ends stay where the thread leaves one object and begins the next."
-msgstr "Les extrémités d’une connexion restent là où le fil quitte un objet et commence le suivant."
+msgstr "Les extrémités d’une connexion ne se déplacent pas : elles marquent la fin d’un objet et le début du suivant."
 
 #: src/editor/tools/path_edit.rs src/editor/tools/select.rs
 msgid "Drag a point of the connection to move it, or a straight stretch to pull a point out of it."
-msgstr "Faites glisser un point de la connexion pour le déplacer, ou un tronçon droit pour en tirer un point."
+msgstr "Faites glisser un point de la connexion pour le déplacer, ou une partie droite pour y ajouter un point."
 
 #: src/editor/tools/path_edit.rs
 msgid "Couldn't edit the path: {error}"
@@ -4567,7 +4567,7 @@ msgstr "Faites glisser le cercle d’un angle pour arrondir tous les angles."
 
 #: src/editor/tools/path_edit.rs
 msgid "Drag to round just this corner. Shift-click picks more; click it again for all of them."
-msgstr "Faites glisser pour arrondir seulement cet angle. Maj-clic en ajoute d’autres ; cliquez à nouveau pour tous."
+msgstr "Faites glisser pour arrondir seulement cet angle. Maj-clic pour en ajouter d’autres ; recliquez dessus pour les sélectionner tous."
 
 #: src/editor/tools/path_edit.rs
 msgid "Drag to round this {n} corner."
@@ -4639,15 +4639,15 @@ msgstr "Faites glisser sur un tracé sélectionné pour en effacer cette partie"
 
 #: src/editor/tools/path_tools.rs
 msgid "Scrub between two open ends to join them (selected paths, or any) · an open path's own ends close it"
-msgstr "Frottez entre deux extrémités ouvertes pour les joindre (tracés sélectionnés, ou n’importe lesquels) · les deux extrémités d’un même tracé ouvert le ferment"
+msgstr "Passez d’une extrémité ouverte à une autre en faisant glisser pour les joindre · si elles appartiennent au même tracé, il se ferme"
 
 #: src/editor/tools/path_tools.rs
 msgid "How far a stroke may move the path to smooth it: right for smoother, left to stay closer"
-msgstr "De combien un geste peut déplacer le tracé pour le lisser : à droite pour plus lisse, à gauche pour rester plus proche"
+msgstr "À droite, le tracé devient plus lisse ; à gauche, il reste plus proche de l’original"
 
 #: src/editor/tools/path_tools.rs
 msgid "Select a path first (or start the drag on one)."
-msgstr "Sélectionnez d’abord un tracé (ou commencez le glissement sur l’un d’eux)."
+msgstr "Sélectionnez d’abord un tracé, ou commencez votre geste sur un tracé."
 
 #: src/editor/tools/path_tools.rs
 msgid "Already smooth there."
@@ -4681,7 +4681,7 @@ msgstr "Impossible de modifier le tracé : {error}"
 
 #: src/editor/tools/path_tools.rs
 msgid "Scrub from one open end to another to join them."
-msgstr "Frottez d’une extrémité ouverte à une autre pour les joindre."
+msgstr "Faites glisser d’une extrémité ouverte à une autre pour les joindre."
 
 #: src/editor/tools/path_tools.rs
 msgid "Joined."
@@ -4761,7 +4761,7 @@ msgstr "Déplacez la jonction en faisant glisser le losange · Maintenez Option/
 
 #: src/editor/tools/satin_guides.rs
 msgid "A division goes through the shape, from one side to the other."
-msgstr "Une division traverse la forme, d’un côté à l’autre."
+msgstr "La division doit traverser la forme d’un côté à l’autre."
 
 #: src/editor/tools/satin_guides.rs
 msgid "No room for a line here. Drag across the satin to set a direction."
@@ -4769,7 +4769,7 @@ msgstr "Il n’y a pas la place d’ajouter une ligne à cet endroit. Tracez un 
 
 #: src/editor/tools/select.rs
 msgid "Drag a yellow line's point to turn the stitches. Drag across the satin to add a line."
-msgstr "Faites glisser un point d’une ligne jaune pour tourner les points. Faites glisser en travers du satin pour ajouter une ligne."
+msgstr "Faites glisser le bout d’une ligne jaune pour changer la direction des points. Tracez un trait en travers du satin pour ajouter une ligne."
 
 #: src/editor/tools/select.rs
 msgid "Drag a point of the line to bend it, or an end to turn it."
@@ -4793,7 +4793,7 @@ msgstr[1] "{size} de large · {n} branches"
 
 #: src/editor/tools/shapes.rs
 msgid "Drag to draw · Option: from the center · Shift: square, circle, upright or 45° · arrow keys while dragging: sides or points · click to type a size"
-msgstr "Faites glisser pour tracer · Option : depuis le centre · Maj : carré, cercle, vertical ou à 45° · flèches pendant le glissement : côtés ou branches · cliquez pour saisir une taille"
+msgstr "Faites glisser pour tracer · Option : depuis le centre · Maj : carré, cercle, vertical ou à 45° · flèches en même temps : nombre de côtés ou de branches · cliquez pour saisir une taille"
 
 #: src/editor/tools/shapes.rs
 msgid "Drew a rectangle ({what})."
@@ -4846,7 +4846,7 @@ msgstr "Convertir en points"
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Text is edited as text. Type › Create Outlines makes shapes of it, whose stitches can be edited."
-msgstr "Le texte se modifie comme du texte. Texte › Vectoriser en fait des formes, dont les points peuvent être modifiés."
+msgstr "Les points d’un texte ne se modifient pas directement. Choisissez d’abord Texte › Vectoriser pour le transformer en formes."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "This object isn't sewn: it has no stitches to edit."
@@ -4862,15 +4862,15 @@ msgstr "Les points de cet objet ne peuvent pas être modifiés un à un."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
-msgstr "Modification des points de « {name} » : son recouvrement. Cochez Sous-couche pour la ligne de placement. Échap pour terminer."
+msgstr "Modification du recouvrement de « {name} ». Pour modifier la ligne de placement, cochez Sous-couche. Échap pour terminer."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
-msgstr "Modification des points de « {name} » : son bord en satin. Cochez Sous-couche pour la ligne de placement et la fixation. Échap pour terminer."
+msgstr "Modification du bord en satin de « {name} ». Pour modifier la ligne de placement et la fixation, cochez Sous-couche. Échap pour terminer."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\". Drag a needle point to move it; + adds one, - takes one out. Esc when done."
-msgstr "Modification des points de « {name} ». Faites glisser un point d’aiguille pour le déplacer ; + en ajoute un, - en retire un. Échap pour terminer."
+msgstr "Modification des points de « {name} ». Faites glisser un point d’aiguille pour le déplacer ; touche + pour ajouter, - pour supprimer. Échap pour terminer."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "The stitches are still being worked out. Try again in a moment."
@@ -4882,17 +4882,17 @@ msgstr "Cette modification a été annulée. Avec cet outil, vous pouvez seuleme
 
 #: src/editor/tools/stitch_edit.rs
 msgid "An object keeps at least two needle points. To leave it out, set it to Don't Stitch."
-msgstr "Un objet garde au moins deux points d’aiguille. Pour l’écarter, réglez-le sur Ne pas broder."
+msgstr "Un objet doit garder au moins deux points d’aiguille. Pour ne pas le prendre en compte, choisissez Ne pas broder."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "{what} This object is now sewn as edited: changing its shape or a stitch setting makes its stitches again."
-msgstr "{what} Cet objet est désormais brodé tel que retouché : modifier sa forme ou un réglage de point recrée ses points."
+msgstr "{what} Cet objet sera brodé avec vos retouches. Si vous modifiez sa forme ou un réglage de point, elles seront perdues."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Discarded the stitch edits of {n} object: its stitches are made again."
 msgid_plural "Discarded the stitch edits of {n} objects: their stitches are made again."
-msgstr[0] "Retouches de points de {n} objet annulées : ses points sont recréés."
-msgstr[1] "Retouches de points de {n} objets annulées : leurs points sont recréés."
+msgstr[0] "Retouches annulées sur {n} objet : ses points sont recalculés."
+msgstr[1] "Retouches annulées sur {n} objets : leurs points sont recalculés."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Pick a needle point first."
@@ -4900,11 +4900,11 @@ msgstr "Choisissez d’abord un point d’aiguille."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "That's the last needle point of its line: add one before it, then drag it."
-msgstr "C’est le dernier point d’aiguille de sa ligne : ajoutez-en un avant, puis faites-le glisser."
+msgstr "Impossible d’ajouter un point après le dernier de la ligne. Ajoutez-en un avant, puis faites-le glisser."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "That's the first needle point of its line: add one after it, then drag it."
-msgstr "C’est le premier point d’aiguille de sa ligne : ajoutez-en un après, puis faites-le glisser."
+msgstr "Impossible d’ajouter un point avant le premier de la ligne. Ajoutez-en un après, puis faites-le glisser."
 
 #: src/editor/tools/stitch_edit.rs
 msgid "Added {n} needle point."
@@ -4954,7 +4954,7 @@ msgstr "La broderie se termine à ce repère. Faites-le glisser pour le déplace
 
 #: src/editor/tools/view_tools.rs
 msgid "The rings are joined as near there as they can be. Drag the marker to move it."
-msgstr "Les anneaux sont reliés au plus près de ce point. Faites glisser le repère pour le déplacer."
+msgstr "Le fil passera d’un anneau à l’autre le plus près possible de ce repère. Faites glisser le repère pour changer d’endroit."
 
 #: src/editor/tools/view_tools.rs src/studio/dock.rs
 msgid "Drag the marker to move the center."
@@ -4983,8 +4983,8 @@ msgstr "Rétabli."
 #: src/editor/workspace.rs
 msgid "The stitch edits of {n} object are gone: its stitches were made again. Undo brings them back."
 msgid_plural "The stitch edits of {n} objects are gone: their stitches were made again. Undo brings them back."
-msgstr[0] "Les retouches de points de {n} objet sont perdues : ses points ont été recréés. Annuler les rétablit."
-msgstr[1] "Les retouches de points de {n} objets sont perdues : leurs points ont été recréés. Annuler les rétablit."
+msgstr[0] "Retouches perdues sur {n} objet : ses points ont été recalculés. Annulez pour les retrouver."
+msgstr[1] "Retouches perdues sur {n} objets : leurs points ont été recalculés. Annulez pour les retrouver."
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
