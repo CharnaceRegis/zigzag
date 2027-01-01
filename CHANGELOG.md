@@ -13,6 +13,21 @@
   from zigzag.diy are still in English. **Sign Out** appears once your account
   has loaded.
 
+### Running stitch
+
+- A Run's **Style**, in place of Passes, is a menu with the thread drawn
+  beside each choice. New are **Bean** (each stitch sewn forward, back and
+  forward before the next), **Beads**, **Dashes** and **Custom**: your own
+  pattern of how many times each stitch is sewn, repeated along the line.
+  Type it, such as 1 1 3 1 1 5, or drag a bar for each stitch.
+- Bean stitch comes in from Ink/Stitch and Embrilliance files. A design
+  already saved in ZigZag sews as it did.
+- Running stitch sewn over again (Double, Triple or a bean stitch) is drawn
+  with its threads side by side, so it looks as thick as it sews.
+- **Issues** warns of a running stitch with more than 9 threads in the same
+  needle holes.
+- Agents: `bean_stitch` in `set_object`.
+
 ### Pattern Fill
 
 - **Pattern Fill** in **Texture** mode can be one stamp: choose **Single** in
