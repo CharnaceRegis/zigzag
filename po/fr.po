@@ -8278,7 +8278,7 @@ msgstr "Les dents pointent vers l’extérieur de la forme"
 
 #: src/studio/dock.rs
 msgid "Run passes"
-msgstr "Passages ligne"
+msgstr "Ligne ×"
 
 #: src/studio/dock.rs
 msgid "How many times each stitch is sewn before the next, the Vs' too"
@@ -8290,7 +8290,7 @@ msgstr "Combien de fois chaque point le long de la ligne est cousu avant le suiv
 
 #: src/studio/dock.rs
 msgid "Stroke passes"
-msgstr "Passages dents"
+msgstr "Dents ×"
 
 #: src/studio/dock.rs
 msgid "How many times each prong is sewn, in and back"
