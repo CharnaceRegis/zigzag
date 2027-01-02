@@ -9,6 +9,8 @@
   standard hoops and other makers' hoops from a list alongside custom sizes.
 - You can choose the optional 100 × 40 mm RE10b hoop on the Janome Memory Craft
   400E, 500E and 550E.
+- When **Paint Bucket** finds nothing to fill, it says why on the canvas, in
+  full. The status bar could cut the advice short.
 - **Add Shape Around**, **Add Appliqué Around**, **Use as Shape Around** and
   the **Background** treat a ripple between two lines as one solid object:
   they go around the whole rippled area instead of around each line.
