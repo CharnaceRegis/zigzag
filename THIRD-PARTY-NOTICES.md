@@ -5737,7 +5737,7 @@ SOFTWARE.
 ## MIT License
 
 Used by:
-- accesskit 0.25.1 (https://github.com/AccessKit/accesskit)
+- accesskit 0.25.2 (https://github.com/AccessKit/accesskit)
 
 ```
 MIT License
@@ -5765,7 +5765,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
-- accesskit_consumer 0.39.1 (https://github.com/AccessKit/accesskit)
+- accesskit_consumer 0.39.3 (https://github.com/AccessKit/accesskit)
 
 ```
 MIT License
@@ -5793,7 +5793,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
-- accesskit_macos 0.27.1 (https://github.com/AccessKit/accesskit)
+- accesskit_macos 0.27.3 (https://github.com/AccessKit/accesskit)
 
 ```
 MIT License
@@ -10329,4 +10329,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
 
-<!-- Cargo.lock: 3d3e208b51a5ee40a3465f4f52a36ac8ce809cde58dcdcb6d081dd6b9aede52e -->
+<!-- Cargo.lock: e6b4492c32aaac97e36734921b45ae916566cbf8aa846fa1bedabdfd25db571c -->
